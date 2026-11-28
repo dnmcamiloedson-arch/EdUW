@@ -75,6 +75,34 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  anatomia: [
+    {
+      name: 'anatomia',
+      shade: true,
+      overlay: <SectionLabel name="Lab de Anatomía" sub="aprender de cerca" />,
+      items: [
+        S(v('4978'), 0.3, 2.4, 'card'),
+        S(v('4983'), 1.0, 2.0, 'whipL'),
+        S(v('4986'), 1.2, 2.2, 'zoom'),
+        S(v('4985'), 1.8, 1.6, 'whipR'),
+        S(v('4993'), 0.6, 2.0, 'zoom'),
+        S(v('4995'), 1.2, 2.0, 'whipL'),
+      ],
+    },
+  ],
+  alberca: [
+    {
+      name: 'alberca',
+      shade: true,
+      overlay: <SectionLabel name="Alberca y Gimnasio" sub="deporte en Westhill" />,
+      items: [
+        S(v('4977'), 0.5, 2.6, 'card'),
+        S(v('4974'), 0.4, 2.4, 'whipL'),
+        S(v('4976'), 2.0, 2.0, 'zoom'),
+        S(v('4973'), 1.6, 3.0, 'whipR'),
+      ],
+    },
+  ],
 };
 
 export const historiaFrames = (id: string) => HISTORIAS[id].reduce((a, s) => a + sectionDur(s), 0);
