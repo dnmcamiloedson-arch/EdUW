@@ -38,7 +38,7 @@ const CAPS: Cap[] = [
   {titulo: 'Hospital Westhill', sub: 'de simulación', tomas: [sh('4925', 0.3, 45, 'card'), sh('4928', 0.4, 45, 'whipL'), sh('4934', 0.6, 30, 'zoom'), sh('4952', 0.8, 60, 'whipR')]},
   {titulo: 'Taller de suturas', sub: 'manos a la obra', tomas: [sh('4944', 0.3, 45, 'card'), sh('4939', 0.5, 30, 'whipL'), sh('4943', 0.5, 30, 'zoom'), sh('4960', 2.5, 45, 'whipR'), sh('4961', 1.0, 30, 'zoom')]},
   {titulo: 'Laboratorios', sub: 'ciencia de cerca', tomas: [sh('4966', 0.4, 45, 'card'), sh('4970', 0.2, 60, 'whipL'), sh('4971', 0.8, 75, 'zoom')]},
-  {titulo: 'Lab de Anatomía', sub: 'aprender haciendo', tomas: [sh('4978', 0.3, 60, 'card'), sh('4986', 1.2, 45, 'whipL'), sh('4985', 1.8, 30, 'zoom'), sh('4993', 0.6, 45, 'whipR')]},
+  {titulo: 'Laboratorio de Anatomía', sub: 'aprender haciendo', tomas: [sh('4978', 0.3, 60, 'card'), sh('4986', 1.2, 45, 'whipL'), sh('4985', 1.8, 30, 'zoom'), sh('4993', 0.6, 45, 'whipR')]},
   {titulo: 'Alberca y Gimnasio', sub: 'deporte en Westhill', tomas: [sh('4977', 0.5, 60, 'card'), sh('4974', 0.4, 45, 'whipL'), sh('4973', 1.6, 75, 'zoom')]},
 ];
 const CAP_F = 180;

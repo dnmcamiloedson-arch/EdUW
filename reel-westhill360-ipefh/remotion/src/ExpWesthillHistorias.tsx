@@ -79,7 +79,7 @@ export const HISTORIAS: Record<string, Section[]> = {
     {
       name: 'anatomia',
       shade: true,
-      overlay: <SectionLabel name="Lab de Anatomía" sub="aprender de cerca" />,
+      overlay: <SectionLabel name="Laboratorio de Anatomía" sub="aprender de cerca" />,
       items: [
         S(v('4978'), 0.3, 2.4, 'card'),
         S(v('4983'), 1.0, 2.0, 'whipL'),
