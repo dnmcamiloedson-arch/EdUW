@@ -23,6 +23,14 @@ export const HISTORIAS: Record<string, Section[]> = {
       items: [S(v('4908'), 1.8, 2.6, 'card'), S(v('4904'), 0.6, 2.4, 'whipL'), S(v('4907'), 0.8, 2.4, 'zoom'), S(v('4909'), 1.5, 2.6, 'whipR')],
     },
   ],
+  masterclass: [
+    {
+      name: 'masterclass',
+      shade: true,
+      overlay: <SectionLabel name="Master Class" sub="Dr. Juan José Loera Pineda" />,
+      items: [S(v('4914'), 0.8, 2.8, 'card'), S(v('4913'), 0.6, 2.4, 'whipL'), S(v('4915'), 1.2, 2.4, 'zoom'), S(v('4918'), 1.5, 2.6, 'whipR')],
+    },
+  ],
 };
 
 export const historiaFrames = (id: string) => HISTORIAS[id].reduce((a, s) => a + sectionDur(s), 0);
