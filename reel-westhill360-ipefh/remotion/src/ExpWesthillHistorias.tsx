@@ -1,8 +1,9 @@
 import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile} from 'remotion';
 import {Grain} from './components';
-import {S, Section, sectionDur, SectionsPlayer, TitleCard} from './Reel';
-import {Banner, SectionLabel} from './shots';
+import {CTA_F, Cta} from './ExpWesthillReel';
+import {LlegadaText, S, Section, sectionDur, SectionsPlayer, TitleCard} from './Reel';
+import {Banner, SectionLabel, Sfx} from './shots';
 
 // ---------------------------------------------------------------------------
 // Experiencia Westhill (visita sin actividades: conferencia + recorrido): historias "en tiempo real".
@@ -103,6 +104,34 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
+  cierre: [
+    {
+      name: 'gracias',
+      overlay: <LlegadaText title="¡Gracias!" script="por vivir la Experiencia" />,
+      items: [S(v('4908'), 1.8, 0.6, 'zoom'), S(v('4915'), 2.0, 0.6, 'whipL'), S(v('4952'), 0.2, 0.6, 'whipR'), S(v('4960'), 2.5, 0.6, 'zoom'), S(v('4978'), 0.4, 0.6, 'whipL'), S(v('4977'), 0.6, 1.0, 'zoom')],
+    },
+    {
+      name: 'cta',
+      items: [
+        {
+          dur: CTA_F,
+          el: (
+            <>
+              <Cta />
+              <Sfx at={8} name="whoosh" volume={0.3} />
+              <Sfx at={64} name="pop" volume={0.35} />
+              {Array.from({length: 9}).map((_, i) => (
+                <Sfx key={i} at={82 + i * 3} name="click" volume={0.25} />
+              ))}
+              <Sfx at={118} name="click" volume={0.6} />
+              <Sfx at={150} name="ding" volume={0.35} />
+            </>
+          ),
+        },
+      ],
+    },
+  ],
 };
 
 export const historiaFrames = (id: string) => HISTORIAS[id].reduce((a, s) => a + sectionDur(s), 0);
@@ -115,7 +144,9 @@ export const HistoriaExpW: React.FC<{id: string; music?: boolean}> = ({id, music
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <SectionsPlayer sections={HISTORIAS[id]} />
-      <Banner />
+      <Sequence durationInFrames={id === 'cierre' ? sectionDur(HISTORIAS[id][0]) : undefined}>
+        <Banner />
+      </Sequence>
       <Grain opacity={0.05} />
       {music && (
         <Sequence>
