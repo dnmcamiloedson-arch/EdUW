@@ -62,6 +62,19 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  laboratorios: [
+    {
+      name: 'laboratorios',
+      shade: true,
+      overlay: <SectionLabel name="Laboratorios" sub="Westhill" />,
+      items: [
+        S(v('4966'), 0.4, 2.4, 'card'),
+        S(v('4970'), 0.2, 3.2, 'whipL'),
+        S(v('4968'), 1.0, 2.6, 'zoom'),
+        S(v('4971'), 0.8, 2.8, 'whipR'),
+      ],
+    },
+  ],
 };
 
 export const historiaFrames = (id: string) => HISTORIAS[id].reduce((a, s) => a + sectionDur(s), 0);
