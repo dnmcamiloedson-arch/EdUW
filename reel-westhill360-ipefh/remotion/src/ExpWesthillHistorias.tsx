@@ -31,6 +31,21 @@ export const HISTORIAS: Record<string, Section[]> = {
       items: [S(v('4914'), 0.8, 2.8, 'card'), S(v('4913'), 0.6, 2.4, 'whipL'), S(v('4915'), 1.2, 2.4, 'zoom'), S(v('4918'), 1.5, 2.6, 'whipR'), S(v('4921'), 2.1, 2.8, 'zoom')],
     },
   ],
+  hospital: [
+    {
+      name: 'hospital',
+      shade: true,
+      overlay: <SectionLabel name="Hospital Westhill" sub="de simulación" />,
+      items: [
+        S(v('4925'), 0.3, 2.4, 'card'),
+        S(v('4928'), 0.4, 2.6, 'whipL'),
+        S(v('4931'), 0.6, 1.6, 'zoom'),
+        S(v('4934'), 0.6, 1.6, 'whipR'),
+        S(v('4951'), 0.1, 1.6, 'zoom'),
+        S(v('4952'), 0.8, 2.8, 'whipL'),
+      ],
+    },
+  ],
 };
 
 export const historiaFrames = (id: string) => HISTORIAS[id].reduce((a, s) => a + sectionDur(s), 0);
