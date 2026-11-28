@@ -8,7 +8,7 @@ Am – F – C – G (un acorde por compás). Todo compuesto aquí; no copia nin
 Estructura en compases: 0–A (piano y cuerdas suaves con un latido), A–B (arpegios de piano, bajo, pulso),
 B–C (completa: batería, melodía, cuerdas arriba; a partir de la mitad sube una octava), C–FIN (clímax con
 toms) y acorde final en FIN con cola larga.
-Uso: python3 generar_musica_emotiva.py <salida.wav> <A> <B> <C> <FIN>
+Uso: python3 generar_musica_emotiva.py <salida.wav> <A> <B> <C> <FIN> [cola_s=5] [transponer=0]
 """
 import sys
 import wave
@@ -25,7 +25,9 @@ A = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 B = int(sys.argv[3]) if len(sys.argv) > 3 else 7
 C = int(sys.argv[4]) if len(sys.argv) > 4 else 21
 FIN = int(sys.argv[5]) if len(sys.argv) > 5 else 23
-DUR = FIN * BAR + 5.0
+COLA = float(sys.argv[6]) if len(sys.argv) > 6 else 5.0  # segundos después del acorde final
+TRANS = int(sys.argv[7]) if len(sys.argv) > 7 else 0  # transposición en semitonos
+DUR = FIN * BAR + COLA
 N = int(SR * DUR)
 rng = np.random.default_rng(3)
 # dos buses: seco y envío a reverberación
@@ -56,7 +58,7 @@ def tt(d):
 
 
 def hz(n):
-    return 440 * 2 ** ((n - 69) / 12)
+    return 440 * 2 ** ((n + TRANS - 69) / 12)
 
 
 def lp(x, f, o=2):

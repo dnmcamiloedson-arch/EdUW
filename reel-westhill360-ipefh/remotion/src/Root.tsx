@@ -20,6 +20,7 @@ import {MuseoBanxico, BANXICO_FRAMES} from './MuseoBanxico';
 import {Gastronomica, GASTRO_FRAMES} from './Gastronomica';
 import {Mystika, MYSTIKA_FRAMES} from './Mystika';
 import {HistoriaExpW, HISTORIAS, historiaFrames} from './ExpWesthillHistorias';
+import {ExpWesthillReel, EXPW_REEL_FRAMES} from './ExpWesthillReel';
 import {PlacaComaem, PLACA_FRAMES} from './PlacaComaem';
 import {PlacaComaemVoz, PLACA_VOZ_FRAMES} from './PlacaComaemVoz';
 import {GrabacionNoticia, GRAB_FRAMES} from './GrabacionNoticia';
@@ -65,6 +66,7 @@ export const Root: React.FC = () => (
     <Composition id="VacunacionYa" component={VacunacionYa} durationInFrames={VACUNA_YA_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="VacunacionUltimas" component={VacunacionUltimas} durationInFrames={VACUNA_8_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="MuseoChocolate" component={MuseoChocolate} durationInFrames={CHOCO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="ExpWesthillReel" component={ExpWesthillReel} durationInFrames={EXPW_REEL_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     {Object.keys(HISTORIAS).map((id) => (
       <Composition key={id} id={`ExpW-${id}`} component={HistoriaExpW} durationInFrames={historiaFrames(id)} fps={FPS} width={W} height={H} defaultProps={{id, music: true}} />
     ))}
