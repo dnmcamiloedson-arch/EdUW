@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile} from 'remotion';
 import {Grain} from './components';
-import {S, Section, sectionDur, SectionsPlayer} from './Reel';
+import {S, Section, sectionDur, SectionsPlayer, TitleCard} from './Reel';
 import {Banner, SectionLabel} from './shots';
 
 // ---------------------------------------------------------------------------
@@ -15,6 +15,7 @@ const v = (n: string) => `expw/IMG_${n}`;
 
 export const HISTORIAS: Record<string, Section[]> = {
   conferencia: [
+    {name: 'bienvenida', items: [{dur: 54, el: <TitleCard small="¡Empezamos con la" big="Experiencia Westhill!" bg="blue" />}]},
     {
       name: 'conferencia',
       shade: true,
