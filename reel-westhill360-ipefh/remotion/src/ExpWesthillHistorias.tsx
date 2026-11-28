@@ -1,0 +1,50 @@
+import React from 'react';
+import {AbsoluteFill, Audio, interpolate, Sequence, staticFile} from 'remotion';
+import {Grain} from './components';
+import {S, Section, sectionDur, SectionsPlayer} from './Reel';
+import {Banner, SectionLabel} from './shots';
+
+// ---------------------------------------------------------------------------
+// Experiencia Westhill (visita sin actividades: conferencia + recorrido): historias "en tiempo real".
+// Cada historia (9:16, 10–15 s) usa la identidad del formato 360 (banderín UW, cinta azul con subtítulo
+// manuscrito neón, entradas de toma tipo tarjeta/barrido/zoom, efectos) y música original sin derechos
+// (python3 sfx/generar_musica.py remotion/public/expw/historias.wav 64 62 999 2), arrancando en su drop.
+// Después, con los mismos clips (public/proxies/expw), se arma el video final.
+// ---------------------------------------------------------------------------
+const v = (n: string) => `expw/IMG_${n}`;
+
+export const HISTORIAS: Record<string, Section[]> = {
+  conferencia: [
+    {
+      name: 'conferencia',
+      shade: true,
+      overlay: <SectionLabel name="Conferencia" sub="Experiencia Westhill" />,
+      items: [S(v('4908'), 1.8, 2.6, 'card'), S(v('4904'), 0.6, 2.4, 'whipL'), S(v('4907'), 0.8, 2.4, 'zoom'), S(v('4909'), 1.5, 2.6, 'whipR')],
+    },
+  ],
+};
+
+export const historiaFrames = (id: string) => HISTORIAS[id].reduce((a, s) => a + sectionDur(s), 0);
+
+const MUSICA = 'expw/historias.wav';
+const DROP = 2.0;
+
+export const HistoriaExpW: React.FC<{id: string; music?: boolean}> = ({id, music = true}) => {
+  const total = historiaFrames(id);
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <SectionsPlayer sections={HISTORIAS[id]} />
+      <Banner />
+      <Grain opacity={0.05} />
+      {music && (
+        <Sequence>
+          <Audio
+            src={staticFile(MUSICA)}
+            startFrom={Math.round((DROP - 0.1) * 30)}
+            volume={(fr) => interpolate(fr, [0, 4, total - 24, total], [0, 0.6, 0.6, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+          />
+        </Sequence>
+      )}
+    </AbsoluteFill>
+  );
+};
