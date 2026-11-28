@@ -28,7 +28,7 @@ export const HISTORIAS: Record<string, Section[]> = {
       name: 'masterclass',
       shade: true,
       overlay: <SectionLabel name="Master Class" sub="Dr. Juan José Loera Pineda" />,
-      items: [S(v('4914'), 0.8, 2.8, 'card'), S(v('4913'), 0.6, 2.4, 'whipL'), S(v('4915'), 1.2, 2.4, 'zoom'), S(v('4918'), 1.5, 2.6, 'whipR')],
+      items: [S(v('4914'), 0.8, 2.8, 'card'), S(v('4913'), 0.6, 2.4, 'whipL'), S(v('4915'), 1.2, 2.4, 'zoom'), S(v('4918'), 1.5, 2.6, 'whipR'), S(v('4921'), 2.1, 2.8, 'zoom')],
     },
   ],
 };
