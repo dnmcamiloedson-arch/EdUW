@@ -46,6 +46,22 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  suturas: [
+    {
+      name: 'suturas',
+      shade: true,
+      overlay: <SectionLabel name="Taller de suturas" sub="¡manos a la obra!" />,
+      items: [
+        S(v('4944'), 0.3, 2.2, 'card'),
+        S(v('4941'), 0.6, 1.6, 'whipL'),
+        S(v('4943'), 0.5, 1.6, 'zoom'),
+        S(v('4957'), 0.8, 2.0, 'whipR'),
+        S(v('4960'), 2.5, 2.2, 'zoom'),
+        S(v('4958'), 2.2, 1.8, 'whipL'),
+        S(v('4961'), 1.0, 2.0, 'zoom'),
+      ],
+    },
+  ],
 };
 
 export const historiaFrames = (id: string) => HISTORIAS[id].reduce((a, s) => a + sectionDur(s), 0);
