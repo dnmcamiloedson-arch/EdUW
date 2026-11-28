@@ -24,8 +24,8 @@ const AMARILLO = '#F2C94C';
 const LOGO = staticFile('logos/logo_westhill_blanco_total.png');
 const v = (n: string) => `expw/IMG_${n}`;
 
-const INTRO_F = 180;
-const CTA_F = 270;
+export const INTRO_F = 180;
+export const CTA_F = 270;
 
 // ---------------------------------------------------------------------------
 // Capítulos
@@ -104,7 +104,7 @@ const ECG_PATH = ECG.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${ECG_Y + y}`).joi
 const ECG_LEN = ECG.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - ECG[i - 1][0], p[1] - ECG[i - 1][1]) : 0), 0);
 const PICO = 22; // cuadro en que el trazo pasa por el pico
 
-const Intro: React.FC = () => {
+export const Intro: React.FC = () => {
   const f = useCurrentFrame();
   const traza = interpolate(f, [0, 40], [0, 1], {...clamp, easing: ease.inOut});
   const ecgSale = tw(f, [50, 66], [0, 1], ease.in);
@@ -198,7 +198,7 @@ const Campana: React.FC<{s: number; giro: number}> = ({s, giro}) => (
     <path d="M9.5 19.5h5a2.5 2.5 0 0 1-5 0z" fill={AMARILLO} />
   </svg>
 );
-const Cta: React.FC = () => {
+export const Cta: React.FC = () => {
   const f = useCurrentFrame();
   const fondo = tw(f, [0, 20], [0, 1]);
   const preg = ['¿Te', 'quedaste', 'con', 'ganas', 'de', 'más?'];
