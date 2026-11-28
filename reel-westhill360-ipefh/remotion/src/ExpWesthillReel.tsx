@@ -168,7 +168,7 @@ export const Intro: React.FC = () => {
         </defs>
       </svg>
       <AbsoluteFill style={{clipPath: 'url(#letrasWesthill)', opacity: west}}>
-        <OffthreadVideo src={staticFile('proxies/expw/IMG_4952.mp4')} startFrom={24} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
+        <OffthreadVideo src={staticFile('proxies/expw/IMG_4952.mp4')} startFrom={0} playbackRate={0.65} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
         <AbsoluteFill style={{background: 'rgba(39,99,154,0.25)'}} />
       </AbsoluteFill>
       {/* contorno de las letras para que se lean */}
@@ -182,7 +182,7 @@ export const Intro: React.FC = () => {
       </div>
       {/* la primera toma llena la pantalla al final del zoom */}
       <AbsoluteFill style={{opacity: lleno}}>
-        <OffthreadVideo src={staticFile('proxies/expw/IMG_4952.mp4')} startFrom={24} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
+        <OffthreadVideo src={staticFile('proxies/expw/IMG_4952.mp4')} startFrom={0} playbackRate={0.65} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
       </AbsoluteFill>
     </AbsoluteFill>
   );

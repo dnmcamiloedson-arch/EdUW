@@ -1,8 +1,8 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Freeze, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Grain} from './components';
 import {CTA_F, Cta, Intro, INTRO_F} from './ExpWesthillReel';
-import {Sfx} from './shots';
+import {Banner, Sfx} from './shots';
 import {F, ease, tw} from './theme';
 
 // ---------------------------------------------------------------------------
@@ -39,23 +39,21 @@ const Toma: React.FC<{n: number; desde: number; dur: number; rate?: number; entr
   );
 };
 
-/** La toma corre y luego se congela como fotografía con marco blanco */
-const Foto: React.FC<{n: number; desde: number; dur: number; congela: number; rate?: number; giro?: number}> = ({n, desde, dur, congela, rate = 1, giro = -3}) => {
+/** La toma corre y, con un destello, se vuelve fotografía (cuadro elegido a mano y sacado del original 4K) */
+const Foto: React.FC<{n: number; desde: number; dur: number; congela: number; img: string; rate?: number; giro?: number}> = ({n, desde, dur, congela, img, rate = 1, giro = -3}) => {
   const f = useCurrentFrame();
-  const p = tw(f, [congela, congela + 10], [0, 1], ease.out);
-  const clip = <Toma n={n} desde={desde} dur={dur} rate={rate} z={[1.04, 1.04]} />;
-  if (f < congela) return clip;
+  const p = tw(f, [congela, congela + 12], [0, 1], ease.out);
+  if (f < congela) return <Toma n={n} desde={desde} dur={dur} rate={rate} z={[1.04, 1.04]} />;
+  const foto = staticFile(`expw/${img}.jpg`);
   return (
-    <AbsoluteFill>
-      <Freeze frame={congela}>
-        <AbsoluteFill style={{filter: `blur(${18 * p}px) brightness(${1 - 0.45 * p})`}}>{clip}</AbsoluteFill>
-        <AbsoluteFill style={{transform: `scale(${1 - 0.2 * p}) rotate(${giro * p}deg)`}}>
-          <AbsoluteFill style={{border: `${26 * p}px solid #fff`, borderBottomWidth: 110 * p, boxShadow: `0 40px 90px rgba(0,0,0,${0.6 * p})`, overflow: 'hidden', background: '#000'}}>
-            {clip}
-          </AbsoluteFill>
+    <AbsoluteFill style={{background: '#000'}}>
+      <Img src={foto} style={{position: 'absolute', inset: 0, width: W, height: H, objectFit: 'cover', filter: `blur(${22 * p}px) brightness(${1 - 0.45 * p})`, transform: 'scale(1.08)'}} />
+      <AbsoluteFill style={{transform: `scale(${1 - 0.2 * p + 0.015 * ((f - congela) / Math.max(1, dur - congela))}) rotate(${giro * p}deg)`}}>
+        <AbsoluteFill style={{border: `${26 * p}px solid #fff`, borderBottomWidth: 110 * p, boxShadow: `0 40px 90px rgba(0,0,0,${0.6 * p})`, overflow: 'hidden', background: '#000'}}>
+          <Img src={foto} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
-      </Freeze>
-      <AbsoluteFill style={{background: '#fff', opacity: interpolate(f, [congela, congela + 4], [0.9, 0], clamp)}} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{background: '#fff', opacity: interpolate(f, [congela, congela + 5], [0.95, 0], clamp)}} />
     </AbsoluteFill>
   );
 };
@@ -107,15 +105,15 @@ const conPalabra = (p: Pieza, texto: string, sub: string): Pieza => ({...p, sfx:
     <Palabra texto={texto} sub={sub} dur={p.dur} />
   </>
 )});
-const foto = (n: number, desde: number, dur: number, congela: number, rate = 1, giro = -3): Pieza => ({dur, el: <Foto n={n} desde={desde} dur={dur} congela={congela} rate={rate} giro={giro} />});
+const foto = (n: number, desde: number, dur: number, congela: number, img: string, rate = 1, giro = -3): Pieza => ({dur, el: <Foto n={n} desde={desde} dur={dur} congela={congela} img={img} rate={rate} giro={giro} />});
 
 const APRENDE: Pieza[] = [
   conPalabra(t(4908, 1.8, 60, 'zoom'), 'APRENDE', 'DE LOS EXPERTOS'),
   t(4904, 0.6, 30),
   t(4914, 0.8, 30, 'deslizar'),
+  t(4921, 2.1, 30),
   t(4907, 0.8, 30),
-  t(4918, 1.5, 30, 'flash'),
-  foto(4921, 2.1, 60, 28, 1, -3),
+  foto(4915, 1.4, 60, 21, 'foto_loera', 1, -3),
 ];
 const PRACTICA: Pieza[] = [
   conPalabra(t(4925, 0.3, 60, 'zoom'), 'PRACTICA', 'COMO UN ESTUDIANTE MÁS'),
@@ -123,7 +121,7 @@ const PRACTICA: Pieza[] = [
   t(4934, 0.6, 30, 'flash'),
   {dur: 90, el: <Triptico tomas={[[4943, 0.5], [4960, 2.5], [4961, 1.0]]} dur={90} />, sfx: 'whoosh'},
   t(4957, 0.8, 30),
-  foto(4952, 0.8, 60, 30, 0.7, 3),
+  foto(4952, 0.0, 60, 12, 'foto_practica', 0.5, 3),
   t(4978, 0.3, 30, 'deslizar'),
   t(4986, 1.2, 45),
   t(4985, 1.8, 30),
@@ -132,9 +130,9 @@ const EXPLORA: Pieza[] = [
   conPalabra(t(4966, 0.4, 60, 'zoom'), 'EXPLORA', 'CADA RINCÓN DEL CAMPUS'),
   t(4970, 1.5, 30),
   t(4971, 0.8, 30, 'deslizar'),
-  t(4977, 0.5, 45, 'flash', 0.7),
-  t(4974, 0.4, 30),
-  foto(4973, 1.6, 45, 22, 1, -2),
+  t(4973, 1.6, 30),
+  t(4976, 2.0, 30, 'flash', 0.7),
+  foto(4977, 0.9, 60, 15, 'foto_alberca', 0.7, -2),
 ];
 const RAFAGA: Pieza[] = [
   [4909, 2.0], [4915, 2.0], [4931, 1.0], [4939, 1.0], [4958, 2.2], [4995, 1.2], [4968, 1.0], [4976, 2.0],
@@ -196,6 +194,10 @@ export const ExpWesthillRecap: React.FC<{music?: boolean}> = ({music = true}) =>
     ))}
     <Sequence from={T_MOSAICO} durationInFrames={MOSAICO_F}>
       <Mosaico />
+    </Sequence>
+    {/* banderín UW durante el montaje */}
+    <Sequence from={INTRO_F} durationInFrames={T_CTA - INTRO_F}>
+      <Banner />
     </Sequence>
     <Sequence from={T_CTA} durationInFrames={CTA_F}>
       <Cta />
