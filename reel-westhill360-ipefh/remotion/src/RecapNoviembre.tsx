@@ -15,8 +15,9 @@ import {C, F, SAFE_X, ease, tw} from './theme';
 // se calculan sobre esa rejilla desde el título (pos(b)). La pista ya editada (public/recapnov/musica_recap.wav)
 // la arma scripts/recapnov_musica.py: une partes donde la canción suena igual (su base se repite cada 32 tiempos),
 // alineadas sobre la onda y con fundido de un tiempo, sin cortar frases:
-//  24.37 → 37.55 (frío bajito y el drop de 33.97 en el título) · 45.17 → 55.69 (vuelve el ritmo, b≈14)
-//  78.55 → 95.39 (entra en el hueco sin voz antes de "Only love…"; golpe del coro en b≈32)
+//  24.37 → 37.55 (frío bajito y el drop de 33.97 en el título) · 45.17 → 52.06 (vuelve el ritmo, b≈14)
+//  59.68 → 63.55 (16 tiempos después, misma construcción)
+//  78.79 → 95.39 (antesala del 2.º coro = la del 1.º; "Only love…" completo; golpe del coro en b≈32)
 //  118.25 → fin (instrumental y la parte de 2:06 "Let's take it fast…", b≈82) · el último compás se va tapando y
 //  se funde con la parte tapada de 3:29 durante el pantallazo negro y el logo.
 // Clips: proxies/placa, comaem, recapnov (Museo del Chocolate), preguntas (Congreso), grad2, banxico, gastro,

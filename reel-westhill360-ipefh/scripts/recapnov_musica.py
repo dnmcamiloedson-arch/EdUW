@@ -19,14 +19,16 @@ BEAT = 0.46439
 # (entra, sale) en segundos de la canción; cada parte empieza donde terminó la anterior
 PARTES = [
     (24.371, 37.547),   # intro bajo el arranque en frío y el drop del título (33.971)
-    (45.166, 55.692),   # final de la ruptura, vuelve el ritmo (48) y la construcción
-    (78.550, 95.388),   # entra en el hueco sin voz justo antes de "Only love never hesitates" (≈79.0) y sigue el coro
+    (45.166, 52.059),   # final de la ruptura y vuelve el ritmo (48)
+    (59.675, 63.550),   # salta 16 tiempos dentro de la misma construcción instrumental (la onda coincide al 91 %)
+    (78.788, 95.388),   # de la antesala del 1er coro a la del 2.º (son el mismo tramo, 15.238 s después) justo
+                        # antes de "Only love never hesitates", que suena igual en los dos; sigue el coro completo
     (118.245, None),    # instrumental que lleva a la parte de 2:06 ("Let's take it fast… like a second chance")
 ]
 FIN_SECCIONES = float(sys.argv[3]) if len(sys.argv) > 3 else 63.4667  # segundo del video en que terminan las secciones
 OUTRO = (209.35, 216.6)  # la parte tapada
 XF = BEAT                # fundido entre partes
-XF_UNION = {2: 0.12}     # fundido más corto donde la entrada está pegada a una frase (no arrastra la palabra anterior)
+XF_UNION = {}            # fundido por unión, si alguna lo necesita más corto
 BARRIDO = 4 * BEAT       # el último compás se va tapando
 
 src, out = sys.argv[1], sys.argv[2]
