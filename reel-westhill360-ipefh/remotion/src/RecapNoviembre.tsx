@@ -25,7 +25,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const BEAT = 30 * 0.46439; // cuadros por tiempo (no entero: los cortes se redondean sobre la rejilla)
 const sec = (s: number) => Math.round(s * 30);
 
-type Toma = [src: string, from: number, beats: number];
+type Toma = [src: string, from: number, beats: number, rate?: number];
 type Seccion = {titulo: string; sub?: string; tomas: Toma[]};
 
 const FRIO = {src: 'placa/112110', from: 0.0, to: 9.6};
@@ -87,7 +87,7 @@ const SECCIONES: Seccion[] = [
       ['grad2/IMG_4251', 1.0, 2],
       ['grad2/IMG_4268', 1.5, 2],
       ['grad2/IMG_4328', 2.0, 2],
-      ['grad2/birretes_1118_1', 2.0, 4],
+      ['grad2/birretes_1118_1', 0.3, 4, 0.7], // lanzamiento: de 0.4 s (los avientan) a 1.6 s, en cámara lenta
       ['grad2/IMG_4345', 0.3, 2],
       ['grad2/IMG_4364', 1.0, 2],
     ],
@@ -155,7 +155,7 @@ const ARRANQUES = {secciones: BEAT_SECC.map(pos), fin: pos(BEATS_TOTAL)};
 const durSeccion = (i: number) => pos(BEAT_SECC[i] + beatsSeccion(SECCIONES[i])) - pos(BEAT_SECC[i]);
 export const RECAP_NOV_FRAMES = ARRANQUES.fin + NEGRO_F + FIN_F;
 
-const Clip: React.FC<{src: string; from: number; dur: number; k: number}> = ({src, from, dur, k}) => {
+const Clip: React.FC<{src: string; from: number; dur: number; k: number; rate?: number}> = ({src, from, dur, k, rate = 1}) => {
   const f = useCurrentFrame();
   const golpe = 1.08 - 0.08 * tw(f, [0, 6], [0, 1], ease.out);
   const z = golpe + 0.04 * (f / dur);
@@ -163,7 +163,7 @@ const Clip: React.FC<{src: string; from: number; dur: number; k: number}> = ({sr
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
       <AbsoluteFill style={{transform: `scale(${z}) translateX(${x}px)`}}>
-        <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={sec(from)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={sec(from)} playbackRate={rate} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -190,13 +190,13 @@ const SeccionVid: React.FC<{s: Seccion; b0: number}> = ({s, b0}) => {
   const dur = pos(b0 + beatsSeccion(s)) - base;
   return (
     <AbsoluteFill>
-      {s.tomas.map(([src, from, b], k) => {
+      {s.tomas.map(([src, from, b, rate], k) => {
         const at = pos(b0 + acc) - base;
         const d = pos(b0 + acc + b) - pos(b0 + acc);
         acc += b;
         return (
           <Sequence key={k} from={at} durationInFrames={d}>
-            <Clip src={src} from={from} dur={d} k={k} />
+            <Clip src={src} from={from} dur={d} k={k} rate={rate} />
           </Sequence>
         );
       })}
