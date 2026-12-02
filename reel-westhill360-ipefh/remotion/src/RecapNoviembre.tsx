@@ -11,13 +11,17 @@ import {C, F, SAFE_X, ease, tw} from './theme';
 //  · Frío: el Dr. Asisclo en la develación de las placas COMAEM ("Estas placas les pertenecen a todos ustedes…")
 //  · COMAEM → Museo del Chocolate → Congreso de Derecho → Graduación → Museo Banco de México →
 //    Experiencia Gastronómica → Mystika → Experiencia Westhill.
-// MÚSICA: provisional (pista original a 120 BPM, BEAT = 15 cuadros) hasta que el cliente mande la canción;
-// al cambiarla, ajustar BEAT a su tempo y MUSICA_DESDE para que su entrada fuerte caiga en el título.
+// MÚSICA: "Flower in a Hurricane" (Justice, Tame Impala, SZA), 129.2 BPM → 1 tiempo = 13.93 cuadros. Los cortes
+// se calculan sobre esa rejilla desde el título (pos(b)). Edición de la canción (tiempos de la canción):
+//  A  24.37 → 37.69  bajo el arranque en frío (bajito) y el título: su drop (33.97 s) cae en "Recap NOVIEMBRE"
+//  C  62.53 → +68 tiempos  coro "Only love never hesitates… like a flower in a hurricane" (COMAEM → Banxico)
+//  B  124.92 → +36 tiempos  la parte de 2:06 "Let's take it fast, just make the flash…" (Gastronómica → Exp.)
+//  luego pantallazo negro en silencio y fade in desde 3:29.2, donde la canción suena "tapada", sobre el logo.
 // Clips: proxies/placa, comaem, recapnov (Museo del Chocolate), preguntas (Congreso), grad2, banxico, gastro,
 // mystika y expw.
 // ---------------------------------------------------------------------------
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const BEAT = 15;
+const BEAT = 30 * 0.46439; // cuadros por tiempo (no entero: los cortes se redondean sobre la rejilla)
 const sec = (s: number) => Math.round(s * 30);
 
 type Toma = [src: string, from: number, beats: number];
@@ -25,8 +29,16 @@ type Seccion = {titulo: string; sub?: string; tomas: Toma[]};
 
 const FRIO = {src: 'placa/112110', from: 0.0, to: 9.6};
 export const FRIO_F = sec(FRIO.to - FRIO.from);
-const TITULO_F = 8 * BEAT;
-const FIN_F = 10 * BEAT;
+/** cuadro (desde el inicio del video) del tiempo b contado desde el título */
+const pos = (b: number) => FRIO_F + Math.round(b * BEAT);
+const TITULO_F = pos(8) - pos(0);
+const NEGRO_F = 24; // pantallazo negro en silencio antes del cierre
+const FIN_F = 186;
+const C_BEATS = 68; // tiempos del coro (de COMAEM hasta el final de Banco de México)
+const C_DESDE = 62.531;
+const B_DESDE = 124.923;
+const A_DESDE = 33.971 - FRIO_F / 30;
+const OUTRO_DESDE = 209.2;
 
 const SECCIONES: Seccion[] = [
   {
@@ -87,7 +99,7 @@ const SECCIONES: Seccion[] = [
       ['banxico/wa12', 2.0, 2],
       ['banxico/wa9', 1.0, 2],
       ['banxico/wa7', 3.0, 2],
-      ['banxico/wa3', 2.0, 2],
+      ['banxico/wa3', 2.0, 4],
     ],
   },
   {
@@ -110,7 +122,7 @@ const SECCIONES: Seccion[] = [
       ['mystika/m7', 1.5, 2],
       ['mystika/m12', 0.5, 2],
       ['mystika/m9', 1.0, 2],
-      ['mystika/m16', 8.0, 2],
+      ['mystika/m16', 8.0, 4],
     ],
   },
   {
@@ -127,17 +139,20 @@ const SECCIONES: Seccion[] = [
   },
 ];
 
-const durSeccion = (s: Seccion) => s.tomas.reduce((a, t) => a + t[2] * BEAT, 0);
-const ARRANQUES = (() => {
-  let t = FRIO_F + TITULO_F;
-  const secciones = SECCIONES.map((s) => {
-    const a = t;
-    t += durSeccion(s);
+const beatsSeccion = (s: Seccion) => s.tomas.reduce((a, t) => a + t[2], 0);
+/** tiempo (desde el título) en que empieza cada sección */
+const BEAT_SECC = (() => {
+  let b = 8;
+  return SECCIONES.map((s) => {
+    const a = b;
+    b += beatsSeccion(s);
     return a;
   });
-  return {secciones, fin: t};
 })();
-export const RECAP_NOV_FRAMES = ARRANQUES.fin + FIN_F;
+const BEATS_TOTAL = 8 + SECCIONES.reduce((a, s) => a + beatsSeccion(s), 0); // 112
+const ARRANQUES = {secciones: BEAT_SECC.map(pos), fin: pos(BEATS_TOTAL)};
+const durSeccion = (i: number) => pos(BEAT_SECC[i] + beatsSeccion(SECCIONES[i])) - pos(BEAT_SECC[i]);
+export const RECAP_NOV_FRAMES = ARRANQUES.fin + NEGRO_F + FIN_F;
 
 const Clip: React.FC<{src: string; from: number; dur: number; k: number}> = ({src, from, dur, k}) => {
   const f = useCurrentFrame();
@@ -168,15 +183,16 @@ const Etiqueta: React.FC<{titulo: string; sub?: string; dur: number}> = ({titulo
   );
 };
 
-const SeccionVid: React.FC<{s: Seccion}> = ({s}) => {
+const SeccionVid: React.FC<{s: Seccion; b0: number}> = ({s, b0}) => {
   let acc = 0;
-  const dur = durSeccion(s);
+  const base = pos(b0);
+  const dur = pos(b0 + beatsSeccion(s)) - base;
   return (
     <AbsoluteFill>
       {s.tomas.map(([src, from, b], k) => {
-        const d = b * BEAT;
-        const at = acc;
-        acc += d;
+        const at = pos(b0 + acc) - base;
+        const d = pos(b0 + acc + b) - pos(b0 + acc);
+        acc += b;
         return (
           <Sequence key={k} from={at} durationInFrames={d}>
             <Clip src={src} from={from} dur={d} k={k} />
@@ -184,7 +200,7 @@ const SeccionVid: React.FC<{s: Seccion}> = ({s}) => {
         );
       })}
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 22%)'}} />
-      <Etiqueta titulo={s.titulo} sub={s.sub} dur={Math.min(dur, 8 * BEAT)} />
+      <Etiqueta titulo={s.titulo} sub={s.sub} dur={Math.min(dur, Math.round(8 * BEAT))} />
       <Flash at={0} dur={8} />
       <Sfx at={0} name="flash" volume={0.45} />
     </AbsoluteFill>
@@ -327,9 +343,9 @@ const Titulo: React.FC = () => {
 /** Cierre: logo sobre azul y #SOMOSWESTHILL */
 const Fin: React.FC = () => {
   const f = useCurrentFrame();
-  const entra = tw(f, [0, 16], [0, 1]);
-  const logo = tw(f, [10, 34], [0, 1]);
-  const t = tw(f, [32, 48], [0, 1]);
+  const entra = tw(f, [0, 30], [0, 1]);
+  const logo = tw(f, [20, 50], [0, 1]);
+  const t = tw(f, [46, 64], [0, 1]);
   const negro = tw(f, [FIN_F - 26, FIN_F], [0, 1]);
   return (
     <AbsoluteFill style={{background: C.azul, opacity: entra}}>
@@ -347,8 +363,7 @@ const Fin: React.FC = () => {
   );
 };
 
-/** Pista provisional (original, sfx/generar_musica.py con el drop en el segundo 9.6 = inicio del título) */
-const MUSICA = 'recapnov/provisional.wav';
+const MUSICA = 'recapnov/cancion.mp3';
 export const RecapNoviembre: React.FC<{music?: boolean}> = ({music = true}) => (
   <AbsoluteFill style={{background: '#000'}}>
     <Sequence durationInFrames={FRIO_F}>
@@ -360,17 +375,37 @@ export const RecapNoviembre: React.FC<{music?: boolean}> = ({music = true}) => (
       <Titulo />
     </Sequence>
     {SECCIONES.map((s, i) => (
-      <Sequence key={i} from={ARRANQUES.secciones[i]} durationInFrames={durSeccion(s)}>
-        <SeccionVid s={s} />
+      <Sequence key={i} from={ARRANQUES.secciones[i]} durationInFrames={durSeccion(i)}>
+        <SeccionVid s={s} b0={BEAT_SECC[i]} />
       </Sequence>
     ))}
-    <Sequence from={ARRANQUES.fin} durationInFrames={FIN_F}>
+    {/* pantallazo negro (el video ya es negro aquí) y cierre */}
+    <Sequence from={ARRANQUES.fin + NEGRO_F} durationInFrames={FIN_F}>
       <Fin />
     </Sequence>
     <Sequence from={FRIO_F} durationInFrames={ARRANQUES.fin - FRIO_F}>
       <Banner />
     </Sequence>
     <Grain opacity={0.04} />
-    {music && <Audio src={staticFile(MUSICA)} volume={(fr) => interpolate(fr, [0, 10, FRIO_F - 10, FRIO_F, RECAP_NOV_FRAMES - 40, RECAP_NOV_FRAMES], [0, 0.16, 0.16, 0.8, 0.8, 0], clamp)} />}
+    {music && (
+      <>
+        {/* A: intro de la canción bajito bajo el frío; su drop cae en el título */}
+        <Sequence durationInFrames={pos(8) + 2}>
+          <Audio src={staticFile(MUSICA)} startFrom={sec(A_DESDE)} volume={(fr) => interpolate(fr, [0, 12, FRIO_F - 24, FRIO_F - 2, pos(8) - 2, pos(8) + 2], [0, 0.14, 0.14, 0.85, 0.85, 0], clamp)} />
+        </Sequence>
+        {/* C: el coro */}
+        <Sequence from={pos(8) - 1} durationInFrames={pos(8 + C_BEATS) - pos(8) + 3}>
+          <Audio src={staticFile(MUSICA)} startFrom={sec(C_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, pos(8 + C_BEATS) - pos(8) - 1, pos(8 + C_BEATS) - pos(8) + 3], [0, 0.85, 0.85, 0], clamp)} />
+        </Sequence>
+        {/* B: la parte de 2:06 hasta el final de las secciones, que corta en seco al negro */}
+        <Sequence from={pos(8 + C_BEATS) - 1} durationInFrames={ARRANQUES.fin - pos(8 + C_BEATS) + 3}>
+          <Audio src={staticFile(MUSICA)} startFrom={sec(B_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, ARRANQUES.fin - pos(8 + C_BEATS) - 2, ARRANQUES.fin - pos(8 + C_BEATS) + 1], [0, 0.85, 0.85, 0], clamp)} />
+        </Sequence>
+        {/* cierre: fade in con la parte "tapada" de 3:29 */}
+        <Sequence from={ARRANQUES.fin + NEGRO_F} durationInFrames={FIN_F}>
+          <Audio src={staticFile(MUSICA)} startFrom={sec(OUTRO_DESDE)} volume={(fr) => interpolate(fr, [0, 40, FIN_F - 40, FIN_F], [0, 0.9, 0.9, 0], clamp)} />
+        </Sequence>
+      </>
+    )}
   </AbsoluteFill>
 );
