@@ -16,7 +16,8 @@ import {C, F, SAFE_X, ease, tw} from './theme';
 //  A  24.37 → 37.69  bajo el arranque en frío (bajito) y el título: su drop (33.97 s) cae en "Recap NOVIEMBRE"
 //  C  62.53 → +68 tiempos  coro "Only love never hesitates… like a flower in a hurricane" (COMAEM → Banxico)
 //  B  124.92 → +36 tiempos  la parte de 2:06 "Let's take it fast, just make the flash…" (Gastronómica → Exp.)
-//  luego pantallazo negro en silencio y fade in desde 3:29.2, donde la canción suena "tapada", sobre el logo.
+//  al final de las secciones la música sigue sin silencio: salta en el tiempo a 3:28.3 y a los 2 tiempos (3:29.2,
+//  justo cuando entra el logo tras el pantallazo negro) la canción se escucha "tapada".
 // Clips: proxies/placa, comaem, recapnov (Museo del Chocolate), preguntas (Congreso), grad2, banxico, gastro,
 // mystika y expw.
 // ---------------------------------------------------------------------------
@@ -32,13 +33,13 @@ export const FRIO_F = sec(FRIO.to - FRIO.from);
 /** cuadro (desde el inicio del video) del tiempo b contado desde el título */
 const pos = (b: number) => FRIO_F + Math.round(b * BEAT);
 const TITULO_F = pos(8) - pos(0);
-const NEGRO_F = 24; // pantallazo negro en silencio antes del cierre
+const NEGRO_F = 28; // pantallazo negro (2 tiempos) antes del cierre; la música sigue
 const FIN_F = 186;
 const C_BEATS = 68; // tiempos del coro (de COMAEM hasta el final de Banco de México)
 const C_DESDE = 62.531;
 const B_DESDE = 124.923;
 const A_DESDE = 33.971 - FRIO_F / 30;
-const OUTRO_DESDE = 209.2;
+const OUTRO_DESDE = 208.26; // 2 tiempos antes de 3:29.2, donde la canción se escucha tapada
 
 const SECCIONES: Seccion[] = [
   {
@@ -70,12 +71,12 @@ const SECCIONES: Seccion[] = [
   {
     titulo: 'Onceavo Congreso de Derecho',
     tomas: [
+      ['preguntas/a4', 3.0, 2],
       ['preguntas/a1', 1.0, 2],
-      ['preguntas/a2', 2.0, 2],
-      ['preguntas/a5', 1.5, 2],
-      ['preguntas/a6', 1.0, 2],
-      ['preguntas/a8', 0.5, 2],
-      ['preguntas/a4', 2.0, 2],
+      ['preguntas/a7', 1.0, 2],
+      ['preguntas/e2', 14.0, 2],
+      ['preguntas/a9', 2.0, 2],
+      ['preguntas/e5', 12.0, 2],
     ],
   },
   {
@@ -397,13 +398,13 @@ export const RecapNoviembre: React.FC<{music?: boolean}> = ({music = true}) => (
         <Sequence from={pos(8) - 1} durationInFrames={pos(8 + C_BEATS) - pos(8) + 3}>
           <Audio src={staticFile(MUSICA)} startFrom={sec(C_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, pos(8 + C_BEATS) - pos(8) - 1, pos(8 + C_BEATS) - pos(8) + 3], [0, 0.85, 0.85, 0], clamp)} />
         </Sequence>
-        {/* B: la parte de 2:06 hasta el final de las secciones, que corta en seco al negro */}
+        {/* B: la parte de 2:06 hasta el final de las secciones */}
         <Sequence from={pos(8 + C_BEATS) - 1} durationInFrames={ARRANQUES.fin - pos(8 + C_BEATS) + 3}>
-          <Audio src={staticFile(MUSICA)} startFrom={sec(B_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, ARRANQUES.fin - pos(8 + C_BEATS) - 2, ARRANQUES.fin - pos(8 + C_BEATS) + 1], [0, 0.85, 0.85, 0], clamp)} />
+          <Audio src={staticFile(MUSICA)} startFrom={sec(B_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, ARRANQUES.fin - pos(8 + C_BEATS) - 1, ARRANQUES.fin - pos(8 + C_BEATS) + 3], [0, 0.85, 0.85, 0], clamp)} />
         </Sequence>
-        {/* cierre: fade in con la parte "tapada" de 3:29 */}
-        <Sequence from={ARRANQUES.fin + NEGRO_F} durationInFrames={FIN_F}>
-          <Audio src={staticFile(MUSICA)} startFrom={sec(OUTRO_DESDE)} volume={(fr) => interpolate(fr, [0, 40, FIN_F - 40, FIN_F], [0, 0.9, 0.9, 0], clamp)} />
+        {/* cierre: la música continúa (en el tiempo) hacia la parte tapada de 3:29, sin silencio */}
+        <Sequence from={ARRANQUES.fin - 1} durationInFrames={NEGRO_F + FIN_F + 1}>
+          <Audio src={staticFile(MUSICA)} startFrom={sec(OUTRO_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, NEGRO_F + FIN_F - 50, NEGRO_F + FIN_F], [0, 0.85, 0.85, 0], clamp)} />
         </Sequence>
       </>
     )}
