@@ -19,13 +19,14 @@ BEAT = 0.46439
 # (entra, sale) en segundos de la canción; cada parte empieza donde terminó la anterior
 PARTES = [
     (24.371, 37.547),   # intro bajo el arranque en frío y el drop del título (33.971)
-    (45.166, 52.059),   # final de la ruptura y vuelve el ritmo (48)
-    (74.917, 95.388),   # antesala del coro y el coro ("Only love never hesitates… like a flower in a hurricane… walk away")
+    (45.166, 55.692),   # final de la ruptura, vuelve el ritmo (48) y la construcción
+    (78.550, 95.388),   # entra en el hueco sin voz justo antes de "Only love never hesitates" (≈79.0) y sigue el coro
     (118.245, None),    # instrumental que lleva a la parte de 2:06 ("Let's take it fast… like a second chance")
 ]
 FIN_SECCIONES = float(sys.argv[3]) if len(sys.argv) > 3 else 63.4667  # segundo del video en que terminan las secciones
 OUTRO = (209.35, 216.6)  # la parte tapada
 XF = BEAT                # fundido entre partes
+XF_UNION = {2: 0.12}     # fundido más corto donde la entrada está pegada a una frase (no arrastra la palabra anterior)
 BARRIDO = 4 * BEAT       # el último compás se va tapando
 
 src, out = sys.argv[1], sys.argv[2]
@@ -61,13 +62,15 @@ t_out = 0.0
 h = n(XF) // 2
 fade_in = np.sin(np.linspace(0, np.pi / 2, 2 * h))[:, None]
 fade_out = np.cos(np.linspace(0, np.pi / 2, 2 * h))[:, None]
+hu = lambda k: n(XF_UNION.get(k, XF)) // 2  # medio fundido de la unión k (entre la parte k-1 y la k)
 for k, (e, s) in enumerate(partes):
-    seg = x[n(e) - (h if k else 0): n(s) + h].copy()
+    a = hu(k) if k else 0
+    b = hu(k + 1) if k + 1 < len(partes) else h
+    seg = x[n(e) - a: n(s) + b].copy()
     if k:
-        seg[:2 * h] *= fade_in
-    if k < len(partes):  # todas se funden con lo que sigue
-        seg[-2 * h:] *= fade_out
-    i0 = n(t_out) - (h if k else 0)
+        seg[:2 * a] *= np.sin(np.linspace(0, np.pi / 2, 2 * a))[:, None]
+    seg[-2 * b:] *= np.cos(np.linspace(0, np.pi / 2, 2 * b))[:, None]
+    i0 = n(t_out) - a
     y[i0:i0 + len(seg)] += seg
     t_out += s - e
 fin_secciones = t_out
