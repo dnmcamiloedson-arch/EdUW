@@ -23,6 +23,7 @@ import {HistoriaExpW, HISTORIAS, historiaFrames} from './ExpWesthillHistorias';
 import {ExpWesthillReel, EXPW_REEL_FRAMES} from './ExpWesthillReel';
 import {ExpWesthillRecap, EXPW_RECAP_FRAMES} from './ExpWesthillRecap';
 import {NavidadCaracal, NAVIDAD_FRAMES} from './NavidadCaracal';
+import {RecapNoviembre, RECAP_NOV_FRAMES} from './RecapNoviembre';
 import {PlacaComaem, PLACA_FRAMES} from './PlacaComaem';
 import {PlacaComaemVoz, PLACA_VOZ_FRAMES} from './PlacaComaemVoz';
 import {GrabacionNoticia, GRAB_FRAMES} from './GrabacionNoticia';
@@ -68,6 +69,7 @@ export const Root: React.FC = () => (
     <Composition id="VacunacionYa" component={VacunacionYa} durationInFrames={VACUNA_YA_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="VacunacionUltimas" component={VacunacionUltimas} durationInFrames={VACUNA_8_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="MuseoChocolate" component={MuseoChocolate} durationInFrames={CHOCO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="RecapNoviembre" component={RecapNoviembre} durationInFrames={RECAP_NOV_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="NavidadCaracal" component={NavidadCaracal} durationInFrames={NAVIDAD_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="ExpWesthillRecap" component={ExpWesthillRecap} durationInFrames={EXPW_RECAP_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="ExpWesthillReel" component={ExpWesthillReel} durationInFrames={EXPW_REEL_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
