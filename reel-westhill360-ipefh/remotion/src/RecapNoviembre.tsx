@@ -24,6 +24,10 @@ import {C, F, SAFE_X, ease, tw} from './theme';
 // mystika y expw.
 // ---------------------------------------------------------------------------
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+// Zona segura medida en el reel publicado: en celulares más alargados que 9:16 Instagram recorta ~100 px de cada
+// costado, y arriba (≈150–280 px) pone la barra "Reels · Amigos". Los textos van dentro de esto.
+const LADO = 140;
+const ARRIBA = 300;
 const BEAT = 30 * 0.46439; // cuadros por tiempo (no entero: los cortes se redondean sobre la rejilla)
 const sec = (s: number) => Math.round(s * 30);
 
@@ -175,8 +179,8 @@ const Etiqueta: React.FC<{titulo: string; sub?: string; dur: number}> = ({titulo
   const p = tw(f, [4, 16], [0, 1], ease.back);
   const out = tw(f, [dur - 10, dur], [1, 0]);
   return (
-    <div style={{position: 'absolute', left: SAFE_X - 20, top: 170, opacity: out, transform: `translateX(${(1 - p) * -500}px)`}}>
-      <div style={{background: C.azul, borderRadius: 26, padding: '16px 28px 18px', boxShadow: '0 12px 30px rgba(0,0,0,0.35)', border: '3px solid rgba(255,255,255,0.85)', maxWidth: 640}}>
+    <div style={{position: 'absolute', left: LADO, top: ARRIBA, opacity: out, transform: `translateX(${(1 - p) * -500}px)`}}>
+      <div style={{background: C.azul, borderRadius: 26, padding: '16px 28px 18px', boxShadow: '0 12px 30px rgba(0,0,0,0.35)', border: '3px solid rgba(255,255,255,0.85)', maxWidth: 1080 - 2 * LADO}}>
         <div style={{fontFamily: F.sans, fontWeight: 900, fontSize: titulo.length > 24 ? 40 : 46, lineHeight: 1.05, color: '#fff'}}>{titulo}</div>
         {sub && <div style={{marginTop: 6, fontFamily: F.sans, fontWeight: 700, fontSize: 28, color: C.amarillo}}>{sub}</div>}
       </div>
@@ -229,7 +233,7 @@ const Frio: React.FC = () => {
       </AbsoluteFill>
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 150 * barras, background: '#000'}} />
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 * barras, background: '#000'}} />
-      <div style={{position: 'absolute', left: 70, right: 70, top: 1260, textAlign: 'center'}}>
+      <div style={{position: 'absolute', left: LADO, right: LADO, top: 1240, textAlign: 'center'}}>
         {LINEAS_FRIO.map((l) => {
           const p = tw(f, [sec(l.at), sec(l.at) + 14], [0, 1]);
           const out = tw(f, [sec(l.to) - 8, sec(l.to)], [1, 0]);
@@ -317,7 +321,7 @@ const Titulo: React.FC = () => {
         <div style={{position: 'absolute', top: 26, left: 0}}>
           <Marquesina texto="RECAP" vel={-3} style={{fontFamily: F.display, fontSize: 96, letterSpacing: 8, color: 'transparent', WebkitTextStroke: '2.5px rgba(255,255,255,0.75)'}} />
         </div>
-        <div style={{position: 'absolute', top: 136, left: 0, right: 0, textAlign: 'center', fontFamily: F.display, fontSize: 236, lineHeight: 1, color: '#fff', letterSpacing: 4, textShadow: '0 8px 0 rgba(20,35,60,0.35)'}}>
+        <div style={{position: 'absolute', top: 160, left: 0, right: 0, textAlign: 'center', fontFamily: F.display, fontSize: 178, lineHeight: 1, color: '#fff', letterSpacing: 4, textShadow: '0 8px 0 rgba(20,35,60,0.35)'}}>
           {letras.map((l, i) => {
             const q = tw(f, [30 + i * 3, 40 + i * 3], [0, 1], ease.back);
             return (
