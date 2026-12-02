@@ -6,7 +6,7 @@ import {C, F, SAFE_X, ease, tw} from './theme';
 
 // ---------------------------------------------------------------------------
 // Recap de noviembre (reel 9:16), mismo formato que el de octubre (RecapOctubre.tsx):
-// arranque en frío con alguien hablando → título "Recap NOVIEMBRE" → secciones con etiqueta arriba a la
+// arranque en frío con alguien hablando → título "Recap NOVIEMBRE" (estilo propio: franjas + banda) → secciones con etiqueta arriba a la
 // izquierda y banderín UW → cierre con el logo.
 //  · Frío: el Dr. Asisclo en la develación de las placas COMAEM ("Estas placas les pertenecen a todos ustedes…")
 //  · COMAEM → Museo del Chocolate → Congreso de Derecho → Graduación → Museo Banco de México →
@@ -247,40 +247,79 @@ const Frio: React.FC = () => {
   );
 };
 
-/** Título "Recap NOVIEMBRE" sobre tomas rápidas oscurecidas (una por evento) */
-const FONDO_TITULO: Toma[] = [
-  ['placa/11218', 1.0, 1],
-  ['recapnov/choco10', 4.0, 1],
-  ['preguntas/a1', 2.0, 1],
-  ['grad2/birretes_1118_1', 3.0, 1],
-  ['banxico/wa5', 5.0, 1],
-  ['gastro/IMG_4801', 3.6, 1],
-  ['mystika/m16', 10.0, 1],
-  ['expw/IMG_4952', 1.0, 1],
+/**
+ * Título "Recap NOVIEMBRE" con otro estilo que el de octubre: cinco franjas verticales con momentos del mes que
+ * entran alternadas (arriba/abajo) al ritmo y se deslizan en sentidos opuestos; una banda azul cruza el centro
+ * con marquesinas ("RECAP" en contorno y "UNIVERSIDAD WESTHILL · 2026") y "NOVIEMBRE" letra por letra; al final
+ * las franjas se cierran como persiana y entra la primera sección.
+ */
+const FRANJAS: Toma[] = [
+  ['placa/11218', 1.0, 0],
+  ['recapnov/choco10', 4.0, 0],
+  ['grad2/birretes_1118_1', 3.0, 0],
+  ['gastro/IMG_4801', 3.6, 0],
+  ['expw/IMG_4952', 1.0, 0],
 ];
+const Franja: React.FC<{src: string; from: number; i: number}> = ({src, from, i}) => {
+  const f = useCurrentFrame();
+  const n = FRANJAS.length;
+  const w = 1080 / n;
+  const at = i * 4;
+  const entra = tw(f, [at, at + 12], [0, 1], ease.out);
+  const dir = i % 2 === 0 ? -1 : 1;
+  const cierra = tw(f, [TITULO_F - 18 + i * 2, TITULO_F - 6 + i * 2], [0, 1], ease.in);
+  const deriva = dir * 60 * (f / TITULO_F);
+  return (
+    <div style={{position: 'absolute', left: i * w, top: 0, width: w, height: 1920, overflow: 'hidden', transform: `translateY(${(1 - entra) * 1920 * dir}px) scaleX(${1 - cierra})`, transformOrigin: '50% 50%'}}>
+      <div style={{position: 'absolute', left: -(1080 - w) / 2, top: deriva - 60, width: 1080, height: 2040}}>
+        <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={sec(from)} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.72) saturate(1.05)'}} />
+      </div>
+      {i > 0 && <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, background: '#fff'}} />}
+    </div>
+  );
+};
+const Marquesina: React.FC<{texto: string; vel: number; style: React.CSSProperties}> = ({texto, vel, style}) => {
+  const f = useCurrentFrame();
+  const fila = Array.from({length: 8}).map(() => texto).join('   ·   ');
+  return (
+    <div style={{whiteSpace: 'nowrap', transform: `translateX(${-600 + f * vel}px)`, ...style}}>{fila}</div>
+  );
+};
 const Titulo: React.FC = () => {
   const f = useCurrentFrame();
-  const r = tw(f, [2, 18], [0, 1]);
-  const m = tw(f, [10, 24], [0, 1], ease.back);
-  const glow = 0.6 + 0.4 * Math.sin(f / 5);
-  const out = tw(f, [TITULO_F - 8, TITULO_F], [1, 0]);
+  const banda = tw(f, [20, 34], [0, 1], ease.out);
+  const bandaSale = tw(f, [TITULO_F - 22, TITULO_F - 10], [0, 1], ease.in);
+  const letras = 'NOVIEMBRE'.split('');
   return (
-    <AbsoluteFill style={{background: '#000'}}>
-      {FONDO_TITULO.map(([src, from], k) => (
-        <Sequence key={k} from={k * BEAT} durationInFrames={BEAT}>
-          <AbsoluteFill style={{filter: 'brightness(0.32) saturate(0.8)'}}>
-            <Clip src={src} from={from} dur={BEAT} k={k} />
-          </AbsoluteFill>
-        </Sequence>
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+      {FRANJAS.map(([src, from], i) => (
+        <Franja key={i} src={src} from={from} i={i} />
       ))}
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.75) 100%)'}} />
-      <div style={{position: 'absolute', top: 760, width: '100%', textAlign: 'center', opacity: out}}>
-        <div style={{fontFamily: F.serif, fontStyle: 'italic', fontWeight: 700, fontSize: 150, lineHeight: 1, color: '#fff', opacity: r, filter: `blur(${(1 - r) * 10}px)`, transform: `translateY(${(1 - r) * -40}px)`, textShadow: `0 0 ${24 * glow}px rgba(255,255,255,0.6)`}}>Recap</div>
-        <div style={{marginTop: 4, fontFamily: F.display, fontSize: 190, lineHeight: 1, letterSpacing: 6, color: '#fff', transform: `scale(${m})`, textShadow: `0 0 ${36 * glow}px rgba(242,194,48,0.8), 0 0 8px rgba(255,255,255,0.8)`}}>NOVIEMBRE</div>
+      {/* banda central */}
+      <div style={{position: 'absolute', left: -40, right: -40, top: 700, height: 520, transform: `rotate(-4deg) scaleY(${banda * (1 - bandaSale)})`, background: C.azul, boxShadow: '0 30px 80px rgba(0,0,0,0.55)', overflow: 'hidden', borderTop: `8px solid ${C.amarillo}`, borderBottom: `8px solid ${C.amarillo}`}}>
+        <div style={{position: 'absolute', top: 26, left: 0}}>
+          <Marquesina texto="RECAP" vel={-3} style={{fontFamily: F.display, fontSize: 96, letterSpacing: 8, color: 'transparent', WebkitTextStroke: '2.5px rgba(255,255,255,0.75)'}} />
+        </div>
+        <div style={{position: 'absolute', top: 136, left: 0, right: 0, textAlign: 'center', fontFamily: F.display, fontSize: 236, lineHeight: 1, color: '#fff', letterSpacing: 4, textShadow: '0 8px 0 rgba(20,35,60,0.35)'}}>
+          {letras.map((l, i) => {
+            const q = tw(f, [30 + i * 3, 40 + i * 3], [0, 1], ease.back);
+            return (
+              <span key={i} style={{display: 'inline-block', opacity: Math.min(1, q * 2), transform: `translateY(${(1 - q) * 120}px) scale(${0.6 + 0.4 * q})`}}>
+                {l}
+              </span>
+            );
+          })}
+        </div>
+        <div style={{position: 'absolute', top: 400, left: 0}}>
+          <Marquesina texto="UNIVERSIDAD WESTHILL  ·  2026" vel={3} style={{fontFamily: F.sans, fontWeight: 800, fontSize: 44, letterSpacing: 10, color: C.amarillo}} />
+        </div>
       </div>
-      <Flash at={0} dur={10} />
-      <Sfx at={0} name="impact" volume={0.6} />
-      <Sfx at={10} name="flicker" volume={0.5} />
+      <Sfx at={0} name="whoosh" volume={0.45} />
+      <Sfx at={16} name="whoosh" volume={0.35} />
+      <Sfx at={22} name="whoosh_largo" volume={0.45} />
+      <Sfx at={30} name="impact" volume={0.55} />
+      <Sfx at={30} name="taps" volume={0.35} />
+      <Sfx at={TITULO_F - 18} name="whoosh" volume={0.4} />
     </AbsoluteFill>
   );
 };
