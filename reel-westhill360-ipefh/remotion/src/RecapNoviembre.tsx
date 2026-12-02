@@ -12,12 +12,13 @@ import {C, F, SAFE_X, ease, tw} from './theme';
 //  · COMAEM → Museo del Chocolate → Congreso de Derecho → Graduación → Museo Banco de México →
 //    Experiencia Gastronómica → Mystika → Experiencia Westhill.
 // MÚSICA: "Flower in a Hurricane" (Justice, Tame Impala, SZA), 129.2 BPM → 1 tiempo = 13.93 cuadros. Los cortes
-// se calculan sobre esa rejilla desde el título (pos(b)). Edición de la canción (tiempos de la canción):
-//  A  24.37 → 37.69  bajo el arranque en frío (bajito) y el título: su drop (33.97 s) cae en "Recap NOVIEMBRE"
-//  C  62.53 → +68 tiempos  coro "Only love never hesitates… like a flower in a hurricane" (COMAEM → Banxico)
-//  B  124.92 → +36 tiempos  la parte de 2:06 "Let's take it fast, just make the flash…" (Gastronómica → Exp.)
-//  al final de las secciones la música sigue sin silencio: salta en el tiempo a 3:28.3 y a los 2 tiempos (3:29.2,
-//  justo cuando entra el logo tras el pantallazo negro) la canción se escucha "tapada".
+// se calculan sobre esa rejilla desde el título (pos(b)). La pista ya editada (public/recapnov/musica_recap.wav)
+// la arma scripts/recapnov_musica.py: une partes donde la canción suena igual (su base se repite cada 32 tiempos),
+// alineadas sobre la onda y con fundido de un tiempo, sin cortar frases:
+//  24.37 → 37.55 (frío bajito y el drop de 33.97 en el título) · 45.17 → 52.06 (vuelve el ritmo, b≈14)
+//  74.92 → 95.39 (antesala y coro "Only love… like a flower in a hurricane", golpe del coro en b≈32)
+//  118.25 → fin (instrumental y la parte de 2:06 "Let's take it fast…", b≈82) · el último compás se va tapando y
+//  se funde con la parte tapada de 3:29 durante el pantallazo negro y el logo.
 // Clips: proxies/placa, comaem, recapnov (Museo del Chocolate), preguntas (Congreso), grad2, banxico, gastro,
 // mystika y expw.
 // ---------------------------------------------------------------------------
@@ -35,11 +36,6 @@ const pos = (b: number) => FRIO_F + Math.round(b * BEAT);
 const TITULO_F = pos(8) - pos(0);
 const NEGRO_F = 28; // pantallazo negro (2 tiempos) antes del cierre; la música sigue
 const FIN_F = 186;
-const C_BEATS = 68; // tiempos del coro (de COMAEM hasta el final de Banco de México)
-const C_DESDE = 62.531;
-const B_DESDE = 124.923;
-const A_DESDE = 33.971 - FRIO_F / 30;
-const OUTRO_DESDE = 208.26; // 2 tiempos antes de 3:29.2, donde la canción se escucha tapada
 
 const SECCIONES: Seccion[] = [
   {
@@ -53,7 +49,6 @@ const SECCIONES: Seccion[] = [
       ['comaem/b16', 0.2, 2],
       ['comaem/b15', 0.6, 2],
       ['placa/11211', 0.6, 2],
-      ['placa/IMG_4526', 0.5, 2],
     ],
   },
   {
@@ -65,7 +60,6 @@ const SECCIONES: Seccion[] = [
       ['recapnov/choco10', 3.0, 2],
       ['recapnov/choco6', 8.0, 2],
       ['recapnov/choco8', 10.0, 2],
-      ['recapnov/choco14', 0.6, 2],
     ],
   },
   {
@@ -100,7 +94,7 @@ const SECCIONES: Seccion[] = [
       ['banxico/wa12', 2.0, 2],
       ['banxico/wa9', 1.0, 2],
       ['banxico/wa7', 3.0, 2],
-      ['banxico/wa3', 2.0, 4],
+      ['banxico/wa3', 2.0, 2],
     ],
   },
   {
@@ -124,6 +118,7 @@ const SECCIONES: Seccion[] = [
       ['mystika/m12', 0.5, 2],
       ['mystika/m9', 1.0, 2],
       ['mystika/m16', 8.0, 4],
+      ['mystika/m14', 15.0, 2],
     ],
   },
   {
@@ -135,6 +130,10 @@ const SECCIONES: Seccion[] = [
       ['expw/IMG_4952', 0.2, 2],
       ['expw/IMG_4960', 2.5, 2],
       ['expw/IMG_4978', 0.3, 2],
+      ['expw/IMG_4914', 0.8, 2],
+      ['expw/IMG_4934', 0.6, 2],
+      ['expw/IMG_4943', 0.5, 2],
+      ['expw/IMG_4973', 1.6, 2],
       ['expw/IMG_4977', 0.5, 2],
     ],
   },
@@ -364,7 +363,7 @@ const Fin: React.FC = () => {
   );
 };
 
-const MUSICA = 'recapnov/cancion.mp3';
+const MUSICA = 'recapnov/musica_recap.wav'; // scripts/recapnov_musica.py cancion.mp3 musica_recap.wav <fin de secciones>
 export const RecapNoviembre: React.FC<{music?: boolean}> = ({music = true}) => (
   <AbsoluteFill style={{background: '#000'}}>
     <Sequence durationInFrames={FRIO_F}>
@@ -389,24 +388,10 @@ export const RecapNoviembre: React.FC<{music?: boolean}> = ({music = true}) => (
     </Sequence>
     <Grain opacity={0.04} />
     {music && (
-      <>
-        {/* A: intro de la canción bajito bajo el frío; su drop cae en el título */}
-        <Sequence durationInFrames={pos(8) + 2}>
-          <Audio src={staticFile(MUSICA)} startFrom={sec(A_DESDE)} volume={(fr) => interpolate(fr, [0, 12, FRIO_F - 24, FRIO_F - 2, pos(8) - 2, pos(8) + 2], [0, 0.14, 0.14, 0.85, 0.85, 0], clamp)} />
-        </Sequence>
-        {/* C: el coro */}
-        <Sequence from={pos(8) - 1} durationInFrames={pos(8 + C_BEATS) - pos(8) + 3}>
-          <Audio src={staticFile(MUSICA)} startFrom={sec(C_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, pos(8 + C_BEATS) - pos(8) - 1, pos(8 + C_BEATS) - pos(8) + 3], [0, 0.85, 0.85, 0], clamp)} />
-        </Sequence>
-        {/* B: la parte de 2:06 hasta el final de las secciones */}
-        <Sequence from={pos(8 + C_BEATS) - 1} durationInFrames={ARRANQUES.fin - pos(8 + C_BEATS) + 3}>
-          <Audio src={staticFile(MUSICA)} startFrom={sec(B_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, ARRANQUES.fin - pos(8 + C_BEATS) - 1, ARRANQUES.fin - pos(8 + C_BEATS) + 3], [0, 0.85, 0.85, 0], clamp)} />
-        </Sequence>
-        {/* cierre: la música continúa (en el tiempo) hacia la parte tapada de 3:29, sin silencio */}
-        <Sequence from={ARRANQUES.fin - 1} durationInFrames={NEGRO_F + FIN_F + 1}>
-          <Audio src={staticFile(MUSICA)} startFrom={sec(OUTRO_DESDE) - 1} volume={(fr) => interpolate(fr, [0, 3, NEGRO_F + FIN_F - 50, NEGRO_F + FIN_F], [0, 0.85, 0.85, 0], clamp)} />
-        </Sequence>
-      </>
+      <Audio
+        src={staticFile(MUSICA)}
+        volume={(fr) => interpolate(fr, [0, 12, FRIO_F - 24, FRIO_F - 2, RECAP_NOV_FRAMES - 40, RECAP_NOV_FRAMES], [0, 0.14, 0.14, 0.85, 0.85, 0], clamp)}
+      />
     )}
   </AbsoluteFill>
 );
