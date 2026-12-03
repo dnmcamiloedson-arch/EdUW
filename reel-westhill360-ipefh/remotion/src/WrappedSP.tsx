@@ -486,6 +486,60 @@ const Cartas: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
+// 4. Top 5 en lista
+// ---------------------------------------------------------------------------
+const P4 = 180;
+const TOP: [string, string, number][] = [
+  ['Médico Cirujano', 'expw/IMG_4952', 0.3],
+  ['Derecho', 'preguntas/a4', 3.0],
+  ['Psicología', 'grad2/regina_psicologia', 2.0],
+  ['Relaciones Internacionales', 'gastro/IMG_4801', 3.3],
+  ['Enfermería', 'comaem/b16', 0.3],
+];
+const Mini: React.FC<{src: string; desde: number; d: number}> = ({src, desde, d}) => (
+  <div style={{width: d, height: d, borderRadius: 6, overflow: 'hidden', flexShrink: 0, boxShadow: '0 6px 18px rgba(0,0,0,0.5)'}}>
+    <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={Math.round(desde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+  </div>
+);
+/** "2026" gigante relleno con el degradado térmico en movimiento */
+const Anio: React.FC<{size: number}> = ({size}) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{fontFamily: F.sans, fontWeight: 900, fontStyle: 'italic', fontSize: size, lineHeight: 0.9, letterSpacing: -6, textAlign: 'center', backgroundImage: `linear-gradient(${110 + Math.sin(f / 30) * 20}deg, #FF5A6E 0%, #FF9A3D 18%, #3FD3F0 38%, #4B3BE8 55%, #121212 62%, #3E9BF2 74%, #35D49A 88%, #CDF56E 100%)`, backgroundSize: '200% 100%', backgroundPosition: `${(f * 1.5) % 200}% 0`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 0 20px rgba(63,211,240,0.35))'}}>2026</div>
+  );
+};
+const Top: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{background: NEGRO}}>
+      <Termico diagonal="ambas" paleta="fuego" fuerza={0.95} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(18,18,18,0) 15%, rgba(18,18,18,0.92) 30%, rgba(18,18,18,0.92) 80%, rgba(18,18,18,0) 92%)'}} />
+      <div style={{position: 'absolute', left: 80, right: 80, top: 200}}>
+        <Txt at={4} style={{...gordo, fontSize: 52, color: SALMON, textAlign: 'center'}}>Tus top carreras</Txt>
+        <Txt at={8} style={{marginTop: -6}}><Anio size={150} /></Txt>
+        <div style={{marginTop: 34, borderTop: '1px solid rgba(255,255,255,0.2)'}}>
+          {TOP.map((t, i) => {
+            const p = tw(f, [20 + i * 10, 34 + i * 10], [0, 1], ease.out);
+            return (
+              <div key={t[0]} style={{display: 'flex', alignItems: 'center', gap: 24, padding: i === 0 ? '18px 0' : '12px 0', borderBottom: '1px solid rgba(255,255,255,0.2)', opacity: p, transform: `translateX(${(1 - p) * -50}px)`}}>
+                <span style={{fontFamily: F.sans, fontWeight: 600, fontSize: 30, color: 'rgba(255,255,255,0.6)', width: 26}}>{i + 1}</span>
+                <Mini src={t[1]} desde={t[2]} d={i === 0 ? 110 : 86} />
+                <div style={{flex: 1}}>
+                  <div style={{fontFamily: F.sans, fontWeight: 900, fontSize: i === 0 ? 50 : t[0].length > 16 ? 34 : 42, letterSpacing: -1, color: i === 0 ? '#fff' : SALMON}}>{t[0]}</div>
+                  {i === 0 && <div style={{fontFamily: F.sans, fontWeight: 500, fontSize: 24, color: 'rgba(255,255,255,0.6)', marginTop: 4}}>La más elegida por los nuevos caracales</div>}
+                </div>
+                <span style={{fontFamily: F.sans, fontWeight: 900, fontSize: 30, color: i === 0 ? '#fff' : SALMON}}>▸</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <Ejemplo />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------------------
 // 4b. Cuadrícula de momentos que se apaga y deja uno: "Tu evento del año"
 // ---------------------------------------------------------------------------
 const P6 = 200;
@@ -532,9 +586,49 @@ const Cuadricula: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// 5. "Química": objetos 3D alrededor de la pregunta y el banderín 3D en el estatus
+// 5. "Química" con corazón iridiscente (aprobado así por el cliente)
 // ---------------------------------------------------------------------------
 const P5 = 210;
+const CORAZON = 'M0,-60 C0,-110 -70,-130 -100,-90 C-140,-40 -100,20 0,100 C100,20 140,-40 100,-90 C70,-130 0,-110 0,-60 Z';
+const Corazon: React.FC<{p: number}> = ({p}) => {
+  const f = useCurrentFrame();
+  const flota = Math.sin(f / 18) * 14;
+  const gira = Math.sin(f / 40) * 18;
+  const g = f * 3;
+  return (
+    <svg width={W} height={H} style={{position: 'absolute', inset: 0, opacity: p}}>
+      <defs>
+        <linearGradient id="iri" gradientTransform={`rotate(${g % 360} 0.5 0.5)`}>
+          <stop offset="0" stopColor="#35D49A" />
+          <stop offset="0.3" stopColor="#3E9BF2" />
+          <stop offset="0.55" stopColor="#7B5BFF" />
+          <stop offset="0.8" stopColor="#FF5A6E" />
+          <stop offset="1" stopColor="#FF9A3D" />
+        </linearGradient>
+        <linearGradient id="lado" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#FF5A6E" />
+          <stop offset="0.5" stopColor="#B53A2A" />
+          <stop offset="1" stopColor="#3A1A6B" />
+        </linearGradient>
+        <radialGradient id="brillo" cx="35%" cy="25%" r="40%">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.75} />
+          <stop offset="1" stopColor="#fff" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <g transform={`translate(${W / 2} ${H / 2 - 40 + flota}) scale(${2.6 * (0.8 + 0.2 * p)} ${2.6 * (0.8 + 0.2 * p) * Math.cos((gira * Math.PI) / 180) ** 0.3}) rotate(${gira * 0.3})`}>
+        {/* grosor: capas desplazadas hacia abajo */}
+        {Array.from({length: 14}).map((_, i) => (
+          <path key={i} d={CORAZON} transform={`translate(0 ${14 - i})`} fill="url(#lado)" opacity={0.9} />
+        ))}
+        {[0, 4, 8].map((k) => (
+          <path key={`l${k}`} d={CORAZON} transform={`translate(0 ${k})`} fill="none" stroke="#FF8A5A" strokeOpacity={0.5} strokeWidth={1.2} />
+        ))}
+        <path d={CORAZON} fill="url(#iri)" style={{filter: 'drop-shadow(0 0 18px rgba(123,91,255,0.6))'}} />
+        <path d={CORAZON} fill="url(#brillo)" />
+      </g>
+    </svg>
+  );
+};
 const Quimica: React.FC = () => {
   const f = useCurrentFrame();
   const c = tw(f, [70, 96], [0, 1], ease.back);
@@ -544,18 +638,7 @@ const Quimica: React.FC = () => {
         <Txt at={6} hasta={66} style={{...gordo, fontSize: 74, color: MENTA}}>Tú y Westhill tuvieron química</Txt>
         <Txt at={20} hasta={66} style={{...fino, marginTop: 16}}>Entonces, ¿cuál es tu estatus?</Txt>
       </div>
-      {(() => {
-        const o = tw(f, [4, 26], [0, 1], ease.back) * (1 - tw(f, [58, 70], [0, 1]));
-        return (
-          <>
-            <Flota n="laptop" x={230} y={300} w={300} p={o} rot={-10} fase={0} />
-            <Flota n="compas" x={860} y={320} w={230} p={o} rot={14} fase={1.2} />
-            <Flota n="mazo" x={240} y={1060} w={280} p={o} rot={-20} fase={2.1} />
-            <Flota n="diente" x={850} y={1060} w={210} p={o} rot={8} fase={3.0} />
-          </>
-        );
-      })()}
-      <Flota n="banderin" x={W / 2} y={640} w={380} p={c} />
+      <Corazon p={c} />
       <div style={{position: 'absolute', left: 80, right: 80, top: 160}}>
         <Txt at={96} style={{...fino, fontSize: 30}}>Tu estatus universitario</Txt>
         <Txt at={104} style={{...gordo, fontSize: 92, color: LIMA, marginTop: 6}}>Comprometido</Txt>
@@ -572,7 +655,8 @@ export const DIAPOS_SP: {id: string; c: React.FC; dur: number}[] = [
   {id: 'WrappedSP-1', c: Portada, dur: P1},
   {id: 'WrappedSP-2', c: Contador, dur: P2},
   {id: 'WrappedSP-3', c: Edad, dur: P3},
-  {id: 'WrappedSP-4', c: Cartas, dur: P_CARTAS},
+  {id: 'WrappedSP-4', c: Top, dur: P4},
+  {id: 'WrappedSP-7', c: Cartas, dur: P_CARTAS},
   {id: 'WrappedSP-6', c: Cuadricula, dur: P6},
   {id: 'WrappedSP-5', c: Quimica, dur: P5},
 ];
