@@ -1,5 +1,5 @@
-import React, {useLayoutEffect, useRef} from 'react';
-import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {AbsoluteFill, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {F, ease, tw} from './theme';
 import {Grain} from './components';
 
@@ -141,6 +141,93 @@ const Termico: React.FC<Modo> = ({arcos, diagonal, paleta = 'termica', fuerza = 
   );
 };
 
+/**
+ * Texto relleno con mapa de calor de verdad (mismo campo → paleta térmica que los fondos), animado, y opcionalmente
+ * curveado en arco. `dibuja` pinta el texto en blanco (coordenadas CSS); eso es la máscara del calor.
+ */
+const KT = 2; // resolución del canvas (2x para que se vea nítido al escalar)
+const TextoTermico: React.FC<{w: number; h: number; dibuja: (ctx: CanvasRenderingContext2D) => void; curva?: number; brillo?: string; style?: React.CSSProperties}> = ({w, h, dibuja, curva = 0, brillo = 'drop-shadow(0 0 14px rgba(63,211,240,0.5)) drop-shadow(0 0 40px rgba(75,59,232,0.35))', style}) => {
+  const f = useCurrentFrame();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const plano = useRef<HTMLCanvasElement | null>(null);
+  const calor = useRef<HTMLCanvasElement | null>(null);
+  const [lista, setLista] = useState(false);
+  const [espera] = useState(() => delayRender('fuente Figtree'));
+  useEffect(() => {
+    document.fonts.load(`900 100px ${F.wrap}`).then(() => {
+      setLista(true);
+      continueRender(espera);
+    });
+  }, [espera]);
+  useLayoutEffect(() => {
+    const c = ref.current;
+    if (!c || !lista) return;
+    const cw = w * KT;
+    const ch = h * KT;
+    if (!plano.current) {
+      plano.current = document.createElement('canvas');
+      plano.current.width = cw;
+      plano.current.height = ch;
+    }
+    const pl = plano.current;
+    const pctx = pl.getContext('2d')!;
+    pctx.setTransform(1, 0, 0, 1, 0, 0);
+    pctx.clearRect(0, 0, cw, ch);
+    pctx.setTransform(KT, 0, 0, KT, 0, 0);
+    dibuja(pctx);
+    pctx.setTransform(1, 0, 0, 1, 0, 0);
+    // campo de calor a baja resolución (1 celda = 4 px CSS): anillos que viajan desde un foco que se mueve + flujo ondulado
+    const sw = Math.ceil(w / 4);
+    const sh = Math.ceil(h / 4);
+    if (!calor.current) {
+      calor.current = document.createElement('canvas');
+      calor.current.width = sw;
+      calor.current.height = sh;
+    }
+    const hc = calor.current;
+    const hctx = hc.getContext('2d')!;
+    const img = hctx.createImageData(sw, sh);
+    const fx = w * (0.5 + 0.32 * Math.sin(f / 55));
+    const fy = h * (0.5 + 0.35 * Math.cos(f / 41));
+    for (let j = 0; j < sh; j++) {
+      const y = j * 4;
+      for (let i = 0; i < sw; i++) {
+        const x = i * 4;
+        const d = Math.hypot(x - fx, (y - fy) * 1.7);
+        const anillos = 0.5 + 0.5 * Math.cos(d / 30 - f / 5);
+        const flujo = 0.5 + 0.5 * Math.sin(x / 85 - f / 11 + 1.6 * Math.sin(y / 60 + f / 27));
+        const v = 0.3 + 0.7 * (0.6 * anillos + 0.4 * flujo);
+        const idx = Math.max(0, Math.min(255, Math.round(v * 255)));
+        const o = (j * sw + i) * 4;
+        img.data[o] = T_TERMICA[idx * 3];
+        img.data[o + 1] = T_TERMICA[idx * 3 + 1];
+        img.data[o + 2] = T_TERMICA[idx * 3 + 2];
+        img.data[o + 3] = 255;
+      }
+    }
+    hctx.putImageData(img, 0, 0);
+    const ctx = c.getContext('2d')!;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, cw, ch);
+    if (curva) {
+      // arco: el centro sube y las orillas bajan, con una ondulación lenta
+      for (let x = 0; x < cw; x++) {
+        const u = (2 * x) / cw - 1;
+        const dy = curva * KT * (0.5 - (1 - u * u)) + curva * KT * 0.07 * Math.sin(u * 2.4 + f / 26);
+        ctx.drawImage(pl, x, 0, 1, ch, x, dy, 1, ch);
+      }
+    } else ctx.drawImage(pl, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(hc, 0, 0, sw, sh, 0, 0, cw, ch);
+    ctx.globalCompositeOperation = 'source-over';
+  });
+  return <canvas ref={ref} width={w * KT} height={h * KT} style={{width: w, height: h, filter: brillo, ...style}} />;
+};
+const espaciado = (ctx: CanvasRenderingContext2D, px: number) => {
+  (ctx as unknown as {letterSpacing: string}).letterSpacing = `${px}px`;
+};
+
 const Ejemplo: React.FC = () => (
   <div style={{position: 'absolute', left: 40, top: 40, padding: '8px 18px', borderRadius: 30, background: 'rgba(255,80,80,0.9)', fontFamily: F.sans, fontWeight: 800, fontSize: 22, letterSpacing: 2, color: '#fff', zIndex: 5}}>DATO DE EJEMPLO</div>
 );
@@ -164,7 +251,46 @@ const EM_UW = 1.708 + 2 * LS;
 const EM_WR = 4.361 + 7 * LS;
 const EM_GAP = 0.24;
 const S_LOGO = 150; // tamaño final: "UW Wrapped" ocupa ~890 px
-const logoTxt: React.CSSProperties = {fontFamily: F.wrap, fontWeight: 900, fontSize: S_LOGO, letterSpacing: `${LS}em`, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap'};
+/** "UW Wrapped" térmico y curveado. entra: UW se enfoca; sale: Wrapped sale de dentro del UW; curva: 0…1 */
+const PAD_L = 40;
+const LogoUW: React.FC<{entra: number; sale: number; curva: number}> = ({entra, sale, curva}) => {
+  const wU = EM_UW * S_LOGO;
+  const wW = EM_WR * S_LOGO;
+  const gap = EM_GAP * S_LOGO;
+  const A = S_LOGO * 0.42 * curva; // altura del arco
+  const cw = wU + gap + wW + PAD_L * 2;
+  const ch = S_LOGO * 1.4 + S_LOGO * 0.42 * 1.6;
+  const y0 = ch / 2 + S_LOGO * 0.35;
+  return (
+    <TextoTermico
+      w={cw}
+      h={ch}
+      curva={A}
+      style={{position: 'absolute', left: -PAD_L, top: S_LOGO / 2 - ch / 2}}
+      dibuja={(ctx) => {
+        ctx.font = `900 ${S_LOGO}px ${F.wrap}`;
+        espaciado(ctx, LS * S_LOGO);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#fff';
+        ctx.globalAlpha = entra;
+        ctx.filter = entra < 0.99 ? `blur(${(1 - entra) * 26}px)` : 'none';
+        ctx.fillText('UW', PAD_L, y0);
+        if (sale > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(PAD_L + wU, 0, cw, ch);
+          ctx.clip();
+          ctx.globalAlpha = 1;
+          ctx.filter = sale < 0.99 ? `blur(${(1 - sale) * 10}px)` : 'none';
+          ctx.fillText('Wrapped', PAD_L + wU + gap + (sale - 1) * (wW + gap), y0);
+          ctx.restore();
+        }
+        ctx.filter = 'none';
+        ctx.globalAlpha = 1;
+      }}
+    />
+  );
+};
 const Portada: React.FC = () => {
   const f = useCurrentFrame();
   const wU = EM_UW * S_LOGO;
@@ -187,7 +313,6 @@ const Portada: React.FC = () => {
   const xIni = (W - wU) / 2; // UW centrado
   const dx = interpolate(mueve, [0, 1], [xIni - xFinal, 0]);
   const yBase = H / 2 - S_LOGO * 0.55 - 90 * sube;
-  const brilloTxt = `0 0 ${18 + 40 * destello}px rgba(255,255,255,${0.25 + 0.5 * destello}), 0 0 ${60 + 60 * flor}px rgba(185,238,98,${0.18 * flor})`;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <AbsoluteFill style={{transform: `scale(${1.25 - 0.25 * flor})`, opacity: flor}}>
@@ -195,17 +320,13 @@ const Portada: React.FC = () => {
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 46%, rgba(255,255,255,0.9) 0%, rgba(241,255,196,0.6) 14%, rgba(53,212,154,0.3) 30%, rgba(0,0,0,0) 58%)', opacity: destello, mixBlendMode: 'screen'}} />
       {/* grupo "UW Wrapped" en su lugar final; al inicio se agranda y se corre para que el UW quede centrado */}
-      <div style={{position: 'absolute', left: xFinal, top: yBase, width: total, height: S_LOGO, transformOrigin: `${wU / 2}px 55%`, transform: `translateX(${dx}px) scale(${escU})`}}>
-        <div style={{...logoTxt, position: 'absolute', left: 0, top: 0, opacity: entra, filter: `blur(${(1 - entra) * 26}px)`, textShadow: brilloTxt}}>UW</div>
-        {/* Wrapped recortado al borde del UW: parece que sale de dentro */}
-        <div style={{position: 'absolute', left: wU, top: -S_LOGO * 0.2, width: gap + wW + 60, height: S_LOGO * 1.6, overflow: 'hidden', opacity: sale > 0 ? 1 : 0}}>
-          <div style={{...logoTxt, position: 'absolute', left: gap, top: S_LOGO * 0.2, transform: `translateX(${(sale - 1) * (wW + gap)}px)`, filter: `blur(${(1 - sale) * 10}px)`, textShadow: brilloTxt}}>Wrapped</div>
-        </div>
+      <div style={{position: 'absolute', left: xFinal, top: yBase, width: total, height: S_LOGO, transformOrigin: `${wU / 2}px 50%`, transform: `translateX(${dx}px) scale(${escU})`}}>
+        <LogoUW entra={entra} sale={sale} curva={tw(f, [60, 96], [0, 1], ease.inOut)} />
         {/* chispa en la costura mientras sale */}
-        <div style={{position: 'absolute', left: wU - 2, top: S_LOGO * 0.08, width: 6, height: S_LOGO * 0.8, borderRadius: 3, background: '#F1FFC4', opacity: interpolate(sale, [0, 0.12, 0.5, 0.8], [0, 0.9, 0.3, 0], clamp), filter: 'blur(5px)', boxShadow: '0 0 30px 8px rgba(241,255,196,0.7)'}} />
+        <div style={{position: 'absolute', left: wU - 2, top: S_LOGO * 0.12, width: 6, height: S_LOGO * 0.76, borderRadius: 3, background: '#F1FFC4', opacity: interpolate(sale, [0, 0.12, 0.5, 0.8], [0, 0.9, 0.3, 0], clamp), filter: 'blur(5px)', boxShadow: '0 0 30px 8px rgba(241,255,196,0.7)'}} />
       </div>
       <div style={{position: 'absolute', left: 80, right: 80, top: H / 2 + 40}}>
-        <Txt at={130} style={{...gordo, fontSize: 70, color: LILA}}>Prepárate, Caracal</Txt>
+        <Txt at={130} style={{...gordo, fontSize: 70, color: LILA}}>Prepárate</Txt>
         <Txt at={144} style={{...fino, marginTop: 16}}>Así vivimos el 2026 en Westhill</Txt>
       </div>
     </AbsoluteFill>
@@ -842,10 +963,24 @@ const Mini: React.FC<{src: string; desde: number; d: number}> = ({src, desde, d}
   </div>
 );
 /** "2026" gigante relleno con el degradado térmico en movimiento */
+const EM_2026 = 2.442 + 4 * LS;
 const Anio: React.FC<{size: number}> = ({size}) => {
-  const f = useCurrentFrame();
+  const w = EM_2026 * size + 60;
+  const h = size * 1.3;
   return (
-    <div style={{fontFamily: F.sans, fontWeight: 900, fontStyle: 'italic', fontSize: size, lineHeight: 0.9, letterSpacing: -6, textAlign: 'center', backgroundImage: `linear-gradient(${110 + Math.sin(f / 30) * 20}deg, #FF5A6E 0%, #FF9A3D 18%, #3FD3F0 38%, #4B3BE8 55%, #121212 62%, #3E9BF2 74%, #35D49A 88%, #CDF56E 100%)`, backgroundSize: '200% 100%', backgroundPosition: `${(f * 1.5) % 200}% 0`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 0 20px rgba(63,211,240,0.35))'}}>2026</div>
+    <div style={{display: 'flex', justifyContent: 'center'}}>
+      <TextoTermico
+        w={w}
+        h={h}
+        dibuja={(ctx) => {
+          ctx.font = `900 ${size}px ${F.wrap}`;
+          espaciado(ctx, LS * size);
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = '#fff';
+          ctx.fillText('2026', 30, h / 2 + size * 0.35);
+        }}
+      />
+    </div>
   );
 };
 const Top: React.FC = () => {
@@ -1077,12 +1212,16 @@ const Final: React.FC = () => {
       <AbsoluteFill style={{opacity: arcos * (1 - 0.65 * card), transform: `scale(${1.2 - 0.2 * arcos})`}}>
         <Termico arcos="ambos" />
       </AbsoluteFill>
-      {/* banderín + 2026, entran desenfocados y se enfocan (como el logo + 2026 del original) */}
+      {/* logo "UW Wrapped" (como la portada) + 2026, entran desenfocados y se enfocan */}
       {f < 94 && (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 520, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, opacity: enfoque * (1 - salLogo), filter: `blur(${(1 - enfoque) * 22 + salLogo * 24}px)`, transform: `scale(${0.92 + 0.08 * enfoque + 0.06 * salLogo})`}}>
-          <Img src={obj('banderin')} style={{width: 200, filter: 'drop-shadow(0 0 30px rgba(185,238,98,0.5))'}} />
-          <Anio size={230} />
-        </div>
+        <AbsoluteFill style={{opacity: enfoque * (1 - salLogo), filter: `blur(${(1 - enfoque) * 22 + salLogo * 24}px)`, transform: `scale(${0.92 + 0.08 * enfoque + 0.06 * salLogo})`}}>
+          <div style={{position: 'absolute', left: (W - (EM_UW + EM_GAP + EM_WR) * S_LOGO) / 2, top: 470, width: (EM_UW + EM_GAP + EM_WR) * S_LOGO, height: S_LOGO}}>
+            <LogoUW entra={1} sale={1} curva={1} />
+          </div>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 640}}>
+            <Anio size={200} />
+          </div>
+        </AbsoluteFill>
       )}
       {uf && (
         <div style={{position: 'absolute', left: 80, right: 80, top: 600, opacity: 1 - salUf}}>
