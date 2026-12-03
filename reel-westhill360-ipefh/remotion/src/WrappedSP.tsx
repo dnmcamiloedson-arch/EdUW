@@ -949,8 +949,8 @@ const TOP: [string, string, number][] = [
   ['Medicina', 'foto:top_medicina', 0],
   ['Derecho UNAM', 'foto:top_derecho', 0],
   ['Psicología', 'foto:top_psicologia', 0],
-  ['Arquitectura', '3d:compas', 0],
-  ['Cirujano Dentista', '3d:diente', 0],
+  ['Arquitectura', 'foto:top_arquitectura', 0],
+  ['Cirujano Dentista', 'foto:top_dentista', 0],
 ];
 const Mini: React.FC<{src: string; desde: number; d: number}> = ({src, desde, d}) => (
   <div style={{width: d, height: d, borderRadius: 6, overflow: 'hidden', flexShrink: 0, boxShadow: '0 6px 18px rgba(0,0,0,0.5)', background: src.startsWith('3d:') ? 'radial-gradient(circle at 40% 35%, #3A2A8A, #16121F 75%)' : undefined, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
