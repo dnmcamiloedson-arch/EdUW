@@ -349,24 +349,24 @@ const P3 = 195;
 const Edad: React.FC = () => {
   const f = useCurrentFrame();
   const fase2 = f >= 70;
-  const n = Math.round(interpolate(f, [76, 130], [1, 25], {...clamp, easing: ease.out}));
+  const n = Math.round(interpolate(f, [76, 130], [1, 28], {...clamp, easing: ease.out}));
   return (
     <AbsoluteFill style={{background: NEGRO}}>
       {fase2 ? <Termico arcos="ambos" /> : <Termico diagonal="abajo" paleta="fuego" fuerza={0.9} bajar={340} />}
       {!fase2 && (
         <div style={{position: 'absolute', left: 90, right: 90, top: 540}}>
           <Txt at={8} hasta={70} style={{...gordo, fontSize: 76, color: LILA}}>¿Qué edad tiene Westhill realmente?</Txt>
-          <Txt at={24} hasta={70} style={{...fino, marginTop: 18}}>Nos referimos a su experiencia formando profesionistas</Txt>
+          <Txt at={24} hasta={70} style={{...fino, marginTop: 18}}>Nos referimos a su experiencia formando licenciados</Txt>
         </div>
       )}
       {fase2 && (
         <div style={{position: 'absolute', left: 60, right: 60, top: 420}}>
-          <Txt at={72} style={{...fino, fontSize: 34}}>Años formando profesionistas</Txt>
+          <Txt at={72} style={{...fino, fontSize: 34}}>Años formando licenciados</Txt>
           <div style={{...gordo, fontSize: 420, lineHeight: 1, color: LILA, marginTop: -10, transform: `scale(${1 + 0.05 * Math.max(0, 1 - Math.abs(f - 132) / 12)})`}}>{n}</div>
           <Txt at={130} style={{...fino, marginTop: 6}}>Porque la experiencia también se nota en cada egresado.</Txt>
         </div>
       )}
-      <Ejemplo />
+      
     </AbsoluteFill>
   );
 };
