@@ -254,18 +254,30 @@ const Flota: React.FC<{n: string; x: number; y: number; w: number; p?: number; r
 };
 
 // ---------------------------------------------------------------------------
-// 4. Paquete de tarjetas coleccionables: "Tu carrera principal"
+// 4. Paquete de tarjetas coleccionables: "Tus lugares favoritos" (los del campus que eligieron los estudiantes)
 //    El sobre holográfico entra, se abre y salen las tarjetas del #5 al #1; cada una muestra su frente y se
 //    voltea para enseñar sus datos. La #1 entra con los objetos 3D flotando. Cierra con el resumen.
 // ---------------------------------------------------------------------------
-type Tarjeta = {n: number; carrera: string; objeto: string; color: [string, string]; ingreso: string; porcentaje: string; primer: string; eventos: string; momento: string; momentoSrc: string; momentoDesde: number};
+// src: video del lugar para el círculo; si es null se muestra "video pendiente" (falta material del cliente)
+type Tarjeta = {n: number; lugar: string; src: string | null; desde: number; color: [string, string]; hora: string; ideal: string; plan: string; frase: string};
 const TARJETAS: Tarjeta[] = [
-  {n: 5, carrera: 'Arquitectura', objeto: 'compas', color: ['#F2B35E', '#A99BFF'], ingreso: '48', porcentaje: '7%', primer: '12 ene', eventos: '6', momento: 'Experiencia Westhill', momentoSrc: 'expw/IMG_4925', momentoDesde: 0.3},
-  {n: 4, carrera: 'Odontología', objeto: 'diente', color: ['#9B8CFF', '#5B4BE0'], ingreso: '61', porcentaje: '9%', primer: '15 ene', eventos: '8', momento: 'Graduación 2026', momentoSrc: 'grad2/birretes_1118_1', momentoDesde: 0.5},
-  {n: 3, carrera: 'Psicología', objeto: 'cerebro', color: ['#7FB3FF', '#3E6BF2'], ingreso: '74', porcentaje: '11%', primer: '13 ene', eventos: '9', momento: 'Mystika', momentoSrc: 'mystika/m10', momentoDesde: 1.0},
-  {n: 2, carrera: 'Derecho', objeto: 'mazo', color: ['#F5C443', '#E08A2B'], ingreso: '102', porcentaje: '15%', primer: '12 ene', eventos: '11', momento: 'Congreso de Derecho', momentoSrc: 'preguntas/a4', momentoDesde: 3.0},
-  {n: 1, carrera: 'Médico Cirujano', objeto: 'estetoscopio', color: ['#B9EE62', '#35D49A'], ingreso: '186', porcentaje: '27%', primer: '12 ene', eventos: '14', momento: 'Distinción COMAEM', momentoSrc: 'placa/11218', momentoDesde: 0.5},
+  {n: 5, lugar: 'Cafetería', src: null, desde: 0, color: ['#F2B35E', '#E07A2B'], hora: '10:00 am', ideal: 'Recargar energía', plan: 'Café antes del examen', frase: 'Primero el café, luego todo lo demás.'},
+  {n: 4, lugar: 'Áreas verdes', src: 'comaem/alexa', desde: 3.2, color: ['#B9EE62', '#35D49A'], hora: '1:00 pm', ideal: 'Desconectarte', plan: 'Estudiar al aire libre', frase: 'El mejor salón no tiene paredes.'},
+  {n: 3, lugar: 'Alberca', src: 'expw/IMG_4977', desde: 0.5, color: ['#7FD3FF', '#3E6BF2'], hora: '7:00 am', ideal: 'Entrenar', plan: 'Nadar antes de clases', frase: 'Aquí se empieza el día con todo.'},
+  {n: 2, lugar: 'Biblioteca', src: null, desde: 0, color: ['#9B8CFF', '#5B4BE0'], hora: '5:00 pm', ideal: 'Concentrarte', plan: 'Maratón de estudio', frase: 'Silencio: caracales estudiando.'},
+  {n: 1, lugar: 'Sillones', src: null, desde: 0, color: ['#FF8F7A', '#D62E6B'], hora: 'Todo el día', ideal: 'Convivir', plan: 'La siesta entre clases', frase: 'Donde pasan las mejores pláticas.'},
 ];
+/** Contenido del círculo: el video del lugar, o un aviso si todavía falta */
+const Foto: React.FC<{t: Tarjeta; d: number}> = ({t, d}) =>
+  t.src ? (
+    <OffthreadVideo src={staticFile(`proxies/${t.src}.mp4`)} startFrom={Math.round(t.desde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+  ) : (
+    <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `radial-gradient(circle at 40% 35%, ${t.color[0]}AA, ${t.color[1]}55 45%, #1B1B22 75%)`, fontFamily: F.sans, fontWeight: 800, fontSize: d * 0.07, letterSpacing: 2, color: 'rgba(255,255,255,0.85)', textAlign: 'center'}}>
+      VIDEO
+      <br />
+      PENDIENTE
+    </div>
+  );
 const CW = 620;
 const CH = 860;
 const CX = (W - CW) / 2;
@@ -275,18 +287,18 @@ const LOMO = 96;
 /** Cuerpo de la tarjeta (frente o reverso), sin la animación de volteo */
 const CaraTarjeta: React.FC<{t: Tarjeta; reverso: boolean}> = ({t, reverso}) => {
   const [c1, c2] = t.color;
-  const largo = t.carrera.length > 12;
+  const largo = t.lugar.length > 10;
   const lomo = (
     <div style={{position: 'absolute', top: 0, bottom: 60, [reverso ? 'left' : 'right']: 0, width: LOMO, borderRadius: reverso ? '22px 0 0 22px' : '0 22px 22px 0', background: `linear-gradient(180deg, ${c1}, ${c2})`}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 30, display: 'flex', justifyContent: 'center', writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.display, fontSize: 58, lineHeight: 1, color: '#111'}}>WRAPPED 2026</div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 470, display: 'flex', justifyContent: 'center', writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.sans, fontWeight: 700, fontSize: 20, color: '#111'}}>Top carrera {t.n}</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 470, display: 'flex', justifyContent: 'center', writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.sans, fontWeight: 700, fontSize: 20, color: '#111'}}>Lugar favorito {t.n}</div>
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 20, textAlign: 'center', fontFamily: F.sans, fontWeight: 800, fontSize: 20, color: '#111', transform: 'rotate(90deg)'}}>2026</div>
     </div>
   );
   const dato = (titulo: string, valor: string) => (
     <div>
       <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 15, letterSpacing: 1, color: 'rgba(255,255,255,0.75)', textTransform: 'uppercase'}}>{titulo}</div>
-      <div style={{fontFamily: F.display, fontSize: 44, color: c1, marginTop: 2}}>{valor}</div>
+      <div style={{fontFamily: F.display, fontSize: valor.length > 12 ? 30 : valor.length > 8 ? 36 : 44, lineHeight: 1.05, color: c1, marginTop: 2}}>{valor}</div>
     </div>
   );
   return (
@@ -296,30 +308,30 @@ const CaraTarjeta: React.FC<{t: Tarjeta; reverso: boolean}> = ({t, reverso}) => 
       {!reverso ? (
         <div style={{position: 'absolute', left: 0, top: 0, width: CW - LOMO, height: CH}}>
           <div style={{position: 'absolute', left: 60, top: 70, width: 400, height: 400, borderRadius: '50%', background: `radial-gradient(circle at 50% 45%, ${c1}55 0%, #1B1B22 60%)`, border: `5px solid ${c1}`, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-            <Img src={obj(t.objeto)} style={{width: 300, filter: 'drop-shadow(0 16px 30px rgba(0,0,0,0.6))'}} />
+            <Foto t={t} d={400} />
           </div>
-          <div style={{position: 'absolute', left: 44, right: 20, top: 520, fontFamily: F.display, fontSize: largo ? 78 : 96, lineHeight: 0.95, color: c1}}>{t.carrera}</div>
+          <div style={{position: 'absolute', left: 44, right: 20, top: 520, fontFamily: F.display, fontSize: largo ? 78 : 96, lineHeight: 0.95, color: c1}}>{t.lugar}</div>
           <div style={{position: 'absolute', left: 44, right: 30, top: 700, borderTop: `2px solid ${c1}66`, paddingTop: 18, display: 'flex', gap: 50}}>
-            {dato('% del nuevo ingreso', t.porcentaje)}
-            {dato('Alumnos nuevos', t.ingreso)}
+            {dato('Hora pico', t.hora)}
+            {dato('Ideal para', t.ideal)}
           </div>
         </div>
       ) : (
         <div style={{position: 'absolute', left: LOMO, top: 0, width: CW - LOMO, height: CH}}>
-          <div style={{position: 'absolute', left: 40, right: 20, top: 70, fontFamily: F.display, fontSize: largo ? 70 : 86, lineHeight: 0.95, color: c1}}>{t.carrera}</div>
+          <div style={{position: 'absolute', left: 40, right: 20, top: 70, fontFamily: F.display, fontSize: largo ? 70 : 86, lineHeight: 0.95, color: c1}}>{t.lugar}</div>
           <div style={{position: 'absolute', left: 40, right: 30, top: 300, borderTop: `2px solid ${c1}66`, paddingTop: 22, display: 'grid', gridTemplateColumns: '1fr 1fr', rowGap: 34}}>
-            {dato('Primer día de clases', t.primer)}
-            {dato('Eventos del año', t.eventos)}
-            {dato('Alumnos nuevos', t.ingreso)}
-            {dato('% del nuevo ingreso', t.porcentaje)}
+            {dato('Hora pico', t.hora)}
+            {dato('Ideal para', t.ideal)}
+            {dato('Plan favorito', t.plan)}
+            {dato('Ranking', `#${t.n} de 5`)}
           </div>
-          <div style={{position: 'absolute', left: 40, right: 30, top: 640, display: 'flex', alignItems: 'center', gap: 18}}>
+          <div style={{position: 'absolute', left: 40, right: 30, top: 680, display: 'flex', alignItems: 'center', gap: 18}}>
             <div style={{width: 110, height: 110, borderRadius: 6, overflow: 'hidden', flexShrink: 0}}>
-              <OffthreadVideo src={staticFile(`proxies/${t.momentoSrc}.mp4`)} startFrom={Math.round(t.momentoDesde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+              <Foto t={t} d={110} />
             </div>
             <div>
-              <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 15, letterSpacing: 1, color: 'rgba(255,255,255,0.75)'}}>TOP MOMENTO</div>
-              <div style={{fontFamily: F.display, fontSize: 36, color: '#fff', marginTop: 4}}>{t.momento}</div>
+              <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 15, letterSpacing: 1, color: 'rgba(255,255,255,0.75)'}}>LO QUE SE DICE</div>
+              <div style={{fontFamily: F.display, fontSize: 32, lineHeight: 1.1, color: '#fff', marginTop: 4}}>“{t.frase}”</div>
             </div>
           </div>
         </div>
@@ -356,11 +368,11 @@ const Sobre: React.FC<{abre: number; y: number; s: number}> = ({abre, y, s}) => 
       <div style={{position: 'absolute', left: 0, top: 0, width: '100%', height: corte, backgroundImage: holo, backgroundSize: '200% 200%', backgroundPosition: `${(f * 2) % 200}% 0`, transform: `translate(${abre * 180}px, ${-abre * 260}px) rotate(${abre * 14}deg)`, opacity: 1 - Math.max(0, abre - 0.7) / 0.3, boxShadow: '0 10px 30px rgba(0,0,0,0.3)'}} />
       <div style={{position: 'absolute', left: 0, top: corte, width: '100%', bottom: 0, backgroundImage: holo, backgroundSize: '200% 200%', backgroundPosition: `${(f * 2) % 200}% 0`, boxShadow: '0 30px 80px rgba(0,0,0,0.6)'}}>
         <div style={{position: 'absolute', left: 44, top: 60, fontFamily: F.display, fontSize: 138, lineHeight: 0.92, color: '#0E0E10'}}>
-          Tu
+          Tus
           <br />
-          carrera
+          lugares
           <br />
-          principal
+          favoritos
         </div>
         <div style={{position: 'absolute', right: 26, top: 40, writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.display, fontSize: 84, lineHeight: 1, color: '#0E0E10'}}>WRAPPED 2026</div>
         <div style={{position: 'absolute', left: 44, bottom: 46, fontFamily: F.sans, fontWeight: 900, fontSize: 28, lineHeight: 1.1, color: '#0E0E10'}}>
@@ -425,15 +437,15 @@ const Cartas: React.FC = () => {
     elementos.push(
       <AbsoluteFill key="uno" style={{opacity: 1 - sale}}>
         <div style={{position: 'absolute', left: 90, right: 90, top: 70, textAlign: 'center'}}>
-          <Txt at={tUno + 36} style={{...gordo, fontSize: 56, color: LIMA}}>Tu top carrera</Txt>
-          <Txt at={tUno + 44} style={{...fino, fontSize: 26, marginTop: 8}}>La más elegida por los nuevos caracales: el {t.porcentaje} del nuevo ingreso.</Txt>
+          <Txt at={tUno + 36} style={{...gordo, fontSize: 56, color: LIMA}}>Tu lugar favorito</Txt>
+          <Txt at={tUno + 44} style={{...fino, fontSize: 26, marginTop: 8}}>El rincón donde más tiempo pasaron los caracales este año.</Txt>
         </div>
         <div style={{filter: `brightness(${0.25 + 0.75 * luz})`}}>
           <TarjetaVolteo t={t} giro={giro} quedan={0} y={40} s={0.92} />
         </div>
-        <Flota n="estetoscopio" x={150} y={420} w={230} p={objs} rot={-18} fase={0} />
+        <Flota n="laptop" x={150} y={420} w={240} p={objs} rot={-14} fase={0} />
         <Flota n="cerebro" x={930} y={330} w={170} p={objs} rot={12} fase={1.4} />
-        <Flota n="diente" x={960} y={1050} w={170} p={objs} rot={-8} fase={2.2} />
+        <Flota n="compas" x={960} y={1050} w={160} p={objs} rot={-8} fase={2.2} />
         <Flota n="banderin" x={120} y={1100} w={150} p={objs} rot={10} fase={3.1} />
       </AbsoluteFill>,
     );
@@ -445,7 +457,7 @@ const Cartas: React.FC = () => {
       <AbsoluteFill key="res">
         <div style={{position: 'absolute', left: 120, right: 120, top: 150, bottom: 150, borderRadius: 30, background: 'linear-gradient(180deg, #4B3BE8, #2A1B72)', opacity: tw(lf, [0, 14], [0, 1]), transform: `scale(${0.9 + 0.1 * tw(lf, [0, 14], [0, 1], ease.out)})`}} />
         <div style={{position: 'absolute', left: 0, right: 0, top: 200, textAlign: 'center'}}>
-          <Txt at={tRes + 8} style={{...gordo, fontSize: 52, color: LILA}}>Tus top carreras</Txt>
+          <Txt at={tRes + 8} style={{...gordo, fontSize: 52, color: LILA}}>Tus lugares favoritos</Txt>
         </div>
         {[...TARJETAS].reverse().map((t, i) => {
           const pos = [[540, 470, 250], [330, 680, 200], [750, 680, 200], [400, 470, 0], [0, 0, 0]][i];
@@ -454,8 +466,8 @@ const Cartas: React.FC = () => {
           void pos;
           const p = tw(lf, [10 + i * 5, 24 + i * 5], [0, 1], ease.back);
           return (
-            <div key={t.n} style={{position: 'absolute', left: x - d / 2, top: y - d / 2, width: d, height: d, borderRadius: '50%', background: `radial-gradient(circle, ${t.color[0]}66, #1B1B22 70%)`, border: `4px solid ${t.color[0]}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${p})`}}>
-              <Img src={obj(t.objeto)} style={{width: d * 0.72}} />
+            <div key={t.n} style={{position: 'absolute', left: x - d / 2, top: y - d / 2, width: d, height: d, borderRadius: '50%', background: '#1B1B22', border: `4px solid ${t.color[0]}`, overflow: 'hidden', transform: `scale(${p})`}}>
+              <Foto t={t} d={d} />
             </div>
           );
         })}
@@ -463,7 +475,7 @@ const Cartas: React.FC = () => {
           {[...TARJETAS].reverse().map((t, i) => (
             <Txt key={t.n} at={tRes + 30 + i * 5} style={{fontFamily: F.sans, fontWeight: 900, fontSize: 36, lineHeight: 1.45, color: LILA}}>
               <span style={{fontWeight: 500, color: 'rgba(255,255,255,0.7)', marginRight: 14}}>{i + 1}</span>
-              {t.carrera}
+              {t.lugar}
             </Txt>
           ))}
         </div>
@@ -474,8 +486,8 @@ const Cartas: React.FC = () => {
     <AbsoluteFill style={{background: FONDO_CARTAS, overflow: 'hidden'}}>
       {/* intro */}
       <div style={{position: 'absolute', left: 90, right: 90, top: 380, textAlign: 'center', opacity: 1 - tw(f, [34, 50], [0, 1])}}>
-        <Txt at={4} style={{...gordo, fontSize: 64, color: LILA}}>Este año se eligieron 7 carreras</Txt>
-        <Txt at={16} style={{...fino, marginTop: 14}}>Tus cinco top carreras están selladas adentro.</Txt>
+        <Txt at={4} style={{...gordo, fontSize: 64, color: LILA}}>Este año hiciste del campus tu casa</Txt>
+        <Txt at={16} style={{...fino, marginTop: 14}}>Tus cinco lugares favoritos están sellados adentro.</Txt>
       </div>
       {f < t3 + 8 && <Sobre abre={abre} y={sobreY} s={sobreS} />}
       {f >= t1 + 20 && f < t2 + 4 && <div style={{position: 'absolute', left: 0, right: 0, top: 1240, textAlign: 'center', ...fino, fontSize: 24}}>Desliza para abrir *crujido*</div>}
