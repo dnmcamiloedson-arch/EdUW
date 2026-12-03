@@ -988,20 +988,23 @@ const Quimica: React.FC = () => {
 // ---------------------------------------------------------------------------
 // 6. Tu año en números (cifras redondeadas "más de…": confirmar con el cliente)
 // ---------------------------------------------------------------------------
-const CIFRAS: [string, number, string, string][] = [
-  ['Bien hecho', 300, 'trabajos entregados', LILA],
-  ['Buen trabajo', 400, 'horas de clase', MENTA],
-  ['Sin miedo', 40, 'exámenes presentados', LIMA],
-  ['Y además', 15, 'eventos vividos en el campus', SALMON],
+// [encabezado, número, texto, color, prefijo, remate con humor (opcional)]
+const CIFRAS: [string, number, string, string, string, string?][] = [
+  ['Bien hecho', 300, 'trabajos entregados', LILA, '+'],
+  ['Buen trabajo', 400, 'horas de clase', MENTA, '+'],
+  ['Sin miedo', 40, 'exámenes presentados', LIMA, '+'],
+  ['Tomaste', 800, 'fotos del pizarrón', SALMON, '+', '…y nunca copiaste ninguna.'],
+  ['Estudiaste', 10, 'minutos antes del examen', LILA, '', '(y no venía nada de lo que estudiaste)'],
+  ['Y además', 15, 'eventos vividos en el campus', MENTA, '+'],
 ];
-const CIFRA = 78;
+const CIFRA = 96;
 const P_CIFRAS = 50 + CIFRAS.length * CIFRA + 10;
 const Cifras: React.FC = () => {
   const f = useCurrentFrame();
   const intro = 1 - tw(f, [40, 50], [0, 1]);
   const i = Math.max(0, Math.min(CIFRAS.length - 1, Math.floor((f - 50) / CIFRA)));
   const lf = f - 50 - i * CIFRA;
-  const [enc, n, txt, col] = CIFRAS[i];
+  const [enc, n, txt, col, pre, remate] = CIFRAS[i];
   const c = Math.round(interpolate(lf, [4, 40], [0, n], {...clamp, easing: ease.out}));
   const sale = i < CIFRAS.length - 1 ? tw(lf, [CIFRA - 8, CIFRA], [0, 1], ease.in) : 0;
   const golpe = 1 + 0.06 * Math.max(0, 1 - Math.abs(lf - 42) / 10);
@@ -1015,8 +1018,9 @@ const Cifras: React.FC = () => {
       {f >= 50 && (
         <div style={{position: 'absolute', left: 60, right: 60, top: 400, textAlign: 'center', opacity: tw(lf, [0, 10], [0, 1]) * (1 - sale)}}>
           <div style={{...fino, fontSize: 34}}>{enc}</div>
-          <div style={{...gordo, fontSize: 230, lineHeight: 1, color: col, marginTop: 10, transform: `scale(${golpe})`, textShadow: '0 0 40px rgba(18,18,18,0.8)'}}>+{c}</div>
+          <div style={{...gordo, fontSize: 230, lineHeight: 1, color: col, marginTop: 10, transform: `scale(${golpe})`, textShadow: '0 0 40px rgba(18,18,18,0.8)'}}>{pre}{c}</div>
           <div style={{...gordo, fontSize: 52, color: '#fff', marginTop: 16, opacity: tw(lf, [18, 30], [0, 1])}}>{txt}</div>
+          {remate && <div style={{...fino, fontSize: 36, marginTop: 22, color: 'rgba(255,255,255,0.8)', fontStyle: 'italic', opacity: tw(lf, [46, 58], [0, 1]), transform: `translateY(${(1 - tw(lf, [46, 58], [0, 1], ease.out)) * 16}px)`}}>{remate}</div>}
         </div>
       )}
     </AbsoluteFill>
