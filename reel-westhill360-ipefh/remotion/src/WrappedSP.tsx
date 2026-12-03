@@ -2,6 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {AbsoluteFill, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {F, ease, tw} from './theme';
 import {Grain} from './components';
+import {Sfx} from './shots';
 
 // ---------------------------------------------------------------------------
 // Westhill 2026 Wrapped — MUESTRA DE ESTILO al estilo del Wrapped original de Spotify, en carrusel 4:5
@@ -253,7 +254,7 @@ const EM_GAP = 0.24;
 const S_LOGO = 150; // tamaño final: "UW Wrapped" ocupa ~890 px
 /** "UW Wrapped" térmico y curveado. entra: UW se enfoca; sale: Wrapped sale de dentro del UW; curva: 0…1 */
 const PAD_L = 40;
-const LogoUW: React.FC<{entra: number; sale: number; curva: number}> = ({entra, sale, curva}) => {
+const LogoUW: React.FC<{entra: number; sale: number; curva: number; velo?: number}> = ({entra, sale, curva, velo = 0}) => {
   const wU = EM_UW * S_LOGO;
   const wW = EM_WR * S_LOGO;
   const gap = EM_GAP * S_LOGO;
@@ -280,8 +281,8 @@ const LogoUW: React.FC<{entra: number; sale: number; curva: number}> = ({entra, 
           ctx.beginPath();
           ctx.rect(PAD_L + wU, 0, cw, ch);
           ctx.clip();
-          ctx.globalAlpha = 1;
-          ctx.filter = sale < 0.99 ? `blur(${(1 - sale) * 10}px)` : 'none';
+          ctx.globalAlpha = 1 - 0.5 * velo;
+          ctx.filter = sale < 0.99 || velo > 0.01 ? `blur(${(1 - sale) * 10 + velo * 30}px)` : 'none';
           ctx.fillText('Wrapped', PAD_L + wU + gap + (sale - 1) * (wW + gap), y0);
           ctx.restore();
         }
@@ -1320,3 +1321,124 @@ export const WRAPPED_SP_W = W;
 export const WRAPPED_SP_H = H;
 // (el logo de la universidad se agregará en la portada final)
 export const _logo = () => <Img src={staticFile('logos/logo_westhill_blanco_total.png')} />;
+
+// ---------------------------------------------------------------------------
+// Teaser para historias (9:16): suspenso, "algo se está preparando". El UW se asoma, el Wrapped sale borroso y se
+// apaga con una falla; al final "Muy pronto" térmico. Mismo lenguaje que la portada del carrusel.
+// ---------------------------------------------------------------------------
+const HS = 1920;
+export const WTEASER_FRAMES = 390;
+const azar = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+/** parpadeos de las ondas, como si algo intentara encenderse */
+const PARPADEOS: [number, number, number][] = [[8, 13, 0.35], [52, 55, 0.22], [128, 133, 0.3], [178, 182, 0.45], [238, 246, 0.6]];
+const fallaEn = (f: number) => {
+  // ventanas de falla (glitch)
+  const v: [number, number][] = [[52, 58], [128, 134], [226, 250]];
+  return v.some(([a, b]) => f >= a && f < b) ? 1 : 0;
+};
+const Falla: React.FC<{children: React.ReactNode}> = ({children}) => {
+  const f = useCurrentFrame();
+  const g = fallaEn(f);
+  const dx = g ? (azar(f) - 0.5) * 40 : 0;
+  return (
+    <div style={{position: 'absolute', inset: 0, transform: `translateX(${dx}px)`, filter: g ? `drop-shadow(${6 + azar(f + 3) * 8}px 0 0 rgba(255,60,110,0.8)) drop-shadow(${-6 - azar(f + 7) * 8}px 0 0 rgba(63,211,240,0.8))` : undefined}}>
+      {children}
+      {g ? <div style={{position: 'absolute', left: 0, right: 0, top: 300 + azar(f + 1) * 1300, height: 14 + azar(f + 2) * 60, background: 'rgba(255,255,255,0.08)', backdropFilter: 'invert(0.15)'}} /> : null}
+    </div>
+  );
+};
+export const WrappedTeaser: React.FC = () => {
+  const f = useCurrentFrame();
+  // ondas térmicas: parpadeos y al final florecen
+  const parpadeo = PARPADEOS.reduce((m, [a, b, o]) => Math.max(m, interpolate(f, [a, a + 1, b - 1, b], [0, o, o * 0.6, 0], clamp)), 0);
+  const flor = tw(f, [262, 300], [0, 1], ease.out);
+  const ondas = Math.max(parpadeo, flor);
+  // latido de luz al centro
+  const latido = (t: number) => interpolate(f, [t, t + 3, t + 16], [0, 1, 0], clamp);
+  const pulso = Math.max(latido(0), latido(26), latido(100), latido(118));
+  // logo: UW se asoma (196–212), se recorre y el Wrapped sale borroso; se apaga con falla
+  const entra = tw(f, [194, 212], [0, 1], ease.out);
+  const mueve = tw(f, [214, 234], [0, 1], ease.inOut);
+  const sale = tw(f, [220, 244], [0, 1], ease.out);
+  const apaga = tw(f, [244, 252], [0, 1], ease.in);
+  const wU = EM_UW * S_LOGO;
+  const total = (EM_UW + EM_GAP + EM_WR) * S_LOGO;
+  const xFinal = (W - total) / 2;
+  const dx = interpolate(mueve, [0, 1], [(W - wU) / 2 - xFinal, 0]);
+  const escU = interpolate(mueve, [0, 1], [1.8, 1]) * (1.08 - 0.08 * entra);
+  const destello = interpolate(f, [258, 263, 285], [0, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      {/* el fondo térmico es de 1080×1350: se escala para cubrir el 9:16 */}
+      <div style={{position: 'absolute', left: 0, top: (HS - H) / 2, width: W, height: H, transform: `scale(${(HS / H) * (1.15 - 0.15 * flor)})`, opacity: ondas}}>
+        <Termico arcos="ambos" fuerza={0.35 + 0.65 * Math.max(flor, parpadeo)} />
+      </div>
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, rgba(75,59,232,0.55) 0%, rgba(53,212,154,0.18) 22%, rgba(0,0,0,0) 45%)', opacity: pulso * 0.8 * (1 - flor)}} />
+      <Falla>
+        {/* 1. Algo se está preparando… */}
+        <div style={{position: 'absolute', left: 90, right: 90, top: 820}}>
+          <Txt at={16} hasta={74} style={{...gordo, fontSize: 72, color: '#fff'}}>Algo se está</Txt>
+          <Txt at={24} hasta={74} style={{...gordo, fontSize: 72, color: LILA}}>preparando…</Txt>
+        </div>
+        {/* 2. Llevamos todo el año tomando nota */}
+        <div style={{position: 'absolute', left: 90, right: 90, top: 820}}>
+          <Txt at={80} hasta={136} style={{...fino, fontSize: 40, color: 'rgba(255,255,255,0.8)'}}>Llevamos todo el año</Txt>
+          <Txt at={88} hasta={136} style={{...gordo, fontSize: 80, color: MENTA, marginTop: 6}}>tomando nota.</Txt>
+        </div>
+        {/* 3. Tus clases. Tus lugares. Tus momentos. */}
+        <div style={{position: 'absolute', left: 90, right: 90, top: 760}}>
+          <Txt at={142} hasta={188} style={{...gordo, fontSize: 64, color: '#fff'}}>Tus clases.</Txt>
+          <Txt at={152} hasta={188} style={{...gordo, fontSize: 64, color: SALMON, marginTop: 8}}>Tus lugares.</Txt>
+          <Txt at={162} hasta={188} style={{...gordo, fontSize: 64, color: LIMA, marginTop: 8}}>Tus momentos.</Txt>
+        </div>
+        {/* 4. el logo se asoma: Wrapped sale pero no se deja ver */}
+        {f >= 190 && f < 254 && (
+          <div style={{position: 'absolute', left: xFinal, top: HS / 2 - S_LOGO / 2, width: total, height: S_LOGO, transformOrigin: `${wU / 2}px 50%`, transform: `translateX(${dx}px) scale(${escU * (1 + 0.08 * apaga)})`, opacity: 1 - apaga, filter: apaga > 0 ? `blur(${apaga * 20}px)` : undefined}}>
+            <LogoUW entra={entra} sale={sale} curva={tw(f, [226, 250], [0, 1], ease.inOut)} velo={1} />
+          </div>
+        )}
+      </Falla>
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.9) 0%, rgba(241,255,196,0.6) 14%, rgba(53,212,154,0.3) 30%, rgba(0,0,0,0) 58%)', opacity: destello, mixBlendMode: 'screen'}} />
+      {/* 5. Muy pronto */}
+      {f >= 262 && (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 760}}>
+          <Txt at={266} style={{...fino, fontSize: 36, color: 'rgba(255,255,255,0.85)'}}>Tu año en Westhill</Txt>
+          <Txt at={272} style={{display: 'flex', justifyContent: 'center', marginTop: 10}}>
+            <TextoTermico
+              w={1000}
+              h={230}
+              curva={70}
+              dibuja={(ctx) => {
+                ctx.font = `900 150px ${F.wrap}`;
+                espaciado(ctx, LS * 150);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'alphabetic';
+                ctx.fillStyle = '#fff';
+                ctx.fillText('Muy pronto', 500, 115 + 52);
+              }}
+            />
+          </Txt>
+          <Txt at={296} style={{...gordo, fontSize: 48, color: LILA, marginTop: 30}}>¿Listo para verlo?</Txt>
+        </div>
+      )}
+      <Txt at={320} style={{position: 'absolute', left: 0, right: 0, top: 1290, ...fino, fontSize: 28, letterSpacing: 4, color: "rgba(255,255,255,0.7)"}}>MANTENTE ATENTO</Txt>
+      <Grain opacity={0.12} />
+      {/* sonido: latidos, parpadeos, subida y golpe */}
+      <Sfx at={0} name="latido" volume={0.7} />
+      <Sfx at={100} name="latido" volume={0.6} />
+      <Sfx at={8} name="ref_flicker" volume={0.35} />
+      <Sfx at={52} name="ref_flicker_b" volume={0.35} />
+      <Sfx at={128} name="ref_flicker_v2" volume={0.35} />
+      <Sfx at={178} name="ref_flicker_v3" volume={0.4} />
+      <Sfx at={192} name="riser" volume={0.45} />
+      <Sfx at={220} name="whoosh" volume={0.35} />
+      <Sfx at={238} name="ref_digital" volume={0.4} />
+      <Sfx at={258} name="impact" volume={0.6} />
+      <Sfx at={262} name="down_bass" volume={0.5} />
+    </AbsoluteFill>
+  );
+};
+export const TEASER_H = HS;
