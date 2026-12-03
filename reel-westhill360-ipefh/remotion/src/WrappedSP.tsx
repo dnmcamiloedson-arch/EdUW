@@ -555,8 +555,8 @@ const TARJETAS: Tarjeta[] = [
   {n: 5, lugar: 'Cafetería', src: null, desde: 0, foto: 'lugar_cafeteria', enfoque: '50% 55%', color: ['#F2B35E', '#E07A2B'], hora: '8:30 am', ideal: 'Recargar energía', plan: 'Café antes del examen', frase: 'Primero el café, luego todo lo demás.'},
   {n: 4, lugar: 'Áreas verdes', src: null, desde: 0, foto: 'lugar_areas_verdes', enfoque: '55% 62%', color: ['#B9EE62', '#35D49A'], hora: '1:00 pm', ideal: 'Desconectarte', plan: 'Estudiar al aire libre', frase: 'El mejor salón no tiene paredes.'},
   {n: 3, lugar: 'Alberca', src: 'expw/IMG_4977', desde: 0.5, color: ['#7FD3FF', '#3E6BF2'], hora: '7:00 am', ideal: 'Entrenar', plan: 'Nadar antes de clases', frase: 'Aquí se empieza el día con todo.'},
-  {n: 2, lugar: 'Biblioteca', src: null, desde: 0, foto: 'lugar_biblioteca', enfoque: '40% 45%', color: ['#9B8CFF', '#5B4BE0'], hora: '5:00 pm', ideal: 'Concentrarte', plan: 'Maratón de estudio', frase: 'Silencio: caracales estudiando.'},
-  {n: 1, lugar: 'Sillones', src: null, desde: 0, foto: 'lugar_sillones', enfoque: '50% 48%', color: ['#FF8F7A', '#D62E6B'], hora: '9:00 am', ideal: 'Convivir', plan: 'La siesta entre clases', frase: 'Donde pasan las mejores pláticas.'},
+  {n: 2, lugar: 'Biblioteca', src: null, desde: 0, foto: 'lugar_biblioteca', enfoque: '40% 45%', color: ['#9B8CFF', '#5B4BE0'], hora: '11:00 am', ideal: 'Concentrarte', plan: 'Maratón de estudio', frase: 'Silencio: caracales estudiando.'},
+  {n: 1, lugar: 'Sillones', src: null, desde: 0, foto: 'lugar_sillones', enfoque: '50% 48%', color: ['#FF8F7A', '#D62E6B'], hora: 'Todo el día', ideal: 'Convivir', plan: 'La siesta entre clases', frase: 'Donde pasan las mejores pláticas.'},
 ];
 /** Contenido del círculo: el video del lugar, o un aviso si todavía falta */
 const Foto: React.FC<{t: Tarjeta; d: number}> = ({t, d}) =>
