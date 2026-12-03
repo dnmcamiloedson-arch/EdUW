@@ -994,7 +994,7 @@ const CIFRAS: [string, number, string, string, string, string?][] = [
   ['Buen trabajo', 400, 'horas de clase', MENTA, '+'],
   ['Sin miedo', 40, 'exámenes presentados', LIMA, '+'],
   ['Tomaste', 800, 'fotos del pizarrón', SALMON, '+', '…y nunca copiaste ninguna.'],
-  ['Estudiaste', 10, 'minutos antes del examen', LILA, '', '(y no venía nada de lo que estudiaste)'],
+  ['Estudiaste', 10, 'minutos antes de cada examen', LILA, '', '(y no venía nada de lo que estudiaste)'],
   ['Y además', 15, 'eventos vividos en el campus', MENTA, '+'],
 ];
 const CIFRA = 96;
@@ -1018,8 +1018,9 @@ const Cifras: React.FC = () => {
       {f >= 50 && (
         <div style={{position: 'absolute', left: 60, right: 60, top: 400, textAlign: 'center', opacity: tw(lf, [0, 10], [0, 1]) * (1 - sale)}}>
           <div style={{...fino, fontSize: 34}}>{enc}</div>
-          <div style={{...gordo, fontSize: 230, lineHeight: 1, color: col, marginTop: 10, transform: `scale(${golpe})`, textShadow: '0 0 40px rgba(18,18,18,0.8)'}}>{pre}{c}</div>
-          <div style={{...gordo, fontSize: 52, color: '#fff', marginTop: 16, opacity: tw(lf, [18, 30], [0, 1])}}>{txt}</div>
+          {/* el número entra desenfocado, se enfoca y queda con resplandor de su color */}
+          <div style={{...gordo, fontSize: 230, lineHeight: 1, color: col, marginTop: 10, transform: `scale(${golpe})`, filter: `blur(${(1 - tw(lf, [0, 16], [0, 1], ease.out)) * 14}px)`, textShadow: `0 0 24px ${col}AA, 0 0 70px ${col}66, 0 0 140px ${col}33`}}>{pre}{c}</div>
+          <div style={{...gordo, fontSize: 52, color: '#fff', marginTop: 16, opacity: tw(lf, [18, 30], [0, 1]), filter: `blur(${(1 - tw(lf, [18, 30], [0, 1])) * 8}px)`, textShadow: '0 0 20px rgba(255,255,255,0.35)'}}>{txt}</div>
           {remate && <div style={{...fino, fontSize: 36, marginTop: 22, color: 'rgba(255,255,255,0.8)', fontStyle: 'italic', opacity: tw(lf, [46, 58], [0, 1]), transform: `translateY(${(1 - tw(lf, [46, 58], [0, 1], ease.out)) * 16}px)`}}>{remate}</div>}
         </div>
       )}
