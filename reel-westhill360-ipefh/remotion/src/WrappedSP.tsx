@@ -6,7 +6,7 @@ import {F, ease, tw} from './theme';
 // Westhill 2026 Wrapped — MUESTRA DE ESTILO al estilo del Wrapped original de Spotify, en carrusel 4:5
 // (1080×1350). Fondos "térmicos" iridiscentes generados como mapa de calor (campo de intensidad → paleta),
 // arcos concéntricos arriba y abajo, cintas diagonales, tipografía gruesa en tonos pastel, números que cuentan,
-// lista de top 5 y un corazón iridiscente 2.5D (provisional: el cliente pasará los objetos 3D).
+// paquete de tarjetas coleccionables con las top carreras y los objetos 3D iridiscentes del cliente (public/wrapped3d).
 // Los datos con la etiqueta "DATO DE EJEMPLO" son de relleno.
 // Composiciones: WrappedSP-1 … WrappedSP-5 y WrappedSPPreview.
 // ---------------------------------------------------------------------------
@@ -152,10 +152,8 @@ const Portada: React.FC = () => {
   return (
     <AbsoluteFill style={{background: NEGRO}}>
       <Termico arcos="ambos" fuerza={interpolate(f, [0, 20], [0.4, 1], clamp)} />
-      <div style={{position: 'absolute', left: W / 2 - 150, top: H / 2 - 150, width: 300, height: 300, borderRadius: '50%', background: `conic-gradient(from ${giro}deg, #35D49A, #B9EE62, #FFF2A6, #3E9BF2, #4B3BE8, #35D49A)`, boxShadow: '0 0 60px rgba(185,238,98,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${logo * (1 - sale)})`, opacity: 1 - sale}}>
-        <div style={{width: 250, height: 250, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(0,0,0,0) 45%), #0B0B0B', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.sans, fontWeight: 900, fontSize: 120, letterSpacing: -4, backgroundClip: 'padding-box'}}>
-          <span style={{backgroundImage: 'linear-gradient(160deg, #FFF2A6, #B9EE62 35%, #35D49A 55%, #3E9BF2 80%, #A99BFF)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}}>UW</span>
-        </div>
+      <div style={{position: 'absolute', left: W / 2 - 180, top: H / 2 - 230, width: 360, transform: `scale(${logo * (1 - sale)}) rotateY(${Math.sin(giro / 40) * 18}deg) translateY(${Math.sin(f / 14) * 10}px)`, opacity: 1 - sale, filter: 'drop-shadow(0 0 50px rgba(185,238,98,0.45))'}}>
+        <Img src={obj('banderin')} style={{width: '100%'}} />
       </div>
       <div style={{position: 'absolute', left: 80, right: 80, top: 600}}>
         <Txt at={78} style={{...gordo, fontSize: 70, color: LILA}}>Prepárate, Caracal</Txt>
@@ -203,7 +201,8 @@ const Contador: React.FC = () => {
     <AbsoluteFill style={{background: NEGRO}}>
       <Termico arcos="ambos" fuerza={0.75} />
       <Globo p={g * (1 - 0.6 * tw(f, [24, 40], [0, 1]))} />
-      <div style={{position: 'absolute', left: 60, right: 60, top: 560}}>
+      <Flota n="edificio" x={W / 2} y={330} w={460} p={g} />
+      <div style={{position: 'absolute', left: 60, right: 60, top: 620}}>
         <Txt at={22} style={{...gordo, fontSize: 150, color: LILA}}>{Math.round(n).toLocaleString('en-US')}</Txt>
         <Txt at={40} style={{...fino, marginTop: 10}}>personas vivieron Westhill este año</Txt>
         <Txt at={70} style={{...fino, marginTop: 30, color: '#fff', fontWeight: 700}}>Es tu turno.</Txt>
@@ -243,54 +242,244 @@ const Edad: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// 4. Top 5 en lista
+// Objetos 3D iridiscentes del cliente (public/wrapped3d)
 // ---------------------------------------------------------------------------
-const P4 = 180;
-const TOP: [string, string, number][] = [
-  ['Médico Cirujano', 'expw/IMG_4952', 0.3],
-  ['Derecho', 'preguntas/a4', 3.0],
-  ['Psicología', 'grad2/regina_psicologia', 2.0],
-  ['Relaciones Internacionales', 'gastro/IMG_4801', 3.3],
-  ['Enfermería', 'comaem/b16', 0.3],
-];
-const Mini: React.FC<{src: string; desde: number; d: number}> = ({src, desde, d}) => (
-  <div style={{width: d, height: d, borderRadius: 6, overflow: 'hidden', flexShrink: 0, boxShadow: '0 6px 18px rgba(0,0,0,0.5)'}}>
-    <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={Math.round(desde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-  </div>
-);
-/** "2026" gigante relleno con el degradado térmico en movimiento */
-const Anio: React.FC<{size: number}> = ({size}) => {
+const obj = (n: string) => staticFile(`wrapped3d/${n}.png`);
+/** Objeto 3D que flota (sube, baja y se inclina un poco) */
+const Flota: React.FC<{n: string; x: number; y: number; w: number; p?: number; rot?: number; fase?: number}> = ({n, x, y, w, p = 1, rot = 0, fase = 0}) => {
   const f = useCurrentFrame();
+  const dy = Math.sin(f / 22 + fase) * 14;
+  const r = rot + Math.sin(f / 35 + fase) * 5;
+  return <Img src={obj(n)} style={{position: 'absolute', left: x - w / 2, top: y - w / 2 + dy, width: w, opacity: p, transform: `scale(${0.6 + 0.4 * p}) rotate(${r}deg)`, filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.55))'}} />;
+};
+
+// ---------------------------------------------------------------------------
+// 4. Paquete de tarjetas coleccionables: "Tu carrera principal"
+//    El sobre holográfico entra, se abre y salen las tarjetas del #5 al #1; cada una muestra su frente y se
+//    voltea para enseñar sus datos. La #1 entra con los objetos 3D flotando. Cierra con el resumen.
+// ---------------------------------------------------------------------------
+type Tarjeta = {n: number; carrera: string; objeto: string; color: [string, string]; ingreso: string; porcentaje: string; primer: string; eventos: string; momento: string; momentoSrc: string; momentoDesde: number};
+const TARJETAS: Tarjeta[] = [
+  {n: 5, carrera: 'Arquitectura', objeto: 'compas', color: ['#F2B35E', '#A99BFF'], ingreso: '48', porcentaje: '7%', primer: '12 ene', eventos: '6', momento: 'Experiencia Westhill', momentoSrc: 'expw/IMG_4925', momentoDesde: 0.3},
+  {n: 4, carrera: 'Odontología', objeto: 'diente', color: ['#9B8CFF', '#5B4BE0'], ingreso: '61', porcentaje: '9%', primer: '15 ene', eventos: '8', momento: 'Graduación 2026', momentoSrc: 'grad2/birretes_1118_1', momentoDesde: 0.5},
+  {n: 3, carrera: 'Psicología', objeto: 'cerebro', color: ['#7FB3FF', '#3E6BF2'], ingreso: '74', porcentaje: '11%', primer: '13 ene', eventos: '9', momento: 'Mystika', momentoSrc: 'mystika/m10', momentoDesde: 1.0},
+  {n: 2, carrera: 'Derecho', objeto: 'mazo', color: ['#F5C443', '#E08A2B'], ingreso: '102', porcentaje: '15%', primer: '12 ene', eventos: '11', momento: 'Congreso de Derecho', momentoSrc: 'preguntas/a4', momentoDesde: 3.0},
+  {n: 1, carrera: 'Médico Cirujano', objeto: 'estetoscopio', color: ['#B9EE62', '#35D49A'], ingreso: '186', porcentaje: '27%', primer: '12 ene', eventos: '14', momento: 'Distinción COMAEM', momentoSrc: 'placa/11218', momentoDesde: 0.5},
+];
+const CW = 620;
+const CH = 860;
+const CX = (W - CW) / 2;
+const CY = 300;
+const LOMO = 96;
+
+/** Cuerpo de la tarjeta (frente o reverso), sin la animación de volteo */
+const CaraTarjeta: React.FC<{t: Tarjeta; reverso: boolean}> = ({t, reverso}) => {
+  const [c1, c2] = t.color;
+  const largo = t.carrera.length > 12;
+  const lomo = (
+    <div style={{position: 'absolute', top: 0, bottom: 60, [reverso ? 'left' : 'right']: 0, width: LOMO, borderRadius: reverso ? '22px 0 0 22px' : '0 22px 22px 0', background: `linear-gradient(180deg, ${c1}, ${c2})`}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 30, display: 'flex', justifyContent: 'center', writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.display, fontSize: 58, lineHeight: 1, color: '#111'}}>WRAPPED 2026</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 470, display: 'flex', justifyContent: 'center', writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.sans, fontWeight: 700, fontSize: 20, color: '#111'}}>Top carrera {t.n}</div>
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 20, textAlign: 'center', fontFamily: F.sans, fontWeight: 800, fontSize: 20, color: '#111', transform: 'rotate(90deg)'}}>2026</div>
+    </div>
+  );
+  const dato = (titulo: string, valor: string) => (
+    <div>
+      <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 15, letterSpacing: 1, color: 'rgba(255,255,255,0.75)', textTransform: 'uppercase'}}>{titulo}</div>
+      <div style={{fontFamily: F.display, fontSize: 44, color: c1, marginTop: 2}}>{valor}</div>
+    </div>
+  );
   return (
-    <div style={{fontFamily: F.sans, fontWeight: 900, fontStyle: 'italic', fontSize: size, lineHeight: 0.9, letterSpacing: -6, textAlign: 'center', backgroundImage: `linear-gradient(${110 + Math.sin(f / 30) * 20}deg, #FF5A6E 0%, #FF9A3D 18%, #3FD3F0 38%, #4B3BE8 55%, #121212 62%, #3E9BF2 74%, #35D49A 88%, #CDF56E 100%)`, backgroundSize: '200% 100%', backgroundPosition: `${(f * 1.5) % 200}% 0`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 0 20px rgba(63,211,240,0.35))'}}>2026</div>
+    <div style={{position: 'absolute', inset: 0}}>
+      <div style={{position: 'absolute', top: 0, bottom: 0, [reverso ? 'right' : 'left']: 0, width: CW - LOMO + 24, background: '#0E0E10', borderRadius: reverso ? '22px 22px 22px 22px' : '230px 22px 22px 22px', boxShadow: '0 30px 80px rgba(0,0,0,0.6)'}} />
+      {lomo}
+      {!reverso ? (
+        <div style={{position: 'absolute', left: 0, top: 0, width: CW - LOMO, height: CH}}>
+          <div style={{position: 'absolute', left: 60, top: 70, width: 400, height: 400, borderRadius: '50%', background: `radial-gradient(circle at 50% 45%, ${c1}55 0%, #1B1B22 60%)`, border: `5px solid ${c1}`, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <Img src={obj(t.objeto)} style={{width: 300, filter: 'drop-shadow(0 16px 30px rgba(0,0,0,0.6))'}} />
+          </div>
+          <div style={{position: 'absolute', left: 44, right: 20, top: 520, fontFamily: F.display, fontSize: largo ? 78 : 96, lineHeight: 0.95, color: c1}}>{t.carrera}</div>
+          <div style={{position: 'absolute', left: 44, right: 30, top: 700, borderTop: `2px solid ${c1}66`, paddingTop: 18, display: 'flex', gap: 50}}>
+            {dato('% del nuevo ingreso', t.porcentaje)}
+            {dato('Alumnos nuevos', t.ingreso)}
+          </div>
+        </div>
+      ) : (
+        <div style={{position: 'absolute', left: LOMO, top: 0, width: CW - LOMO, height: CH}}>
+          <div style={{position: 'absolute', left: 40, right: 20, top: 70, fontFamily: F.display, fontSize: largo ? 70 : 86, lineHeight: 0.95, color: c1}}>{t.carrera}</div>
+          <div style={{position: 'absolute', left: 40, right: 30, top: 300, borderTop: `2px solid ${c1}66`, paddingTop: 22, display: 'grid', gridTemplateColumns: '1fr 1fr', rowGap: 34}}>
+            {dato('Primer día de clases', t.primer)}
+            {dato('Eventos del año', t.eventos)}
+            {dato('Alumnos nuevos', t.ingreso)}
+            {dato('% del nuevo ingreso', t.porcentaje)}
+          </div>
+          <div style={{position: 'absolute', left: 40, right: 30, top: 640, display: 'flex', alignItems: 'center', gap: 18}}>
+            <div style={{width: 110, height: 110, borderRadius: 6, overflow: 'hidden', flexShrink: 0}}>
+              <OffthreadVideo src={staticFile(`proxies/${t.momentoSrc}.mp4`)} startFrom={Math.round(t.momentoDesde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+            </div>
+            <div>
+              <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 15, letterSpacing: 1, color: 'rgba(255,255,255,0.75)'}}>TOP MOMENTO</div>
+              <div style={{fontFamily: F.display, fontSize: 36, color: '#fff', marginTop: 4}}>{t.momento}</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
-const Top: React.FC = () => {
-  const f = useCurrentFrame();
+
+/** Tarjeta con el mazo detrás (bordes de colores) y el volteo en Y */
+const TarjetaVolteo: React.FC<{t: Tarjeta; giro: number; quedan: number; x?: number; y?: number; r?: number; s?: number}> = ({t, giro, quedan, x = 0, y = 0, r = 0, s = 1}) => {
+  const reverso = giro > 90;
+  const sx = Math.abs(Math.cos((giro * Math.PI) / 180));
   return (
-    <AbsoluteFill style={{background: NEGRO}}>
-      <Termico diagonal="ambas" paleta="fuego" fuerza={0.95} />
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(18,18,18,0) 15%, rgba(18,18,18,0.92) 30%, rgba(18,18,18,0.92) 80%, rgba(18,18,18,0) 92%)'}} />
-      <div style={{position: 'absolute', left: 80, right: 80, top: 200}}>
-        <Txt at={4} style={{...gordo, fontSize: 52, color: SALMON, textAlign: 'center'}}>Tus top carreras</Txt>
-        <Txt at={8} style={{marginTop: -6}}><Anio size={150} /></Txt>
-        <div style={{marginTop: 34, borderTop: '1px solid rgba(255,255,255,0.2)'}}>
-          {TOP.map((t, i) => {
-            const p = tw(f, [20 + i * 10, 34 + i * 10], [0, 1], ease.out);
-            return (
-              <div key={t[0]} style={{display: 'flex', alignItems: 'center', gap: 24, padding: i === 0 ? '18px 0' : '12px 0', borderBottom: '1px solid rgba(255,255,255,0.2)', opacity: p, transform: `translateX(${(1 - p) * -50}px)`}}>
-                <span style={{fontFamily: F.sans, fontWeight: 600, fontSize: 30, color: 'rgba(255,255,255,0.6)', width: 26}}>{i + 1}</span>
-                <Mini src={t[1]} desde={t[2]} d={i === 0 ? 110 : 86} />
-                <div style={{flex: 1}}>
-                  <div style={{fontFamily: F.sans, fontWeight: 900, fontSize: i === 0 ? 50 : t[0].length > 16 ? 34 : 42, letterSpacing: -1, color: i === 0 ? '#fff' : SALMON}}>{t[0]}</div>
-                  {i === 0 && <div style={{fontFamily: F.sans, fontWeight: 500, fontSize: 24, color: 'rgba(255,255,255,0.6)', marginTop: 4}}>La más elegida por los nuevos caracales</div>}
-                </div>
-                <span style={{fontFamily: F.sans, fontWeight: 900, fontSize: 30, color: i === 0 ? '#fff' : SALMON}}>▸</span>
-              </div>
-            );
-          })}
-        </div>
+    <div style={{position: 'absolute', left: CX, top: CY, width: CW, height: CH, transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`}}>
+      {/* el mazo: bordes de las tarjetas que quedan detrás */}
+      {Array.from({length: quedan}).map((_, i) => (
+        <div key={i} style={{position: 'absolute', inset: 0, transform: `translate(${(i + 1) * 12}px, ${(i + 1) * 12}px)`, borderRadius: '230px 22px 22px 22px', background: TARJETAS[Math.max(0, TARJETAS.length - 1 - i)].color[0], opacity: 0.9 - i * 0.12, zIndex: -1 - i}} />
+      ))}
+      <div style={{position: 'absolute', inset: 0, transform: `scaleX(${Math.max(0.02, sx)})`}}>
+        <CaraTarjeta t={t} reverso={reverso} />
       </div>
+    </div>
+  );
+};
+
+/** Sobre holográfico */
+const Sobre: React.FC<{abre: number; y: number; s: number}> = ({abre, y, s}) => {
+  const f = useCurrentFrame();
+  const holo = `linear-gradient(${120 + Math.sin(f / 20) * 25}deg, #F4C9FF 0%, #BFF3FF 18%, #FFFFFF 30%, #C7FFD9 45%, #F0B9FF 60%, #A9D8FF 75%, #FFF3C4 90%, #F4C9FF 100%)`;
+  const corte = 110;
+  return (
+    <div style={{position: 'absolute', left: CX - 20, top: 220 + y, width: CW + 40, height: CH + 60, transform: `scale(${s})`}}>
+      {/* tira de arriba que se arranca */}
+      <div style={{position: 'absolute', left: 0, top: 0, width: '100%', height: corte, backgroundImage: holo, backgroundSize: '200% 200%', backgroundPosition: `${(f * 2) % 200}% 0`, transform: `translate(${abre * 180}px, ${-abre * 260}px) rotate(${abre * 14}deg)`, opacity: 1 - Math.max(0, abre - 0.7) / 0.3, boxShadow: '0 10px 30px rgba(0,0,0,0.3)'}} />
+      <div style={{position: 'absolute', left: 0, top: corte, width: '100%', bottom: 0, backgroundImage: holo, backgroundSize: '200% 200%', backgroundPosition: `${(f * 2) % 200}% 0`, boxShadow: '0 30px 80px rgba(0,0,0,0.6)'}}>
+        <div style={{position: 'absolute', left: 44, top: 60, fontFamily: F.display, fontSize: 138, lineHeight: 0.92, color: '#0E0E10'}}>
+          Tu
+          <br />
+          carrera
+          <br />
+          principal
+        </div>
+        <div style={{position: 'absolute', right: 26, top: 40, writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.display, fontSize: 84, lineHeight: 1, color: '#0E0E10'}}>WRAPPED 2026</div>
+        <div style={{position: 'absolute', left: 44, bottom: 46, fontFamily: F.sans, fontWeight: 900, fontSize: 28, lineHeight: 1.1, color: '#0E0E10'}}>
+          PAQUETE DE TARJETAS
+          <br />
+          COLECCIONABLES
+        </div>
+        <div style={{position: 'absolute', right: 40, bottom: 46, fontFamily: F.sans, fontWeight: 900, fontSize: 24, color: '#0E0E10'}}>#1-5</div>
+      </div>
+    </div>
+  );
+};
+
+const FONDO_CARTAS = `radial-gradient(ellipse at 50% 85%, #5A3FD8 0%, #2A1B72 35%, ${NEGRO} 75%)`;
+const T_INTRO = 70;
+const T_SOBRE = 80;
+const T_ABRE = 30;
+const T_CARTA = 118; // frente 46 · volteo 14 · reverso 44 · sale 14
+const T_UNO = 200;
+const T_RESUMEN = 140;
+const P_CARTAS = T_INTRO + T_SOBRE + T_ABRE + 4 * T_CARTA + T_UNO + T_RESUMEN;
+
+const Cartas: React.FC = () => {
+  const f = useCurrentFrame();
+  const t1 = T_INTRO;
+  const t2 = t1 + T_SOBRE;
+  const t3 = t2 + T_ABRE;
+  const tUno = t3 + 4 * T_CARTA;
+  const tRes = tUno + T_UNO;
+  // sobre: sube desde abajo durante la intro, se centra, se abre y cae
+  const subeSobre = tw(f, [34, t1 + 30], [0, 1], ease.out);
+  const abre = tw(f, [t2, t2 + 18], [0, 1], ease.inOut);
+  const cae = tw(f, [t2 + 14, t3 + 6], [0, 1], ease.in);
+  const sobreY = (1 - subeSobre) * 1100 + cae * 1300;
+  const sobreS = interpolate(subeSobre, [0, 1], [0.9, 1]);
+  const elementos: React.ReactNode[] = [];
+  // tarjetas #5 a #2
+  for (let i = 0; i < 4; i++) {
+    const t = TARJETAS[i];
+    const a = t3 + i * T_CARTA;
+    const lf = f - a;
+    if (f < a - 14 || f > a + T_CARTA + 2) continue;
+    const entra = i === 0 ? tw(f, [t2 + 18, t3 + 4], [0, 1], ease.out) : 1;
+    const giro = interpolate(lf, [46, 60], [0, 180], {...clamp, easing: ease.inOut});
+    const sale = tw(lf, [T_CARTA - 14, T_CARTA], [0, 1], ease.in);
+    elementos.push(
+      <AbsoluteFill key={t.n} style={{zIndex: 10 - i}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 200, textAlign: 'center', fontFamily: F.sans, fontWeight: 900, fontSize: 48, color: LILA, opacity: tw(lf, [0, 10], [0, 1]) * (1 - sale)}}>N.º {t.n}</div>
+        <TarjetaVolteo t={t} giro={giro} quedan={Math.min(3, 4 - i)} y={(1 - entra) * 900} x={sale * 1100} r={sale * 18} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1200, textAlign: 'center', ...fino, fontSize: 24, opacity: (1 - sale) * 0.8}}>Desliza para ver la siguiente</div>
+      </AbsoluteFill>,
+    );
+  }
+  // tarjeta #1: entra oscura, los objetos 3D aparecen alrededor
+  if (f >= tUno - 4 && f < tRes + 10) {
+    const lf = f - tUno;
+    const t = TARJETAS[4];
+    const luz = tw(lf, [10, 40], [0, 1], ease.out);
+    const giro = interpolate(lf, [120, 134], [0, 180], {...clamp, easing: ease.inOut});
+    const objs = tw(lf, [36, 60], [0, 1], ease.back);
+    const sale = tw(lf, [T_UNO - 10, T_UNO + 6], [0, 1], ease.in);
+    elementos.push(
+      <AbsoluteFill key="uno" style={{opacity: 1 - sale}}>
+        <div style={{position: 'absolute', left: 90, right: 90, top: 70, textAlign: 'center'}}>
+          <Txt at={tUno + 36} style={{...gordo, fontSize: 56, color: LIMA}}>Tu top carrera</Txt>
+          <Txt at={tUno + 44} style={{...fino, fontSize: 26, marginTop: 8}}>La más elegida por los nuevos caracales: el {t.porcentaje} del nuevo ingreso.</Txt>
+        </div>
+        <div style={{filter: `brightness(${0.25 + 0.75 * luz})`}}>
+          <TarjetaVolteo t={t} giro={giro} quedan={0} y={40} s={0.92} />
+        </div>
+        <Flota n="estetoscopio" x={150} y={420} w={230} p={objs} rot={-18} fase={0} />
+        <Flota n="cerebro" x={930} y={330} w={170} p={objs} rot={12} fase={1.4} />
+        <Flota n="diente" x={960} y={1050} w={170} p={objs} rot={-8} fase={2.2} />
+        <Flota n="banderin" x={120} y={1100} w={150} p={objs} rot={10} fase={3.1} />
+      </AbsoluteFill>,
+    );
+  }
+  // resumen
+  if (f >= tRes) {
+    const lf = f - tRes;
+    elementos.push(
+      <AbsoluteFill key="res">
+        <div style={{position: 'absolute', left: 120, right: 120, top: 150, bottom: 150, borderRadius: 30, background: 'linear-gradient(180deg, #4B3BE8, #2A1B72)', opacity: tw(lf, [0, 14], [0, 1]), transform: `scale(${0.9 + 0.1 * tw(lf, [0, 14], [0, 1], ease.out)})`}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 200, textAlign: 'center'}}>
+          <Txt at={tRes + 8} style={{...gordo, fontSize: 52, color: LILA}}>Tus top carreras</Txt>
+        </div>
+        {[...TARJETAS].reverse().map((t, i) => {
+          const pos = [[540, 470, 250], [330, 680, 200], [750, 680, 200], [400, 470, 0], [0, 0, 0]][i];
+          const grid: [number, number, number][] = [[400, 450, 230], [690, 440, 190], [330, 680, 170], [560, 700, 160], [780, 660, 150]];
+          const [x, y, d] = grid[i];
+          void pos;
+          const p = tw(lf, [10 + i * 5, 24 + i * 5], [0, 1], ease.back);
+          return (
+            <div key={t.n} style={{position: 'absolute', left: x - d / 2, top: y - d / 2, width: d, height: d, borderRadius: '50%', background: `radial-gradient(circle, ${t.color[0]}66, #1B1B22 70%)`, border: `4px solid ${t.color[0]}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${p})`}}>
+              <Img src={obj(t.objeto)} style={{width: d * 0.72}} />
+            </div>
+          );
+        })}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 830, textAlign: 'center'}}>
+          {[...TARJETAS].reverse().map((t, i) => (
+            <Txt key={t.n} at={tRes + 30 + i * 5} style={{fontFamily: F.sans, fontWeight: 900, fontSize: 36, lineHeight: 1.45, color: LILA}}>
+              <span style={{fontWeight: 500, color: 'rgba(255,255,255,0.7)', marginRight: 14}}>{i + 1}</span>
+              {t.carrera}
+            </Txt>
+          ))}
+        </div>
+      </AbsoluteFill>,
+    );
+  }
+  return (
+    <AbsoluteFill style={{background: FONDO_CARTAS, overflow: 'hidden'}}>
+      {/* intro */}
+      <div style={{position: 'absolute', left: 90, right: 90, top: 380, textAlign: 'center', opacity: 1 - tw(f, [34, 50], [0, 1])}}>
+        <Txt at={4} style={{...gordo, fontSize: 64, color: LILA}}>Este año se eligieron 7 carreras</Txt>
+        <Txt at={16} style={{...fino, marginTop: 14}}>Tus cinco top carreras están selladas adentro.</Txt>
+      </div>
+      {f < t3 + 8 && <Sobre abre={abre} y={sobreY} s={sobreS} />}
+      {f >= t1 + 20 && f < t2 + 4 && <div style={{position: 'absolute', left: 0, right: 0, top: 1240, textAlign: 'center', ...fino, fontSize: 24}}>Desliza para abrir *crujido*</div>}
+      {elementos}
       <Ejemplo />
     </AbsoluteFill>
   );
@@ -343,49 +532,9 @@ const Cuadricula: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// 5. "Química" con corazón iridiscente 2.5D (provisional hasta tener el 3D)
+// 5. "Química": objetos 3D alrededor de la pregunta y el banderín 3D en el estatus
 // ---------------------------------------------------------------------------
 const P5 = 210;
-const CORAZON = 'M0,-60 C0,-110 -70,-130 -100,-90 C-140,-40 -100,20 0,100 C100,20 140,-40 100,-90 C70,-130 0,-110 0,-60 Z';
-const Corazon: React.FC<{p: number}> = ({p}) => {
-  const f = useCurrentFrame();
-  const flota = Math.sin(f / 18) * 14;
-  const gira = Math.sin(f / 40) * 18;
-  const g = f * 3;
-  return (
-    <svg width={W} height={H} style={{position: 'absolute', inset: 0, opacity: p}}>
-      <defs>
-        <linearGradient id="iri" gradientTransform={`rotate(${g % 360} 0.5 0.5)`}>
-          <stop offset="0" stopColor="#35D49A" />
-          <stop offset="0.3" stopColor="#3E9BF2" />
-          <stop offset="0.55" stopColor="#7B5BFF" />
-          <stop offset="0.8" stopColor="#FF5A6E" />
-          <stop offset="1" stopColor="#FF9A3D" />
-        </linearGradient>
-        <linearGradient id="lado" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#FF5A6E" />
-          <stop offset="0.5" stopColor="#B53A2A" />
-          <stop offset="1" stopColor="#3A1A6B" />
-        </linearGradient>
-        <radialGradient id="brillo" cx="35%" cy="25%" r="40%">
-          <stop offset="0" stopColor="#fff" stopOpacity={0.75} />
-          <stop offset="1" stopColor="#fff" stopOpacity={0} />
-        </radialGradient>
-      </defs>
-      <g transform={`translate(${W / 2} ${H / 2 - 40 + flota}) scale(${2.6 * (0.8 + 0.2 * p)} ${2.6 * (0.8 + 0.2 * p) * Math.cos((gira * Math.PI) / 180) ** 0.3}) rotate(${gira * 0.3})`}>
-        {/* grosor: capas desplazadas hacia abajo */}
-        {Array.from({length: 14}).map((_, i) => (
-          <path key={i} d={CORAZON} transform={`translate(0 ${14 - i})`} fill="url(#lado)" opacity={0.9} />
-        ))}
-        {[0, 4, 8].map((k) => (
-          <path key={`l${k}`} d={CORAZON} transform={`translate(0 ${k})`} fill="none" stroke="#FF8A5A" strokeOpacity={0.5} strokeWidth={1.2} />
-        ))}
-        <path d={CORAZON} fill="url(#iri)" style={{filter: 'drop-shadow(0 0 18px rgba(123,91,255,0.6))'}} />
-        <path d={CORAZON} fill="url(#brillo)" />
-      </g>
-    </svg>
-  );
-};
 const Quimica: React.FC = () => {
   const f = useCurrentFrame();
   const c = tw(f, [70, 96], [0, 1], ease.back);
@@ -395,7 +544,18 @@ const Quimica: React.FC = () => {
         <Txt at={6} hasta={66} style={{...gordo, fontSize: 74, color: MENTA}}>Tú y Westhill tuvieron química</Txt>
         <Txt at={20} hasta={66} style={{...fino, marginTop: 16}}>Entonces, ¿cuál es tu estatus?</Txt>
       </div>
-      <Corazon p={c} />
+      {(() => {
+        const o = tw(f, [4, 26], [0, 1], ease.back) * (1 - tw(f, [58, 70], [0, 1]));
+        return (
+          <>
+            <Flota n="laptop" x={230} y={300} w={300} p={o} rot={-10} fase={0} />
+            <Flota n="compas" x={860} y={320} w={230} p={o} rot={14} fase={1.2} />
+            <Flota n="mazo" x={240} y={1060} w={280} p={o} rot={-20} fase={2.1} />
+            <Flota n="diente" x={850} y={1060} w={210} p={o} rot={8} fase={3.0} />
+          </>
+        );
+      })()}
+      <Flota n="banderin" x={W / 2} y={640} w={380} p={c} />
       <div style={{position: 'absolute', left: 80, right: 80, top: 160}}>
         <Txt at={96} style={{...fino, fontSize: 30}}>Tu estatus universitario</Txt>
         <Txt at={104} style={{...gordo, fontSize: 92, color: LIMA, marginTop: 6}}>Comprometido</Txt>
@@ -412,7 +572,7 @@ export const DIAPOS_SP: {id: string; c: React.FC; dur: number}[] = [
   {id: 'WrappedSP-1', c: Portada, dur: P1},
   {id: 'WrappedSP-2', c: Contador, dur: P2},
   {id: 'WrappedSP-3', c: Edad, dur: P3},
-  {id: 'WrappedSP-4', c: Top, dur: P4},
+  {id: 'WrappedSP-4', c: Cartas, dur: P_CARTAS},
   {id: 'WrappedSP-6', c: Cuadricula, dur: P6},
   {id: 'WrappedSP-5', c: Quimica, dur: P5},
 ];
