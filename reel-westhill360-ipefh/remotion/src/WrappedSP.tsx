@@ -1024,39 +1024,82 @@ const Cifras: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-// 9. Final: los objetos 3D giran alrededor, se juntan en el centro, destello y aparece el banderín con el cierre
+// 9. Final (como el del original): arcos que florecen + banderín y "2026" que entran desenfocados y se enfocan,
+//    "Uf, qué año / Ahora disfruta de tu momento de gloria." y la tarjeta resumen "Tu 2026 en Westhill".
 // ---------------------------------------------------------------------------
-const P_FINAL = 270;
+const P_FINAL = 330;
 const Final: React.FC = () => {
   const f = useCurrentFrame();
-  const junta = tw(f, [50, 80], [0, 1], ease.in);
-  const flash = interpolate(f, [78, 84, 104], [0, 1, 0], clamp);
-  const ban = tw(f, [80, 100], [0, 1], ease.back);
-  const negro = tw(f, [P_FINAL - 20, P_FINAL], [0, 1]);
+  const arcos = tw(f, [0, 30], [0, 1], ease.out);
+  const enfoque = tw(f, [8, 30], [0, 1], ease.out);
+  const salLogo = tw(f, [78, 92], [0, 1], ease.in);
+  const uf = f >= 92 && f < 182;
+  const salUf = tw(f, [170, 182], [0, 1], ease.in);
+  const card = tw(f, [184, 210], [0, 1], ease.out);
+  const fila = (n: number, t: string) => (
+    <div key={t} style={{fontFamily: F.sans, fontWeight: 700, fontSize: 20, lineHeight: 1.35, color: '#fff', whiteSpace: 'nowrap'}}>
+      <span style={{color: 'rgba(255,255,255,0.6)', marginRight: 8}}>{n}</span>
+      {t}
+    </div>
+  );
+  const col = (titulo: string, items: string[]) => (
+    <div style={{flex: 1}}>
+      <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 18, color: 'rgba(255,255,255,0.7)', marginBottom: 6}}>{titulo}</div>
+      {items.map((t, i) => fila(i + 1, t))}
+    </div>
+  );
   return (
     <AbsoluteFill style={{background: NEGRO}}>
-      <AbsoluteFill style={{opacity: tw(f, [0, 20], [0, 1]) * (0.6 + 0.4 * tw(f, [80, 110], [0, 1]))}}>
+      <AbsoluteFill style={{opacity: arcos * (1 - 0.65 * card), transform: `scale(${1.2 - 0.2 * arcos})`}}>
         <Termico arcos="ambos" />
       </AbsoluteFill>
-      {f < 84 &&
-        VIAJEROS.map((n, i) => {
-          const a = (i / VIAJEROS.length) * Math.PI * 2 + f / 22;
-          const r = 380 * (1 - junta) * tw(f, [0, 30], [0.4, 1], ease.out);
-          return <Gira key={n} n={n} x={W / 2 + Math.cos(a) * r} y={430 + Math.sin(a) * r * 0.8} w={190 * (1 - 0.7 * junta)} ang={0} op={tw(f, [0, 16], [0, 1])} />;
-        })}
-      <Rayos x={W / 2} y={430} r={800} op={tw(f, [82, 104], [0, 1]) * 0.5} />
-      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 32%, rgba(255,255,255,1) 0%, rgba(241,255,196,0.8) 15%, rgba(53,212,154,0.35) 35%, rgba(0,0,0,0) 60%)', opacity: flash, mixBlendMode: 'screen'}} />
-      <Chispas x={W / 2} y={430} at={82} n={80} />
-      <div style={{position: 'absolute', left: W / 2 - 150, top: 250, width: 300, transform: `scale(${ban}) translateY(${Math.sin(f / 16) * 8}px)`, opacity: Math.min(1, ban * 1.5), filter: 'drop-shadow(0 0 40px rgba(185,238,98,0.5))'}}>
-        <Img src={obj('banderin')} style={{width: '100%'}} />
-      </div>
-      <div style={{position: 'absolute', left: 80, right: 80, top: 640}}>
-        <Txt at={104} style={{...gordo, fontSize: 66, color: '#fff'}}>Este fue tu 2026 en Westhill</Txt>
-        <Txt at={124} style={{...fino, fontSize: 32, marginTop: 16}}>Gracias por hacer de este año algo inolvidable.</Txt>
-        <Txt at={150} style={{...gordo, fontSize: 54, color: LIMA, marginTop: 34}}>Nos vemos en 2027</Txt>
-        <Txt at={168} style={{fontFamily: F.sans, fontWeight: 800, fontSize: 28, letterSpacing: 8, color: LILA, textAlign: 'center', marginTop: 22}}>#SOMOSWESTHILL</Txt>
-      </div>
-      <AbsoluteFill style={{background: '#000', opacity: negro}} />
+      {/* banderín + 2026, entran desenfocados y se enfocan (como el logo + 2026 del original) */}
+      {f < 94 && (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 520, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, opacity: enfoque * (1 - salLogo), filter: `blur(${(1 - enfoque) * 22 + salLogo * 24}px)`, transform: `scale(${0.92 + 0.08 * enfoque + 0.06 * salLogo})`}}>
+          <Img src={obj('banderin')} style={{width: 200, filter: 'drop-shadow(0 0 30px rgba(185,238,98,0.5))'}} />
+          <Anio size={230} />
+        </div>
+      )}
+      {uf && (
+        <div style={{position: 'absolute', left: 80, right: 80, top: 600, opacity: 1 - salUf}}>
+          <Txt at={96} style={{...gordo, fontSize: 70, color: LILA}}>Uf, qué año</Txt>
+          <Txt at={112} style={{...fino, marginTop: 14}}>Ahora disfruta de tu momento de gloria.</Txt>
+        </div>
+      )}
+      {/* tarjeta resumen */}
+      {f >= 184 && (
+        <>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 120, textAlign: 'center', ...fino, fontSize: 30, opacity: card}}>Tu 2026 en Westhill</div>
+          <div style={{position: 'absolute', left: 170, width: 740, top: 180, height: 1000, borderRadius: 18, background: '#121212', boxShadow: '0 30px 80px rgba(0,0,0,0.7), 0 0 0 2px rgba(255,255,255,0.06)', overflow: 'hidden', opacity: card, transform: `translateY(${(1 - card) * 120}px) scale(${0.94 + 0.06 * card})`}}>
+            {/* foto con marco térmico */}
+            <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 470, overflow: 'hidden'}}>
+              <div style={{position: 'absolute', inset: 0, background: 'conic-gradient(from 200deg at 50% 60%, #FF5A6E, #FF9A3D, #CDF56E, #35D49A, #3FD3F0, #4B3BE8, #A99BFF, #FF5A6E)', filter: 'blur(18px)'}} />
+              <div style={{position: 'absolute', left: 150, right: 150, top: 50, bottom: 30, borderRadius: 6, overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.5)'}}>
+                <Img src={staticFile('wrapped3d/final_grad.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%'}} />
+              </div>
+            </div>
+            <div style={{position: 'absolute', left: 50, right: 40, top: 510, display: 'flex', gap: 24}}>
+              {col('Top carreras', ['Medicina', 'Derecho UNAM', 'Psicología', 'Arquitectura', 'Cirujano Dentista'])}
+              {col('Lugares favoritos', ['Sillones', 'Biblioteca', 'Alberca', 'Áreas verdes', 'Cafetería'])}
+            </div>
+            <div style={{position: 'absolute', left: 50, right: 40, top: 740, display: 'flex', gap: 24}}>
+              <div style={{flex: 1}}>
+                <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 18, color: 'rgba(255,255,255,0.7)'}}>Días en Westhill</div>
+                <div style={{fontFamily: F.sans, fontWeight: 900, fontSize: 64, letterSpacing: -2, color: SALMON}}>{DIAS}</div>
+              </div>
+              <div style={{flex: 1}}>
+                <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 18, color: 'rgba(255,255,255,0.7)'}}>Evento del año</div>
+                <div style={{fontFamily: F.sans, fontWeight: 900, fontSize: 38, lineHeight: 1.05, letterSpacing: -1, color: SALMON, marginTop: 6}}>Distinción COMAEM</div>
+              </div>
+            </div>
+            <div style={{position: 'absolute', left: 40, right: 40, bottom: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+              <Img src={obj('banderin')} style={{width: 60}} />
+              <div style={{fontFamily: F.sans, fontWeight: 800, fontSize: 22, letterSpacing: 2, color: '#fff'}}>UW.EDU.MX</div>
+            </div>
+          </div>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 1215, textAlign: 'center', fontFamily: F.sans, fontWeight: 800, fontSize: 30, letterSpacing: 6, color: LILA, opacity: tw(f, [214, 230], [0, 1])}}>#SOMOSWESTHILL</div>
+        </>
+      )}
     </AbsoluteFill>
   );
 };
