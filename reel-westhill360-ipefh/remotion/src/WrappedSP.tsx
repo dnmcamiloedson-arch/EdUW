@@ -786,16 +786,21 @@ const CartasCuerpo: React.FC = () => {
 // 4. Top 5 en lista
 // ---------------------------------------------------------------------------
 const P4 = 180;
+// licenciaturas top (dato real del cliente). Miniatura: video si hay material; si no, el objeto 3D de la carrera.
 const TOP: [string, string, number][] = [
-  ['Médico Cirujano', 'expw/IMG_4952', 0.3],
-  ['Derecho', 'preguntas/a4', 3.0],
+  ['Medicina', 'expw/IMG_4952', 0.3],
+  ['Derecho UNAM', 'preguntas/a4', 3.0],
   ['Psicología', 'grad2/regina_psicologia', 2.0],
-  ['Relaciones Internacionales', 'gastro/IMG_4801', 3.3],
-  ['Enfermería', 'comaem/b16', 0.3],
+  ['Arquitectura', '3d:compas', 0],
+  ['Cirujano Dentista', '3d:diente', 0],
 ];
 const Mini: React.FC<{src: string; desde: number; d: number}> = ({src, desde, d}) => (
-  <div style={{width: d, height: d, borderRadius: 6, overflow: 'hidden', flexShrink: 0, boxShadow: '0 6px 18px rgba(0,0,0,0.5)'}}>
-    <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={Math.round(desde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+  <div style={{width: d, height: d, borderRadius: 6, overflow: 'hidden', flexShrink: 0, boxShadow: '0 6px 18px rgba(0,0,0,0.5)', background: src.startsWith('3d:') ? 'radial-gradient(circle at 40% 35%, #3A2A8A, #16121F 75%)' : undefined, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+    {src.startsWith('3d:') ? (
+      <Img src={staticFile(`wrapped3d/${src.slice(3)}.png`)} style={{width: '82%', height: '82%', objectFit: 'contain'}} />
+    ) : (
+      <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={Math.round(desde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    )}
   </div>
 );
 /** "2026" gigante relleno con el degradado térmico en movimiento */
@@ -812,7 +817,7 @@ const Top: React.FC = () => {
       <Termico diagonal="ambas" paleta="fuego" fuerza={0.95} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(18,18,18,0) 15%, rgba(18,18,18,0.92) 30%, rgba(18,18,18,0.92) 80%, rgba(18,18,18,0) 92%)'}} />
       <div style={{position: 'absolute', left: 80, right: 80, top: 200}}>
-        <Txt at={4} style={{...gordo, fontSize: 52, color: SALMON, textAlign: 'center'}}>Tus top carreras</Txt>
+        <Txt at={4} style={{...gordo, fontSize: 52, color: SALMON, textAlign: 'center'}}>Tus top licenciaturas</Txt>
         <Txt at={8} style={{marginTop: -6}}><Anio size={150} /></Txt>
         <div style={{marginTop: 34, borderTop: '1px solid rgba(255,255,255,0.2)'}}>
           {TOP.map((t, i) => {
@@ -832,7 +837,7 @@ const Top: React.FC = () => {
         </div>
       </div>
       <OrbitaLista dur={P4} />
-      <Ejemplo />
+      
     </AbsoluteFill>
   );
 };

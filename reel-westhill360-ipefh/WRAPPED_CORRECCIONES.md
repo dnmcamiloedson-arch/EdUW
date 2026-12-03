@@ -18,5 +18,5 @@ Composición: `remotion/src/WrappedSP.tsx` (carrusel 4:5). Objetos 3D en `remoti
 
 ## Pendiente
 - Fotos de Sillones, Biblioteca, Áreas verdes y Cafetería: ya están (public/wrapped3d/lugar_*.jpg). Falta material de Las ofrendas.
-- Datos reales (top carreras, contador, textos de los lugares). Edad: 28 años formando licenciados (confirmado).
+- Top licenciaturas (real): 1 Medicina, 2 Derecho UNAM, 3 Psicología, 4 Arquitectura, 5 Cirujano Dentista. Faltan: contador y textos de los lugares. Edad: 28 años formando licenciados (confirmado).
 - Más información que mandará el cliente.
