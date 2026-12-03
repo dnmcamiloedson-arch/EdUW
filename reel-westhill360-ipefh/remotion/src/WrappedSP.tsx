@@ -229,6 +229,21 @@ const espaciado = (ctx: CanvasRenderingContext2D, px: number) => {
   (ctx as unknown as {letterSpacing: string}).letterSpacing = `${px}px`;
 };
 
+/** Indicación "Doble tap…" con un corazón que late dos veces (como el like de Instagram) */
+const DobleTap: React.FC<{texto: string}> = ({texto}) => {
+  const f = useCurrentFrame();
+  const t = f % 45;
+  const golpe = Math.max(interpolate(t, [0, 4, 10], [0, 1, 0], clamp), interpolate(t, [8, 12, 20], [0, 1, 0], clamp));
+  return (
+    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12}}>
+      <svg width={30} height={28} viewBox="0 0 24 22" style={{transform: `scale(${1 + 0.35 * golpe})`, filter: `drop-shadow(0 0 ${4 + 10 * golpe}px rgba(255,90,110,${0.4 + 0.5 * golpe}))`}}>
+        <path d="M12 21s-7.5-4.6-10-9.2C0.3 8.6 1.6 4.4 5.3 3.4 7.9 2.7 10.4 4 12 6.2 13.6 4 16.1 2.7 18.7 3.4c3.7 1 5 5.2 3.3 8.4C19.5 16.4 12 21 12 21z" fill={golpe > 0.05 ? '#FF4D6D' : '#fff'} />
+      </svg>
+      <span style={{...fino, fontSize: 26, color: 'rgba(255,255,255,0.85)'}}>{texto}</span>
+    </div>
+  );
+};
+
 const Ejemplo: React.FC = () => (
   <div style={{position: 'absolute', left: 40, top: 40, padding: '8px 18px', borderRadius: 30, background: 'rgba(255,80,80,0.9)', fontFamily: F.sans, fontWeight: 800, fontSize: 22, letterSpacing: 2, color: '#fff', zIndex: 5}}>DATO DE EJEMPLO</div>
 );
@@ -859,7 +874,9 @@ const CartasCuerpo: React.FC = () => {
       <AbsoluteFill key={t.n} style={{zIndex: 10 - i}}>
         <div style={{position: 'absolute', left: 0, right: 0, top: 200, textAlign: 'center', fontFamily: F.sans, fontWeight: 900, fontSize: 48, color: LILA, opacity: tw(lf, [0, 10], [0, 1]) * (1 - sale)}}>N.º {t.n}</div>
         <TarjetaVolteo t={t} giro={giro} quedan={Math.min(3, 4 - i)} y={(1 - entra) * 900} x={sale * 1100} r={sale * 18} />
-        <div style={{position: 'absolute', left: 0, right: 0, top: 1200, textAlign: 'center', ...fino, fontSize: 24, opacity: (1 - sale) * 0.8}}>Desliza para ver la siguiente</div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1196, opacity: (1 - sale) * 0.85}}>
+          <DobleTap texto="Doble tap para ver la siguiente" />
+        </div>
       </AbsoluteFill>,
     );
   }
@@ -933,7 +950,11 @@ const CartasCuerpo: React.FC = () => {
       {f < t3 + 8 && <Sobre abre={abre} y={sobreY} s={sobreS} />}
       {f >= t2 && f < t3 + 30 && <Resplandor y={220 + sobreY + 110} p={tw(f, [t2, t3 + 24], [0, 1], ease.out)} />}
       <Chispas x={W / 2} y={340} at={t2 + 4} n={60} arriba />
-      {f >= t1 + 20 && f < t2 + 4 && <div style={{position: 'absolute', left: 0, right: 0, top: 1240, textAlign: 'center', ...fino, fontSize: 24}}>Desliza para abrir *crujido*</div>}
+      {f >= t1 + 20 && f < t2 + 4 && (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1232}}>
+          <DobleTap texto="Doble tap para abrir" />
+        </div>
+      )}
       {elementos}
       
     </AbsoluteFill>
