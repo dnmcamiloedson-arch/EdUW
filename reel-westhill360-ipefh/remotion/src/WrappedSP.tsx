@@ -155,39 +155,58 @@ const gordo: React.CSSProperties = {fontFamily: F.sans, fontWeight: 900, letterS
 const fino: React.CSSProperties = {fontFamily: F.sans, fontWeight: 500, fontSize: 30, lineHeight: 1.35, textAlign: 'center', color: 'rgba(255,255,255,0.72)'};
 
 // ---------------------------------------------------------------------------
-// 1. Portada: arcos arriba y abajo, círculo iridiscente con UW y "Prepárate, Caracal"
+// 1. Portada: negro → "UW" centrado → se recorre a la izquierda y "Wrapped" sale de dentro del UW → ondas térmicas
 // ---------------------------------------------------------------------------
-const P1 = 165;
-/**
- * Entrada como el original: negro con un aro de carga que gira, el aro se cierra en un destello, los arcos térmicos
- * florecen desde arriba y abajo y el banderín aparece con un golpe de luz y un brillo que lo barre; luego se va.
- */
+const P1 = 200;
+// anchos medidos de Figtree 900 (en em, ya con el tracking de -0.04em por letra)
+const LS = -0.04;
+const EM_UW = 1.708 + 2 * LS;
+const EM_WR = 4.361 + 7 * LS;
+const EM_GAP = 0.24;
+const S_LOGO = 150; // tamaño final: "UW Wrapped" ocupa ~890 px
+const logoTxt: React.CSSProperties = {fontFamily: F.wrap, fontWeight: 900, fontSize: S_LOGO, letterSpacing: `${LS}em`, lineHeight: 1, color: '#fff', whiteSpace: 'nowrap'};
 const Portada: React.FC = () => {
   const f = useCurrentFrame();
-  const carga = 1 - tw(f, [12, 18], [0, 1]);
-  const destello = interpolate(f, [15, 19, 34], [0, 1, 0], clamp);
-  const logo = tw(f, [17, 32], [0, 1], ease.back);
-  const sale = tw(f, [62, 76], [0, 1], ease.in);
-  const flor = tw(f, [16, 40], [0, 1], ease.out);
-  const barrido = interpolate(f, [26, 46], [-0.4, 1.4], clamp);
-  const mascara = `url(${obj('banderin')})`;
+  const wU = EM_UW * S_LOGO;
+  const wW = EM_WR * S_LOGO;
+  const gap = EM_GAP * S_LOGO;
+  const total = wU + gap + wW;
+  // 1) UW aparece centrado y grande, enfocándose
+  const entra = tw(f, [12, 34], [0, 1], ease.out);
+  // 2) se encoge y se recorre a la izquierda
+  const mueve = tw(f, [42, 66], [0, 1], ease.inOut);
+  // 3) "Wrapped" sale del UW de izquierda a derecha
+  const sale = tw(f, [56, 84], [0, 1], ease.out);
+  // 4) destello y ondas térmicas
+  const destello = interpolate(f, [76, 81, 100], [0, 1, 0], clamp);
+  const flor = tw(f, [78, 110], [0, 1], ease.out);
+  // 5) el logo sube un poco para dejar lugar al texto
+  const sube = tw(f, [118, 140], [0, 1], ease.inOut);
+  const escU = interpolate(mueve, [0, 1], [1.8, 1]) * (1.08 - 0.08 * entra);
+  const xFinal = (W - total) / 2; // borde izquierdo del UW al final
+  const xIni = (W - wU) / 2; // UW centrado
+  const dx = interpolate(mueve, [0, 1], [xIni - xFinal, 0]);
+  const yBase = H / 2 - S_LOGO * 0.55 - 90 * sube;
+  const brilloTxt = `0 0 ${18 + 40 * destello}px rgba(255,255,255,${0.25 + 0.5 * destello}), 0 0 ${60 + 60 * flor}px rgba(185,238,98,${0.18 * flor})`;
   return (
-    <AbsoluteFill style={{background: NEGRO}}>
+    <AbsoluteFill style={{background: '#000'}}>
       <AbsoluteFill style={{transform: `scale(${1.25 - 0.25 * flor})`, opacity: flor}}>
         <Termico arcos="ambos" fuerza={0.3 + 0.7 * flor} />
       </AbsoluteFill>
-      {/* aro de carga */}
-      <div style={{position: 'absolute', left: W / 2 - 46, top: H / 2 - 46, width: 92, height: 92, borderRadius: '50%', border: '6px solid rgba(255,255,255,0.12)', borderTopColor: '#B9EE62', transform: `rotate(${f * 18}deg) scale(${0.6 + 0.4 * carga})`, opacity: carga}} />
-      {/* golpe de luz */}
-      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 46%, rgba(255,255,255,1) 0%, rgba(241,255,196,0.85) 12%, rgba(53,212,154,0.45) 28%, rgba(0,0,0,0) 55%)', opacity: destello, mixBlendMode: 'screen'}} />
-      {/* banderín con barrido de brillo recortado a su forma */}
-      <div style={{position: 'absolute', left: W / 2 - 180, top: H / 2 - 260, width: 360, height: 440, transform: `scale(${(0.4 + 0.6 * logo) * (1 - sale)}) translateY(${Math.sin(f / 14) * 10}px)`, opacity: Math.min(1, logo * 1.5) * (1 - sale), filter: `drop-shadow(0 0 ${30 + 50 * destello}px rgba(185,238,98,${0.4 + 0.5 * destello}))`}}>
-        <Img src={obj('banderin')} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
-        <div style={{position: 'absolute', inset: 0, WebkitMaskImage: mascara, maskImage: mascara, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', background: `linear-gradient(115deg, rgba(255,255,255,0) ${barrido * 100 - 18}%, rgba(255,255,255,0.85) ${barrido * 100}%, rgba(255,255,255,0) ${barrido * 100 + 18}%)`, mixBlendMode: 'screen'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 46%, rgba(255,255,255,0.9) 0%, rgba(241,255,196,0.6) 14%, rgba(53,212,154,0.3) 30%, rgba(0,0,0,0) 58%)', opacity: destello, mixBlendMode: 'screen'}} />
+      {/* grupo "UW Wrapped" en su lugar final; al inicio se agranda y se corre para que el UW quede centrado */}
+      <div style={{position: 'absolute', left: xFinal, top: yBase, width: total, height: S_LOGO, transformOrigin: `${wU / 2}px 55%`, transform: `translateX(${dx}px) scale(${escU})`}}>
+        <div style={{...logoTxt, position: 'absolute', left: 0, top: 0, opacity: entra, filter: `blur(${(1 - entra) * 26}px)`, textShadow: brilloTxt}}>UW</div>
+        {/* Wrapped recortado al borde del UW: parece que sale de dentro */}
+        <div style={{position: 'absolute', left: wU, top: -S_LOGO * 0.2, width: gap + wW + 60, height: S_LOGO * 1.6, overflow: 'hidden', opacity: sale > 0 ? 1 : 0}}>
+          <div style={{...logoTxt, position: 'absolute', left: gap, top: S_LOGO * 0.2, transform: `translateX(${(sale - 1) * (wW + gap)}px)`, filter: `blur(${(1 - sale) * 10}px)`, textShadow: brilloTxt}}>Wrapped</div>
+        </div>
+        {/* chispa en la costura mientras sale */}
+        <div style={{position: 'absolute', left: wU - 2, top: S_LOGO * 0.08, width: 6, height: S_LOGO * 0.8, borderRadius: 3, background: '#F1FFC4', opacity: interpolate(sale, [0, 0.12, 0.5, 0.8], [0, 0.9, 0.3, 0], clamp), filter: 'blur(5px)', boxShadow: '0 0 30px 8px rgba(241,255,196,0.7)'}} />
       </div>
-      <div style={{position: 'absolute', left: 80, right: 80, top: 600}}>
-        <Txt at={78} style={{...gordo, fontSize: 70, color: LILA}}>Prepárate, Caracal</Txt>
-        <Txt at={92} style={{...fino, marginTop: 16}}>Así vivimos el 2026 en Westhill</Txt>
+      <div style={{position: 'absolute', left: 80, right: 80, top: H / 2 + 40}}>
+        <Txt at={130} style={{...gordo, fontSize: 70, color: LILA}}>Prepárate, Caracal</Txt>
+        <Txt at={144} style={{...fino, marginTop: 16}}>Así vivimos el 2026 en Westhill</Txt>
       </div>
     </AbsoluteFill>
   );
