@@ -1,6 +1,7 @@
 import React, {useLayoutEffect, useRef} from 'react';
 import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {F, ease, tw} from './theme';
+import {Grain} from './components';
 
 // ---------------------------------------------------------------------------
 // Westhill 2026 Wrapped — MUESTRA DE ESTILO al estilo del Wrapped original de Spotify, en carrusel 4:5
@@ -64,13 +65,14 @@ const tabla = (p: Paleta) => {
 const T_TERMICA = tabla(TERMICA);
 const T_FUEGO = tabla(FUEGO);
 
-type Modo = {arcos?: 'arriba' | 'abajo' | 'ambos'; diagonal?: 'arriba' | 'abajo' | 'ambas'; paleta?: 'termica' | 'fuego'; fuerza?: number};
+type Modo = {arcos?: 'arriba' | 'abajo' | 'ambos'; diagonal?: 'arriba' | 'abajo' | 'ambas'; paleta?: 'termica' | 'fuego'; fuerza?: number; bajar?: number};
 const ESC = 4; // el campo se calcula a 1/4 y se escala (el desenfoque es parte del look)
 
 /** Fondo térmico: arcos concéntricos que salen del borde y/o cintas diagonales, como mapa de calor */
-const Termico: React.FC<Modo> = ({arcos, diagonal, paleta = 'termica', fuerza = 1}) => {
+const Termico: React.FC<Modo> = ({arcos, diagonal, paleta = 'termica', fuerza = 1, bajar = 0}) => {
   const f = useCurrentFrame();
   const ref = useRef<HTMLCanvasElement>(null);
+  const aura = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     const c = ref.current;
     if (!c) return;
@@ -107,7 +109,7 @@ const Termico: React.FC<Modo> = ({arcos, diagonal, paleta = 'termica', fuerza = 
           for (const L of lineas) {
             for (let k = 0; k < 3; k++) {
               // cinta curva que cruza en diagonal; ondula con el tiempo
-              const base = L === 0 ? 120 + x * 0.42 : H - 80 - (W - x) * 0.55;
+              const base = L === 0 ? 120 + x * 0.42 : H - 80 - (W - x) * 0.55 + bajar;
               const yc = base + (k - 1) * 70 + 40 * Math.sin(x / 210 + f / 30 + k);
               const z = (y - yc) / (26 + 6 * k);
               v += (1 - k * 0.22) * Math.exp(-z * z);
@@ -123,8 +125,20 @@ const Termico: React.FC<Modo> = ({arcos, diagonal, paleta = 'termica', fuerza = 
       }
     }
     ctx.putImageData(img, 0, 0);
-  }, [f, arcos, diagonal, paleta, fuerza]);
-  return <canvas ref={ref} width={W / ESC} height={H / ESC} style={{position: 'absolute', inset: 0, width: W, height: H, filter: 'blur(5px) saturate(1.15)'}} />;
+    const a = aura.current;
+    if (a) {
+      const actx = a.getContext('2d')!;
+      actx.clearRect(0, 0, a.width, a.height);
+      actx.drawImage(c, 0, 0);
+    }
+  }, [f, arcos, diagonal, paleta, fuerza, bajar]);
+  return (
+    <>
+      {/* aura: la misma onda muy desenfocada, ilumina el fondo negro alrededor */}
+      <canvas ref={aura} width={W / ESC} height={H / ESC} style={{position: 'absolute', inset: 0, width: W, height: H, filter: 'blur(70px) saturate(1.3)', opacity: 0.6, transform: 'scale(1.08)', mixBlendMode: 'screen'}} />
+      <canvas ref={ref} width={W / ESC} height={H / ESC} style={{position: 'absolute', inset: 0, width: W, height: H, filter: 'blur(5px) saturate(1.15)', mixBlendMode: 'screen'}} />
+    </>
+  );
 };
 
 const Ejemplo: React.FC = () => (
@@ -144,16 +158,32 @@ const fino: React.CSSProperties = {fontFamily: F.sans, fontWeight: 500, fontSize
 // 1. Portada: arcos arriba y abajo, círculo iridiscente con UW y "Prepárate, Caracal"
 // ---------------------------------------------------------------------------
 const P1 = 165;
+/**
+ * Entrada como el original: negro con un aro de carga que gira, el aro se cierra en un destello, los arcos térmicos
+ * florecen desde arriba y abajo y el banderín aparece con un golpe de luz y un brillo que lo barre; luego se va.
+ */
 const Portada: React.FC = () => {
   const f = useCurrentFrame();
-  const logo = tw(f, [6, 26], [0, 1], ease.back);
+  const carga = 1 - tw(f, [12, 18], [0, 1]);
+  const destello = interpolate(f, [15, 19, 34], [0, 1, 0], clamp);
+  const logo = tw(f, [17, 32], [0, 1], ease.back);
   const sale = tw(f, [62, 76], [0, 1], ease.in);
-  const giro = f * 2;
+  const flor = tw(f, [16, 40], [0, 1], ease.out);
+  const barrido = interpolate(f, [26, 46], [-0.4, 1.4], clamp);
+  const mascara = `url(${obj('banderin')})`;
   return (
     <AbsoluteFill style={{background: NEGRO}}>
-      <Termico arcos="ambos" fuerza={interpolate(f, [0, 20], [0.4, 1], clamp)} />
-      <div style={{position: 'absolute', left: W / 2 - 180, top: H / 2 - 230, width: 360, transform: `scale(${logo * (1 - sale)}) rotateY(${Math.sin(giro / 40) * 18}deg) translateY(${Math.sin(f / 14) * 10}px)`, opacity: 1 - sale, filter: 'drop-shadow(0 0 50px rgba(185,238,98,0.45))'}}>
-        <Img src={obj('banderin')} style={{width: '100%'}} />
+      <AbsoluteFill style={{transform: `scale(${1.25 - 0.25 * flor})`, opacity: flor}}>
+        <Termico arcos="ambos" fuerza={0.3 + 0.7 * flor} />
+      </AbsoluteFill>
+      {/* aro de carga */}
+      <div style={{position: 'absolute', left: W / 2 - 46, top: H / 2 - 46, width: 92, height: 92, borderRadius: '50%', border: '6px solid rgba(255,255,255,0.12)', borderTopColor: '#B9EE62', transform: `rotate(${f * 18}deg) scale(${0.6 + 0.4 * carga})`, opacity: carga}} />
+      {/* golpe de luz */}
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 46%, rgba(255,255,255,1) 0%, rgba(241,255,196,0.85) 12%, rgba(53,212,154,0.45) 28%, rgba(0,0,0,0) 55%)', opacity: destello, mixBlendMode: 'screen'}} />
+      {/* banderín con barrido de brillo recortado a su forma */}
+      <div style={{position: 'absolute', left: W / 2 - 180, top: H / 2 - 260, width: 360, height: 440, transform: `scale(${(0.4 + 0.6 * logo) * (1 - sale)}) translateY(${Math.sin(f / 14) * 10}px)`, opacity: Math.min(1, logo * 1.5) * (1 - sale), filter: `drop-shadow(0 0 ${30 + 50 * destello}px rgba(185,238,98,${0.4 + 0.5 * destello}))`}}>
+        <Img src={obj('banderin')} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+        <div style={{position: 'absolute', inset: 0, WebkitMaskImage: mascara, maskImage: mascara, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', background: `linear-gradient(115deg, rgba(255,255,255,0) ${barrido * 100 - 18}%, rgba(255,255,255,0.85) ${barrido * 100}%, rgba(255,255,255,0) ${barrido * 100 + 18}%)`, mixBlendMode: 'screen'}} />
       </div>
       <div style={{position: 'absolute', left: 80, right: 80, top: 600}}>
         <Txt at={78} style={{...gordo, fontSize: 70, color: LILA}}>Prepárate, Caracal</Txt>
@@ -193,17 +223,117 @@ const Globo: React.FC<{p: number}> = ({p}) => {
     </svg>
   );
 };
+/** Globo de puntos en 3D (canvas): esfera de puntos que gira, color térmico por latitud, atmósfera, arcos con luz */
+const GLOBO_PUNTOS = (() => {
+  const n = 1400;
+  const pts: [number, number, number][] = [];
+  const g = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const t = g * i;
+    pts.push([Math.cos(t) * r, y, Math.sin(t) * r]);
+  }
+  return pts;
+})();
+const ARCOS: [number, number][] = [[120, 900], [300, 1100], [520, 760], [80, 640], [990, 1300], [410, 1220], [700, 200]];
+const GloboPro: React.FC<{p: number; atenua: number}> = ({p, atenua}) => {
+  const f = useCurrentFrame();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const R = 330;
+  const cx = W / 2;
+  const cy = H / 2 - 30;
+  useLayoutEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const ctx = c.getContext('2d')!;
+    ctx.clearRect(0, 0, W, H);
+    const rot = f / 70;
+    const tilt = -0.35;
+    const proj = (q: [number, number, number]) => {
+      const [x0, y0, z0] = q;
+      const x1 = x0 * Math.cos(rot) + z0 * Math.sin(rot);
+      const z1 = -x0 * Math.sin(rot) + z0 * Math.cos(rot);
+      const y2 = y0 * Math.cos(tilt) - z1 * Math.sin(tilt);
+      const z2 = y0 * Math.sin(tilt) + z1 * Math.cos(tilt);
+      return [cx + x1 * R, cy - y2 * R, z2] as const;
+    };
+    // puntos (atrás primero)
+    const proyectados = GLOBO_PUNTOS.map((q, i) => ({i, q, p: proj(q)})).sort((a, b) => a.p[2] - b.p[2]);
+    for (const {q, p: [x, y, z]} of proyectados) {
+      const lat = (q[1] + 1) / 2;
+      const v = (lat * 0.7 + 0.3 * (0.5 + 0.5 * Math.sin(f / 20 + q[0] * 4))) * 0.9 + 0.1;
+      const col = color(TERMICA, 0.25 + v * 0.75);
+      const front = (z + 1) / 2;
+      ctx.globalAlpha = (0.12 + 0.88 * front ** 1.6) * p;
+      ctx.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`;
+      const s = 1.2 + 2.6 * front;
+      ctx.beginPath();
+      ctx.arc(x, y, s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // arcos con un destello que viaja
+    ctx.lineCap = 'round';
+    ARCOS.forEach(([a, b], k) => {
+      const A = GLOBO_PUNTOS[a];
+      const B = GLOBO_PUNTOS[b];
+      const pts: (readonly [number, number, number])[] = [];
+      for (let s = 0; s <= 40; s++) {
+        const t = s / 40;
+        let m: [number, number, number] = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t];
+        const L = Math.hypot(...m) || 1;
+        const alto = 1 + 0.28 * Math.sin(Math.PI * t);
+        m = [(m[0] / L) * alto, (m[1] / L) * alto, (m[2] / L) * alto];
+        pts.push(proj(m));
+      }
+      const visible = pts.filter((q) => q[2] > -0.15).length / pts.length;
+      if (visible < 0.6) return;
+      const cab = ((f / 50 + k * 0.37) % 1) * pts.length;
+      for (let s = 1; s < pts.length; s++) {
+        const d = cab - s;
+        const brillo = d >= 0 && d < 14 ? 1 - d / 14 : 0;
+        ctx.globalAlpha = (0.18 + 0.82 * brillo) * p;
+        ctx.strokeStyle = brillo > 0.05 ? '#F1FFC4' : '#3FD3F0';
+        ctx.lineWidth = 1.5 + 3 * brillo;
+        ctx.beginPath();
+        ctx.moveTo(pts[s - 1][0], pts[s - 1][1]);
+        ctx.lineTo(pts[s][0], pts[s][1]);
+        ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+  }, [f, p]);
+  return (
+    <AbsoluteFill style={{opacity: 1 - 0.55 * atenua}}>
+      {/* atmósfera */}
+      <div style={{position: 'absolute', left: cx - R * 1.45, top: cy - R * 1.45, width: R * 2.9, height: R * 2.9, borderRadius: '50%', background: 'radial-gradient(circle, rgba(18,18,18,0) 48%, rgba(62,155,242,0.35) 52%, rgba(53,212,154,0.18) 60%, rgba(18,18,18,0) 70%)', opacity: p, filter: 'blur(6px)'}} />
+      <div style={{position: 'absolute', left: cx - R, top: cy - R, width: R * 2, height: R * 2, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, rgba(62,155,242,0.28), rgba(36,18,79,0.35) 55%, rgba(0,0,0,0.6) 100%)', opacity: p}} />
+      <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0, width: W, height: H, filter: 'drop-shadow(0 0 6px rgba(185,238,98,0.45))'}} />
+      {/* anillo orbital con un punto de luz */}
+      <svg width={W} height={H} style={{position: 'absolute', inset: 0, opacity: p}}>
+        <ellipse cx={cx} cy={cy} rx={R * 1.32} ry={R * 0.34} fill="none" stroke="rgba(169,155,255,0.45)" strokeWidth={2} transform={`rotate(-18 ${cx} ${cy})`} />
+        {(() => {
+          const a = f / 24;
+          const x = cx + Math.cos(a) * R * 1.32;
+          const y = cy + Math.sin(a) * R * 0.34;
+          const rx = cx + (x - cx) * Math.cos(-0.314) - (y - cy) * Math.sin(-0.314);
+          const ry = cy + (x - cx) * Math.sin(-0.314) + (y - cy) * Math.cos(-0.314);
+          return <circle cx={rx} cy={ry} r={7} fill="#F1FFC4" style={{filter: 'drop-shadow(0 0 10px #F1FFC4)'}} />;
+        })()}
+      </svg>
+    </AbsoluteFill>
+  );
+};
 const Contador: React.FC = () => {
   const f = useCurrentFrame();
   const g = tw(f, [0, 20], [0, 1], ease.out);
   const n = interpolate(f, [24, 90], [1100, 1234], {...clamp, easing: ease.out});
   return (
     <AbsoluteFill style={{background: NEGRO}}>
-      <Termico arcos="ambos" fuerza={0.75} />
-      <Globo p={g * (1 - 0.6 * tw(f, [24, 40], [0, 1]))} />
-      <Flota n="edificio" x={W / 2} y={330} w={460} p={g} />
-      <div style={{position: 'absolute', left: 60, right: 60, top: 620}}>
-        <Txt at={22} style={{...gordo, fontSize: 150, color: LILA}}>{Math.round(n).toLocaleString('en-US')}</Txt>
+      <Termico arcos="ambos" fuerza={0.6} />
+      <GloboPro p={g} atenua={tw(f, [24, 40], [0, 1])} />
+      <div style={{position: 'absolute', left: 60, right: 60, top: 560}}>
+        <Txt at={22} style={{...gordo, fontSize: 150, color: LILA, textShadow: '0 0 40px rgba(18,18,18,0.9)'}}>{Math.round(n).toLocaleString('en-US')}</Txt>
         <Txt at={40} style={{...fino, marginTop: 10}}>personas vivieron Westhill este año</Txt>
         <Txt at={70} style={{...fino, marginTop: 30, color: '#fff', fontWeight: 700}}>Es tu turno.</Txt>
       </div>
@@ -222,7 +352,7 @@ const Edad: React.FC = () => {
   const n = Math.round(interpolate(f, [76, 130], [1, 25], {...clamp, easing: ease.out}));
   return (
     <AbsoluteFill style={{background: NEGRO}}>
-      {fase2 ? <Termico arcos="ambos" /> : <Termico diagonal="abajo" paleta="fuego" fuerza={0.9} />}
+      {fase2 ? <Termico arcos="ambos" /> : <Termico diagonal="abajo" paleta="fuego" fuerza={0.9} bajar={340} />}
       {!fase2 && (
         <div style={{position: 'absolute', left: 90, right: 90, top: 540}}>
           <Txt at={8} hasta={70} style={{...gordo, fontSize: 76, color: LILA}}>¿Qué edad tiene Westhill realmente?</Txt>
@@ -395,10 +525,11 @@ const Sobre: React.FC<{abre: number; y: number; s: number}> = ({abre, y, s}) => 
 const VIAJEROS = ['estetoscopio', 'mazo', 'cerebro', 'diente', 'compas', 'laptop'];
 /** Un objeto girando sobre su eje vertical (rotateY real con perspectiva) */
 const Gira: React.FC<{n: string; x: number; y: number; w: number; ang: number; op?: number; blur?: number; s?: number}> = ({n, x, y, w, ang, op = 1, blur = 0, s = 1}) => {
-  const luz = 0.75 + 0.35 * Math.abs(Math.cos((ang * Math.PI) / 180));
+  // solo una inclinación suave (los PNG son 2D: no se voltean)
+  const incl = Math.sin((ang * Math.PI) / 180) * 10;
   return (
-    <div style={{position: 'absolute', left: x - w / 2, top: y - w / 2, width: w, height: w, perspective: 900, opacity: op}}>
-      <Img src={obj(n)} style={{width: '100%', height: '100%', objectFit: 'contain', transform: `rotateY(${ang}deg) scale(${s})`, filter: `brightness(${luz}) drop-shadow(0 18px 30px rgba(0,0,0,0.5))${blur > 0.5 ? ` blur(${blur}px)` : ''}`}} />
+    <div style={{position: 'absolute', left: x - w / 2, top: y - w / 2, width: w, height: w, opacity: op}}>
+      <Img src={obj(n)} style={{width: '100%', height: '100%', objectFit: 'contain', transform: `rotate(${incl}deg) scale(${s})`, filter: `drop-shadow(0 18px 30px rgba(0,0,0,0.5))${blur > 0.5 ? ` blur(${blur}px)` : ''}`}} />
     </div>
   );
 };
@@ -505,9 +636,9 @@ const Resplandor: React.FC<{y: number; p: number}> = ({y, p}) => {
 };
 /** Revelación del #1: haz de luz que sube desde abajo, rayos detrás y destello */
 const Revelacion: React.FC<{lf: number}> = ({lf}) => {
-  const haz = tw(lf, [0, 34], [0, 1], ease.out);
-  const flash = interpolate(lf, [30, 36, 54], [0, 1, 0], clamp);
-  const rayos = tw(lf, [30, 50], [0, 1], ease.out) * (1 - tw(lf, [110, 130], [0, 0.6]));
+  const haz = tw(lf, [0, 60], [0, 1], ease.out);
+  const flash = interpolate(lf, [70, 76, 96], [0, 1, 0], clamp);
+  const rayos = tw(lf, [72, 92], [0, 1], ease.out) * (1 - tw(lf, [150, 170], [0, 0.6]));
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       {/* haz desde abajo */}
@@ -529,7 +660,7 @@ const T_INTRO = 70;
 const T_SOBRE = 80;
 const T_ABRE = 30;
 const T_CARTA = 118; // frente 46 · volteo 14 · reverso 44 · sale 14
-const T_UNO = 200;
+const T_UNO = 230;
 const T_RESUMEN = 140;
 const P_CARTAS = PRELUDIO + T_INTRO + T_SOBRE + T_ABRE + 4 * T_CARTA + T_UNO + T_RESUMEN;
 
@@ -576,21 +707,23 @@ const CartasCuerpo: React.FC = () => {
   if (f >= tUno - 4 && f < tRes + 10) {
     const lf = f - tUno;
     const t = TARJETAS[4];
-    const luz = tw(lf, [20, 44], [0, 1], ease.out);
-    const giro = interpolate(lf, [120, 134], [0, 180], {...clamp, easing: ease.inOut});
-    const objs = tw(lf, [36, 60], [0, 1], ease.back);
+    // como el original: la tarjeta sube en negro, da tres vueltas y al detenerse se ilumina con el destello
+    const giros = interpolate(lf, [6, 74], [0, 1080], {...clamp, easing: ease.out});
+    const luz = tw(lf, [72, 84], [0, 1], ease.out);
+    const giro = interpolate(lf, [140, 154], [0, 180], {...clamp, easing: ease.inOut});
+    const objs = tw(lf, [84, 104], [0, 1], ease.back);
     const sale = tw(lf, [T_UNO - 10, T_UNO + 6], [0, 1], ease.in);
     elementos.push(
       <AbsoluteFill key="uno" style={{opacity: 1 - sale}}>
         <div style={{position: 'absolute', left: 90, right: 90, top: 70, textAlign: 'center'}}>
-          <Txt at={tUno + 36} style={{...gordo, fontSize: 56, color: LIMA}}>Tu lugar favorito</Txt>
-          <Txt at={tUno + 44} style={{...fino, fontSize: 26, marginTop: 8}}>El rincón donde más tiempo pasaron los caracales este año.</Txt>
+          <Txt at={tUno + 80} style={{...gordo, fontSize: 56, color: LIMA}}>Tu lugar favorito</Txt>
+          <Txt at={tUno + 88} style={{...fino, fontSize: 26, marginTop: 8}}>El rincón donde más tiempo pasaron los caracales este año.</Txt>
         </div>
         <Revelacion lf={lf} />
-        <div style={{filter: `brightness(${0.35 + 0.65 * luz}) drop-shadow(0 0 ${40 * luz}px rgba(200,180,255,0.6))`}}>
-          <TarjetaVolteo t={t} giro={giro} quedan={0} y={40 + (1 - tw(lf, [6, 36], [0, 1], ease.out)) * 900} s={0.92} />
+        <div style={{transform: `scaleX(${Math.cos((giros * Math.PI) / 180)})`, filter: `brightness(${0.06 + 0.94 * luz}) drop-shadow(0 0 ${18 + 30 * luz}px rgba(200,180,255,${0.5 + 0.3 * luz}))`}}>
+          <TarjetaVolteo t={t} giro={giro} quedan={0} y={40 + (1 - tw(lf, [0, 30], [0, 1], ease.out)) * 900} s={0.92} />
         </div>
-        <Chispas x={W / 2} y={760} at={tUno + 32} n={70} />
+        <Chispas x={W / 2} y={760} at={tUno + 74} n={80} />
         <Flota n="laptop" x={150} y={420} w={240} p={objs} rot={-14} fase={0} />
         <Flota n="cerebro" x={930} y={330} w={170} p={objs} rot={12} fase={1.4} />
         <Flota n="compas" x={960} y={1050} w={160} p={objs} rot={-8} fase={2.2} />
@@ -705,7 +838,7 @@ const Top: React.FC = () => {
 // ---------------------------------------------------------------------------
 // 4b. Cuadrícula de momentos que se apaga y deja uno: "Tu evento del año"
 // ---------------------------------------------------------------------------
-const P6 = 200;
+const P6 = 230;
 const MOMENTOS: [string, number][] = [
   ['grad2/birretes_1118_1', 0.5], ['preguntas/a1', 1.0], ['gastro/IMG_4801', 3.0], ['expw/IMG_4925', 0.3],
   ['mystika/m10', 1.0], ['banxico/wa5', 3.0], ['recapnov/choco10', 3.0], ['expw/IMG_4960', 2.5],
@@ -739,10 +872,21 @@ const Cuadricula: React.FC = () => {
           </div>
         );
       })}
-      <div style={{position: 'absolute', left: 80, right: 80, top: 840, opacity: t}}>
-        <div style={{...fino, fontSize: 32}}>Tu evento del año</div>
+      <div style={{position: 'absolute', left: 60, right: 60, top: 820, opacity: t}}>
+        <div style={{...fino, fontSize: 32}}>Tus eventos del año</div>
         <div style={{...gordo, fontSize: 76, color: SALMON, marginTop: 6}}>Distinción COMAEM</div>
-        <div style={{...fino, marginTop: 14}}>La primera universidad privada en recibirla.</div>
+        <div style={{...fino, marginTop: 10}}>La primera universidad privada en recibirla.</div>
+        <div style={{marginTop: 30, display: 'flex', justifyContent: 'center', gap: 50}}>
+          {['Congreso de Derecho', 'Las ofrendas'].map((e, i) => {
+            const q = tw(f, [124 + i * 10, 140 + i * 10], [0, 1], ease.out);
+            return (
+              <div key={e} style={{opacity: q, transform: `translateY(${(1 - q) * 20}px)`, fontFamily: F.sans, fontWeight: 900, fontSize: 40, letterSpacing: -1, color: '#fff'}}>
+                <span style={{color: 'rgba(255,255,255,0.55)', fontWeight: 600, marginRight: 12}}>{i + 2}</span>
+                {e}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -814,7 +958,16 @@ const Quimica: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
-export const DIAPOS_SP: {id: string; c: React.FC; dur: number}[] = [
+const conGrano = (C: React.FC): React.FC => {
+  const G: React.FC = () => (
+    <AbsoluteFill>
+      <C />
+      <Grain opacity={0.1} />
+    </AbsoluteFill>
+  );
+  return G;
+};
+const DIAPOS_BASE: {id: string; c: React.FC; dur: number}[] = [
   {id: 'WrappedSP-1', c: Portada, dur: P1},
   {id: 'WrappedSP-2', c: Contador, dur: P2},
   {id: 'WrappedSP-3', c: Edad, dur: P3},
@@ -823,6 +976,7 @@ export const DIAPOS_SP: {id: string; c: React.FC; dur: number}[] = [
   {id: 'WrappedSP-6', c: Cuadricula, dur: P6},
   {id: 'WrappedSP-5', c: Quimica, dur: P5},
 ];
+export const DIAPOS_SP = DIAPOS_BASE.map((d) => ({...d, c: conGrano(d.c)}));
 const DESLIZA = 12;
 export const WRAPPED_SP_FRAMES = DIAPOS_SP.reduce((a, d) => a + d.dur, 0);
 const Deslizar: React.FC<{dur: number; entra: boolean; sale: boolean; children: React.ReactNode}> = ({dur, entra, sale, children}) => {
