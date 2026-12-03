@@ -24,7 +24,7 @@ const LIMA = '#CDF56E';
 type Paleta = [number, [number, number, number]][];
 const hex = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const TERMICA: Paleta = [
-  [0.0, hex('#121212')],
+  [0.0, hex('#000000')], // negro puro: con 'screen' no agrisa el fondo
   [0.12, hex('#24124F')],
   [0.3, hex('#4B3BE8')],
   [0.48, hex('#3E9BF2')],
@@ -33,7 +33,7 @@ const TERMICA: Paleta = [
   [1.0, hex('#FFF2A6')],
 ];
 const FUEGO: Paleta = [
-  [0.0, hex('#121212')],
+  [0.0, hex('#000000')], // negro puro: con 'screen' no agrisa el fondo
   [0.14, hex('#2A1470')],
   [0.32, hex('#D62E6B')],
   [0.48, hex('#FF7A45')],
@@ -135,7 +135,7 @@ const Termico: React.FC<Modo> = ({arcos, diagonal, paleta = 'termica', fuerza = 
   return (
     <>
       {/* aura: la misma onda muy desenfocada, ilumina el fondo negro alrededor */}
-      <canvas ref={aura} width={W / ESC} height={H / ESC} style={{position: 'absolute', inset: 0, width: W, height: H, filter: 'blur(70px) saturate(1.3)', opacity: 0.6, transform: 'scale(1.08)', mixBlendMode: 'screen'}} />
+      <canvas ref={aura} width={W / ESC} height={H / ESC} style={{position: 'absolute', inset: 0, width: W, height: H, filter: 'blur(70px) saturate(1.3) brightness(0.8) contrast(1.4)', opacity: 0.6, transform: 'scale(1.08)', mixBlendMode: 'screen'}} />
       <canvas ref={ref} width={W / ESC} height={H / ESC} style={{position: 'absolute', inset: 0, width: W, height: H, filter: 'blur(5px) saturate(1.15)', mixBlendMode: 'screen'}} />
     </>
   );
@@ -196,7 +196,7 @@ const Portada: React.FC = () => {
 // ---------------------------------------------------------------------------
 // 2. Globo con contador
 // ---------------------------------------------------------------------------
-const P2 = 165;
+const P2 = 275;
 const Globo: React.FC<{p: number}> = ({p}) => {
   const f = useCurrentFrame();
   const r = 230;
@@ -324,20 +324,40 @@ const GloboPro: React.FC<{p: number; atenua: number}> = ({p, atenua}) => {
     </AbsoluteFill>
   );
 };
+const DIAS = 337; // del 1 de enero al 3 de diciembre de 2026
+const MINUTOS = DIAS * 24 * 60;
 const Contador: React.FC = () => {
   const f = useCurrentFrame();
   const g = tw(f, [0, 20], [0, 1], ease.out);
-  const n = interpolate(f, [24, 90], [1100, 1234], {...clamp, easing: ease.out});
+  const fase = f < 110 ? 0 : f < 205 ? 1 : 2;
+  const dias = Math.round(interpolate(f, [24, 86], [1, DIAS], {...clamp, easing: ease.out}));
+  const mins = Math.round(interpolate(f, [116, 176], [DIAS, MINUTOS], {...clamp, easing: ease.out}));
   return (
     <AbsoluteFill style={{background: NEGRO}}>
       <Termico arcos="ambos" fuerza={0.6} />
       <GloboPro p={g} atenua={tw(f, [24, 40], [0, 1])} />
-      <div style={{position: 'absolute', left: 60, right: 60, top: 560}}>
-        <Txt at={22} style={{...gordo, fontSize: 150, color: LILA, textShadow: '0 0 40px rgba(18,18,18,0.9)'}}>{Math.round(n).toLocaleString('en-US')}</Txt>
-        <Txt at={40} style={{...fino, marginTop: 10}}>personas vivieron Westhill este año</Txt>
-        <Txt at={70} style={{...fino, marginTop: 30, color: '#fff', fontWeight: 700}}>Es tu turno.</Txt>
+      <div style={{position: 'absolute', left: 60, right: 60, top: 500}}>
+        {fase === 0 && (
+          <>
+            <Txt at={14} hasta={110} style={{...fino, fontSize: 36}}>Has pasado</Txt>
+            <Txt at={22} hasta={110} style={{...gordo, fontSize: 190, color: LILA, textShadow: '0 0 40px rgba(18,18,18,0.9)'}}>{dias}</Txt>
+            <Txt at={40} hasta={110} style={{...fino, fontSize: 36, marginTop: 6}}>días en Westhill este año</Txt>
+          </>
+        )}
+        {fase === 1 && (
+          <>
+            <Txt at={110} hasta={205} style={{...fino, fontSize: 36}}>Eso es</Txt>
+            <Txt at={114} hasta={205} style={{...gordo, fontSize: 150, color: MENTA, textShadow: '0 0 40px rgba(18,18,18,0.9)'}}>{mins.toLocaleString('en-US')}</Txt>
+            <Txt at={124} hasta={205} style={{...fino, fontSize: 36, marginTop: 6}}>minutos</Txt>
+          </>
+        )}
+        {fase === 2 && (
+          <>
+            <Txt at={205} style={{...gordo, fontSize: 92, color: LIMA, textShadow: '0 0 40px rgba(18,18,18,0.9)'}}>¡Wow!</Txt>
+            <Txt at={214} style={{...gordo, fontSize: 56, color: '#fff', marginTop: 10, textShadow: '0 0 30px rgba(18,18,18,0.9)'}}>Sí que es mucho tiempo, ¿no?</Txt>
+          </>
+        )}
       </div>
-      <Ejemplo />
     </AbsoluteFill>
   );
 };
@@ -391,11 +411,11 @@ const Flota: React.FC<{n: string; x: number; y: number; w: number; p?: number; r
 // src: video del lugar para el círculo; si es null se muestra "video pendiente" (falta material del cliente)
 type Tarjeta = {n: number; lugar: string; src: string | null; desde: number; foto?: string; enfoque?: string; color: [string, string]; hora: string; ideal: string; plan: string; frase: string};
 const TARJETAS: Tarjeta[] = [
-  {n: 5, lugar: 'Cafetería', src: null, desde: 0, foto: 'lugar_cafeteria', enfoque: '50% 55%', color: ['#F2B35E', '#E07A2B'], hora: '10:00 am', ideal: 'Recargar energía', plan: 'Café antes del examen', frase: 'Primero el café, luego todo lo demás.'},
+  {n: 5, lugar: 'Cafetería', src: null, desde: 0, foto: 'lugar_cafeteria', enfoque: '50% 55%', color: ['#F2B35E', '#E07A2B'], hora: '8:30 am', ideal: 'Recargar energía', plan: 'Café antes del examen', frase: 'Primero el café, luego todo lo demás.'},
   {n: 4, lugar: 'Áreas verdes', src: null, desde: 0, foto: 'lugar_areas_verdes', enfoque: '55% 62%', color: ['#B9EE62', '#35D49A'], hora: '1:00 pm', ideal: 'Desconectarte', plan: 'Estudiar al aire libre', frase: 'El mejor salón no tiene paredes.'},
   {n: 3, lugar: 'Alberca', src: 'expw/IMG_4977', desde: 0.5, color: ['#7FD3FF', '#3E6BF2'], hora: '7:00 am', ideal: 'Entrenar', plan: 'Nadar antes de clases', frase: 'Aquí se empieza el día con todo.'},
   {n: 2, lugar: 'Biblioteca', src: null, desde: 0, foto: 'lugar_biblioteca', enfoque: '40% 45%', color: ['#9B8CFF', '#5B4BE0'], hora: '5:00 pm', ideal: 'Concentrarte', plan: 'Maratón de estudio', frase: 'Silencio: caracales estudiando.'},
-  {n: 1, lugar: 'Sillones', src: null, desde: 0, foto: 'lugar_sillones', enfoque: '50% 48%', color: ['#FF8F7A', '#D62E6B'], hora: 'Todo el día', ideal: 'Convivir', plan: 'La siesta entre clases', frase: 'Donde pasan las mejores pláticas.'},
+  {n: 1, lugar: 'Sillones', src: null, desde: 0, foto: 'lugar_sillones', enfoque: '50% 48%', color: ['#FF8F7A', '#D62E6B'], hora: '9:00 am', ideal: 'Convivir', plan: 'La siesta entre clases', frase: 'Donde pasan las mejores pláticas.'},
 ];
 /** Contenido del círculo: el video del lugar, o un aviso si todavía falta */
 const Foto: React.FC<{t: Tarjeta; d: number}> = ({t, d}) =>
@@ -538,19 +558,16 @@ const Gira: React.FC<{n: string; x: number; y: number; w: number; ang: number; o
 /** Lista de carreras: los objetos orbitan discretos alrededor y al final salen disparados a la derecha */
 const OrbitaLista: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const entra = tw(f, [10, 40], [0, 1], ease.out);
+  const POS: [number, number][] = [[170, 120], [540, 95], [910, 120], [170, 1215], [540, 1240], [910, 1215]];
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       {VIAJEROS.map((n, i) => {
-        const a = (i / VIAJEROS.length) * Math.PI * 2 + f / 90;
-        let x = W / 2 + Math.cos(a) * 455;
-        let y = H / 2 + 40 + Math.sin(a) * 590;
-        // salida: uno tras otro, disparados hacia la derecha
+        const [x0, y0] = POS[i];
+        const entra = tw(f, [8 + i * 4, 30 + i * 4], [0, 1], ease.back);
         const sale = tw(f, [dur - 30 + i * 3, dur - 12 + i * 3], [0, 1], ease.in);
-        x += sale * 1500;
-        y += sale * (i % 2 ? -80 : 80);
-        const op = (0.55 + 0.45 * sale) * entra;
-        return <Gira key={n} n={n} x={x} y={y} w={170 + 40 * sale} ang={f * 4 + i * 60} op={op} blur={sale * 6} />;
+        const x = x0 + Math.sin(f / 40 + i) * 12 + sale * 1500;
+        const y = y0 + Math.sin(f / 22 + i * 1.7) * 14 + (1 - entra) * (i < 3 ? -200 : 200);
+        return <Gira key={n} n={n} x={x} y={y} w={150 + 40 * sale} ang={Math.sin(f / 30 + i) * 40} op={entra} blur={sale * 6} />;
       })}
     </AbsoluteFill>
   );
@@ -658,7 +675,7 @@ const Brillo: React.FC<{f: number}> = ({f}) => {
 };
 
 const FONDO_CARTAS = `radial-gradient(ellipse at 50% 85%, #5A3FD8 0%, #2A1B72 35%, ${NEGRO} 75%)`;
-const T_INTRO = 70;
+const T_INTRO = 140;
 const T_SOBRE = 80;
 const T_ABRE = 30;
 const T_CARTA = 118; // frente 46 · volteo 14 · reverso 44 · sale 14
@@ -668,7 +685,7 @@ const P_CARTAS = PRELUDIO + T_INTRO + T_SOBRE + T_ABRE + 4 * T_CARTA + T_UNO + T
 
 const Cartas: React.FC = () => (
   <AbsoluteFill style={{background: FONDO_CARTAS, overflow: 'hidden'}}>
-    <Sequence from={PRELUDIO - 20}>
+    <Sequence from={PRELUDIO - 4}>
       <CartasCuerpo />
     </Sequence>
     <OrbitaEntrada />
@@ -682,7 +699,7 @@ const CartasCuerpo: React.FC = () => {
   const tUno = t3 + 4 * T_CARTA;
   const tRes = tUno + T_UNO;
   // sobre: sube desde abajo durante la intro, se centra, se abre y cae
-  const subeSobre = tw(f, [34, t1 + 30], [0, 1], ease.out);
+  const subeSobre = tw(f, [104, t1 + 30], [0, 1], ease.out);
   const abre = tw(f, [t2, t2 + 18], [0, 1], ease.inOut);
   const cae = tw(f, [t2 + 14, t3 + 6], [0, 1], ease.in);
   const sobreY = (1 - subeSobre) * 1100 + cae * 1300;
@@ -768,7 +785,7 @@ const CartasCuerpo: React.FC = () => {
   return (
     <AbsoluteFill style={{background: FONDO_CARTAS, overflow: 'hidden'}}>
       {/* intro */}
-      <div style={{position: 'absolute', left: 90, right: 90, top: 380, textAlign: 'center', opacity: 1 - tw(f, [34, 50], [0, 1])}}>
+      <div style={{position: 'absolute', left: 90, right: 90, top: 380, textAlign: 'center', opacity: 1 - tw(f, [100, 116], [0, 1])}}>
         <Txt at={4} style={{...gordo, fontSize: 64, color: LILA}}>Este año hiciste del campus tu casa</Txt>
         <Txt at={16} style={{...fino, marginTop: 14}}>Tus cinco lugares favoritos están sellados adentro.</Txt>
       </div>
@@ -777,7 +794,7 @@ const CartasCuerpo: React.FC = () => {
       <Chispas x={W / 2} y={340} at={t2 + 4} n={60} arriba />
       {f >= t1 + 20 && f < t2 + 4 && <div style={{position: 'absolute', left: 0, right: 0, top: 1240, textAlign: 'center', ...fino, fontSize: 24}}>Desliza para abrir *crujido*</div>}
       {elementos}
-      <Ejemplo />
+      
     </AbsoluteFill>
   );
 };
@@ -788,9 +805,9 @@ const CartasCuerpo: React.FC = () => {
 const P4 = 180;
 // licenciaturas top (dato real del cliente). Miniatura: video si hay material; si no, el objeto 3D de la carrera.
 const TOP: [string, string, number][] = [
-  ['Medicina', 'expw/IMG_4952', 0.3],
-  ['Derecho UNAM', 'preguntas/a4', 3.0],
-  ['Psicología', 'grad2/regina_psicologia', 2.0],
+  ['Medicina', 'foto:top_medicina', 0],
+  ['Derecho UNAM', 'foto:top_derecho', 0],
+  ['Psicología', 'foto:top_psicologia', 0],
   ['Arquitectura', '3d:compas', 0],
   ['Cirujano Dentista', '3d:diente', 0],
 ];
@@ -798,6 +815,8 @@ const Mini: React.FC<{src: string; desde: number; d: number}> = ({src, desde, d}
   <div style={{width: d, height: d, borderRadius: 6, overflow: 'hidden', flexShrink: 0, boxShadow: '0 6px 18px rgba(0,0,0,0.5)', background: src.startsWith('3d:') ? 'radial-gradient(circle at 40% 35%, #3A2A8A, #16121F 75%)' : undefined, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
     {src.startsWith('3d:') ? (
       <Img src={staticFile(`wrapped3d/${src.slice(3)}.png`)} style={{width: '82%', height: '82%', objectFit: 'contain'}} />
+    ) : src.startsWith('foto:') ? (
+      <Img src={staticFile(`wrapped3d/${src.slice(5)}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     ) : (
       <OffthreadVideo src={staticFile(`proxies/${src}.mp4`)} startFrom={Math.round(desde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     )}
@@ -817,7 +836,7 @@ const Top: React.FC = () => {
       <Termico diagonal="ambas" paleta="fuego" fuerza={0.95} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(18,18,18,0) 15%, rgba(18,18,18,0.92) 30%, rgba(18,18,18,0.92) 80%, rgba(18,18,18,0) 92%)'}} />
       <div style={{position: 'absolute', left: 80, right: 80, top: 200}}>
-        <Txt at={4} style={{...gordo, fontSize: 52, color: SALMON, textAlign: 'center'}}>Tus top licenciaturas</Txt>
+        <Txt at={4} style={{...gordo, fontSize: 52, color: SALMON, textAlign: 'center'}}>Top carreras en Westhill</Txt>
         <Txt at={8} style={{marginTop: -6}}><Anio size={150} /></Txt>
         <div style={{marginTop: 34, borderTop: '1px solid rgba(255,255,255,0.2)'}}>
           {TOP.map((t, i) => {
@@ -965,6 +984,83 @@ const Quimica: React.FC = () => {
 };
 
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 6. Tu año en números (cifras redondeadas "más de…": confirmar con el cliente)
+// ---------------------------------------------------------------------------
+const CIFRAS: [string, number, string, string][] = [
+  ['Bien hecho', 300, 'trabajos entregados', LILA],
+  ['Buen trabajo', 400, 'horas de clase', MENTA],
+  ['Sin miedo', 40, 'exámenes presentados', LIMA],
+  ['Y además', 15, 'eventos vividos en el campus', SALMON],
+];
+const CIFRA = 78;
+const P_CIFRAS = 50 + CIFRAS.length * CIFRA + 10;
+const Cifras: React.FC = () => {
+  const f = useCurrentFrame();
+  const intro = 1 - tw(f, [40, 50], [0, 1]);
+  const i = Math.max(0, Math.min(CIFRAS.length - 1, Math.floor((f - 50) / CIFRA)));
+  const lf = f - 50 - i * CIFRA;
+  const [enc, n, txt, col] = CIFRAS[i];
+  const c = Math.round(interpolate(lf, [4, 40], [0, n], {...clamp, easing: ease.out}));
+  const sale = i < CIFRAS.length - 1 ? tw(lf, [CIFRA - 8, CIFRA], [0, 1], ease.in) : 0;
+  const golpe = 1 + 0.06 * Math.max(0, 1 - Math.abs(lf - 42) / 10);
+  return (
+    <AbsoluteFill style={{background: NEGRO}}>
+      <Termico diagonal="abajo" paleta="fuego" fuerza={0.9} bajar={340} />
+      <div style={{position: 'absolute', left: 80, right: 80, top: 520, opacity: intro}}>
+        <Txt at={4} style={{...gordo, fontSize: 76, color: LILA}}>Tu año en números</Txt>
+        <Txt at={14} style={{...fino, marginTop: 14}}>Lo que hiciste en 2026 cuenta.</Txt>
+      </div>
+      {f >= 50 && (
+        <div style={{position: 'absolute', left: 60, right: 60, top: 400, textAlign: 'center', opacity: tw(lf, [0, 10], [0, 1]) * (1 - sale)}}>
+          <div style={{...fino, fontSize: 34}}>{enc}</div>
+          <div style={{...gordo, fontSize: 230, lineHeight: 1, color: col, marginTop: 10, transform: `scale(${golpe})`, textShadow: '0 0 40px rgba(18,18,18,0.8)'}}>+{c}</div>
+          <div style={{...gordo, fontSize: 52, color: '#fff', marginTop: 16, opacity: tw(lf, [18, 30], [0, 1])}}>{txt}</div>
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// 9. Final: los objetos 3D giran alrededor, se juntan en el centro, destello y aparece el banderín con el cierre
+// ---------------------------------------------------------------------------
+const P_FINAL = 270;
+const Final: React.FC = () => {
+  const f = useCurrentFrame();
+  const junta = tw(f, [50, 80], [0, 1], ease.in);
+  const flash = interpolate(f, [78, 84, 104], [0, 1, 0], clamp);
+  const ban = tw(f, [80, 100], [0, 1], ease.back);
+  const negro = tw(f, [P_FINAL - 20, P_FINAL], [0, 1]);
+  return (
+    <AbsoluteFill style={{background: NEGRO}}>
+      <AbsoluteFill style={{opacity: tw(f, [0, 20], [0, 1]) * (0.6 + 0.4 * tw(f, [80, 110], [0, 1]))}}>
+        <Termico arcos="ambos" />
+      </AbsoluteFill>
+      {f < 84 &&
+        VIAJEROS.map((n, i) => {
+          const a = (i / VIAJEROS.length) * Math.PI * 2 + f / 22;
+          const r = 380 * (1 - junta) * tw(f, [0, 30], [0.4, 1], ease.out);
+          return <Gira key={n} n={n} x={W / 2 + Math.cos(a) * r} y={430 + Math.sin(a) * r * 0.8} w={190 * (1 - 0.7 * junta)} ang={0} op={tw(f, [0, 16], [0, 1])} />;
+        })}
+      <Rayos x={W / 2} y={430} r={800} op={tw(f, [82, 104], [0, 1]) * 0.5} />
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 32%, rgba(255,255,255,1) 0%, rgba(241,255,196,0.8) 15%, rgba(53,212,154,0.35) 35%, rgba(0,0,0,0) 60%)', opacity: flash, mixBlendMode: 'screen'}} />
+      <Chispas x={W / 2} y={430} at={82} n={80} />
+      <div style={{position: 'absolute', left: W / 2 - 150, top: 250, width: 300, transform: `scale(${ban}) translateY(${Math.sin(f / 16) * 8}px)`, opacity: Math.min(1, ban * 1.5), filter: 'drop-shadow(0 0 40px rgba(185,238,98,0.5))'}}>
+        <Img src={obj('banderin')} style={{width: '100%'}} />
+      </div>
+      <div style={{position: 'absolute', left: 80, right: 80, top: 640}}>
+        <Txt at={104} style={{...gordo, fontSize: 66, color: '#fff'}}>Este fue tu 2026 en Westhill</Txt>
+        <Txt at={124} style={{...fino, fontSize: 32, marginTop: 16}}>Gracias por hacer de este año algo inolvidable.</Txt>
+        <Txt at={150} style={{...gordo, fontSize: 54, color: LIMA, marginTop: 34}}>Nos vemos en 2027</Txt>
+        <Txt at={168} style={{fontFamily: F.sans, fontWeight: 800, fontSize: 28, letterSpacing: 8, color: LILA, textAlign: 'center', marginTop: 22}}>#SOMOSWESTHILL</Txt>
+      </div>
+      <AbsoluteFill style={{background: '#000', opacity: negro}} />
+    </AbsoluteFill>
+  );
+};
+
 const conGrano = (C: React.FC): React.FC => {
   const G: React.FC = () => (
     <AbsoluteFill>
@@ -974,14 +1070,17 @@ const conGrano = (C: React.FC): React.FC => {
   );
   return G;
 };
+// en el orden del carrusel
 const DIAPOS_BASE: {id: string; c: React.FC; dur: number}[] = [
-  {id: 'WrappedSP-1', c: Portada, dur: P1},
-  {id: 'WrappedSP-2', c: Contador, dur: P2},
-  {id: 'WrappedSP-3', c: Edad, dur: P3},
-  {id: 'WrappedSP-4', c: Top, dur: P4},
-  {id: 'WrappedSP-7', c: Cartas, dur: P_CARTAS},
-  {id: 'WrappedSP-6', c: Cuadricula, dur: P6},
-  {id: 'WrappedSP-5', c: Quimica, dur: P5},
+  {id: 'Wrapped-01-Portada', c: Portada, dur: P1},
+  {id: 'Wrapped-02-Dias', c: Contador, dur: P2},
+  {id: 'Wrapped-03-Edad', c: Edad, dur: P3},
+  {id: 'Wrapped-04-TopCarreras', c: Top, dur: P4},
+  {id: 'Wrapped-05-Lugares', c: Cartas, dur: P_CARTAS},
+  {id: 'Wrapped-06-Numeros', c: Cifras, dur: P_CIFRAS},
+  {id: 'Wrapped-07-Eventos', c: Cuadricula, dur: P6},
+  {id: 'Wrapped-08-Quimica', c: Quimica, dur: P5},
+  {id: 'Wrapped-09-Final', c: Final, dur: P_FINAL},
 ];
 export const DIAPOS_SP = DIAPOS_BASE.map((d) => ({...d, c: conGrano(d.c)}));
 const DESLIZA = 12;
