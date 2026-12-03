@@ -374,6 +374,9 @@ const Sobre: React.FC<{abre: number; y: number; s: number}> = ({abre, y, s}) => 
           <br />
           favoritos
         </div>
+        <div style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
+          <Brillo f={f} />
+        </div>
         <div style={{position: 'absolute', right: 26, top: 40, writingMode: 'vertical-rl', whiteSpace: 'nowrap', fontFamily: F.display, fontSize: 84, lineHeight: 1, color: '#0E0E10'}}>WRAPPED 2026</div>
         <div style={{position: 'absolute', left: 44, bottom: 46, fontFamily: F.sans, fontWeight: 900, fontSize: 28, lineHeight: 1.1, color: '#0E0E10'}}>
           PAQUETE DE TARJETAS
@@ -386,6 +389,141 @@ const Sobre: React.FC<{abre: number; y: number; s: number}> = ({abre, y, s}) => 
   );
 };
 
+// ---------------------------------------------------------------------------
+// Objetos 3D "hook" que viajan entre diapositivas (girando en 360°)
+// ---------------------------------------------------------------------------
+const VIAJEROS = ['estetoscopio', 'mazo', 'cerebro', 'diente', 'compas', 'laptop'];
+/** Un objeto girando sobre su eje vertical (rotateY real con perspectiva) */
+const Gira: React.FC<{n: string; x: number; y: number; w: number; ang: number; op?: number; blur?: number; s?: number}> = ({n, x, y, w, ang, op = 1, blur = 0, s = 1}) => {
+  const luz = 0.75 + 0.35 * Math.abs(Math.cos((ang * Math.PI) / 180));
+  return (
+    <div style={{position: 'absolute', left: x - w / 2, top: y - w / 2, width: w, height: w, perspective: 900, opacity: op}}>
+      <Img src={obj(n)} style={{width: '100%', height: '100%', objectFit: 'contain', transform: `rotateY(${ang}deg) scale(${s})`, filter: `brightness(${luz}) drop-shadow(0 18px 30px rgba(0,0,0,0.5))${blur > 0.5 ? ` blur(${blur}px)` : ''}`}} />
+    </div>
+  );
+};
+/** Lista de carreras: los objetos orbitan discretos alrededor y al final salen disparados a la derecha */
+const OrbitaLista: React.FC<{dur: number}> = ({dur}) => {
+  const f = useCurrentFrame();
+  const entra = tw(f, [10, 40], [0, 1], ease.out);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      {VIAJEROS.map((n, i) => {
+        const a = (i / VIAJEROS.length) * Math.PI * 2 + f / 90;
+        let x = W / 2 + Math.cos(a) * 455;
+        let y = H / 2 + 40 + Math.sin(a) * 590;
+        // salida: uno tras otro, disparados hacia la derecha
+        const sale = tw(f, [dur - 30 + i * 3, dur - 12 + i * 3], [0, 1], ease.in);
+        x += sale * 1500;
+        y += sale * (i % 2 ? -80 : 80);
+        const op = (0.55 + 0.45 * sale) * entra;
+        return <Gira key={n} n={n} x={x} y={y} w={170 + 40 * sale} ang={f * 4 + i * 60} op={op} blur={sale * 6} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+/** Inicio de la diapositiva de tarjetas: entran desde la izquierda, giran en círculo, se forman en fila y salen */
+const PRELUDIO = 120;
+const OrbitaEntrada: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f > PRELUDIO + 4) return null;
+  const llega = tw(f, [0, 26], [0, 1], ease.out);
+  const fila = tw(f, [64, 86], [0, 1], ease.inOut);
+  const cx = W / 2;
+  const cy = 640;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      {/* destello central mientras giran */}
+      <AbsoluteFill style={{background: `radial-gradient(circle at 50% 47%, rgba(185,238,98,${0.22 * llega * (1 - fila)}) 0%, rgba(75,59,232,${0.25 * llega * (1 - fila)}) 30%, rgba(0,0,0,0) 60%)`}} />
+      {VIAJEROS.map((n, i) => {
+        const ang = (i / VIAJEROS.length) * Math.PI * 2 + (f / 30) * (1 - 0.6 * fila);
+        const r = 320;
+        const xc = cx + Math.cos(ang) * r;
+        const yc = cy + Math.sin(ang) * r * 0.75;
+        const xf = 130 + i * ((W - 260) / (VIAJEROS.length - 1));
+        const yf = cy;
+        const xi = -260 - i * 60;
+        let x = xi + (xc - xi) * llega;
+        let y = cy + (yc - cy) * llega;
+        x = x + (xf - x) * fila;
+        y = y + (yf - y) * fila;
+        const sale = tw(f, [90 + i * 3, 108 + i * 3], [0, 1], ease.in);
+        x += sale * 1400;
+        const giro = f * 9 + i * 60;
+        return <Gira key={n} n={n} x={x} y={y} w={240 - 60 * fila} ang={fila > 0.95 ? giro * 0.4 : giro} op={llega} blur={sale * 8} s={1 + 0.15 * Math.sin(f / 8 + i)} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Efectos de luz: resplandor del sobre y revelación del #1
+// ---------------------------------------------------------------------------
+/** Rayos de luz giratorios (cónico enmascarado en círculo) */
+const Rayos: React.FC<{x: number; y: number; r: number; op: number; color?: string}> = ({x, y, r, op, color = '255,255,255'}) => {
+  const f = useCurrentFrame();
+  const rayos = Array.from({length: 18}).map((_, i) => `rgba(${color},${i % 2 ? 0 : 0.55}) ${i * 20}deg ${i * 20 + 9}deg`).join(', ');
+  return (
+    <div style={{position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', opacity: op, background: `conic-gradient(from ${f * 0.8}deg, ${rayos})`, WebkitMaskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.6) 35%, transparent 70%)', maskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.6) 35%, transparent 70%)', filter: 'blur(6px)', mixBlendMode: 'screen'}} />
+  );
+};
+/** Chispas que salen disparadas desde un punto */
+const Chispas: React.FC<{x: number; y: number; at: number; n?: number; arriba?: boolean}> = ({x, y, at, n = 40, arriba}) => {
+  const f = useCurrentFrame();
+  const lf = f - at;
+  if (lf < 0 || lf > 70) return null;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      {Array.from({length: n}).map((_, i) => {
+        const h = (k: number) => {
+          const s = Math.sin(i * 91.7 + k * 13.1) * 43758.5;
+          return s - Math.floor(s);
+        };
+        const ang = arriba ? -Math.PI / 2 + (h(1) - 0.5) * 2.2 : h(1) * Math.PI * 2;
+        const v = 8 + h(2) * 18;
+        const t = lf;
+        const px = x + Math.cos(ang) * v * t * (1 - t / 140);
+        const py = y + Math.sin(ang) * v * t * (1 - t / 140) + 0.12 * t * t;
+        const s = 3 + h(3) * 7;
+        const op = Math.max(0, 1 - t / (40 + h(4) * 30));
+        const col = ['#FFFFFF', '#FFF2A6', '#B9EE62', '#9BF0FF', '#E5B8FF'][i % 5];
+        return <div key={i} style={{position: 'absolute', left: px, top: py, width: s, height: s, borderRadius: '50%', background: col, opacity: op, boxShadow: `0 0 ${s * 3}px ${s}px ${col}`}} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+/** Resplandor al abrir el sobre: luz que sale de la ranura y llena la pantalla */
+const Resplandor: React.FC<{y: number; p: number}> = ({y, p}) => {
+  const fl = Math.sin(Math.min(1, p) * Math.PI);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'screen'}}>
+      <div style={{position: 'absolute', left: W / 2 - 700, top: y - 260, width: 1400, height: 520, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,255,255,0.95) 0%, rgba(255,240,200,0.7) 18%, rgba(185,238,98,0.45) 35%, rgba(123,91,255,0.35) 55%, rgba(0,0,0,0) 72%)', opacity: fl, transform: `scale(${0.4 + 1.4 * p}, ${0.3 + 1.2 * p})`}} />
+      <Rayos x={W / 2} y={y} r={900} op={fl * 0.9} />
+      <AbsoluteFill style={{background: '#fff', opacity: Math.max(0, fl - 0.55) * 1.2}} />
+    </AbsoluteFill>
+  );
+};
+/** Revelación del #1: haz de luz que sube desde abajo, rayos detrás y destello */
+const Revelacion: React.FC<{lf: number}> = ({lf}) => {
+  const haz = tw(lf, [0, 34], [0, 1], ease.out);
+  const flash = interpolate(lf, [30, 36, 54], [0, 1, 0], clamp);
+  const rayos = tw(lf, [30, 50], [0, 1], ease.out) * (1 - tw(lf, [110, 130], [0, 0.6]));
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      {/* haz desde abajo */}
+      <div style={{position: 'absolute', left: W / 2 - 360, bottom: 0, width: 720, height: H * haz, background: 'linear-gradient(0deg, rgba(185,160,255,0.95) 0%, rgba(123,91,255,0.55) 35%, rgba(75,59,232,0.18) 70%, rgba(0,0,0,0) 100%)', filter: 'blur(40px)', mixBlendMode: 'screen'}} />
+      <div style={{position: 'absolute', left: W / 2 - 1100, bottom: -500, width: 2200, height: 1000, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(214,190,255,0.9) 0%, rgba(123,91,255,0.5) 30%, rgba(0,0,0,0) 65%)', opacity: haz, mixBlendMode: 'screen'}} />
+      <Rayos x={W / 2} y={700} r={760} op={rayos * 0.8} color="230,215,255" />
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 55%, rgba(255,255,255,1) 0%, rgba(230,215,255,0.8) 30%, rgba(123,91,255,0) 70%)', opacity: flash, mixBlendMode: 'screen'}} />
+    </AbsoluteFill>
+  );
+};
+/** Brillo especular que barre el sobre */
+const Brillo: React.FC<{f: number}> = ({f}) => {
+  const x = ((f * 9) % 1800) - 400;
+  return <div style={{position: 'absolute', top: 0, bottom: 0, left: x, width: 160, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.75), rgba(255,255,255,0))', transform: 'skewX(-18deg)', mixBlendMode: 'overlay'}} />;
+};
+
 const FONDO_CARTAS = `radial-gradient(ellipse at 50% 85%, #5A3FD8 0%, #2A1B72 35%, ${NEGRO} 75%)`;
 const T_INTRO = 70;
 const T_SOBRE = 80;
@@ -393,9 +531,17 @@ const T_ABRE = 30;
 const T_CARTA = 118; // frente 46 · volteo 14 · reverso 44 · sale 14
 const T_UNO = 200;
 const T_RESUMEN = 140;
-const P_CARTAS = T_INTRO + T_SOBRE + T_ABRE + 4 * T_CARTA + T_UNO + T_RESUMEN;
+const P_CARTAS = PRELUDIO + T_INTRO + T_SOBRE + T_ABRE + 4 * T_CARTA + T_UNO + T_RESUMEN;
 
-const Cartas: React.FC = () => {
+const Cartas: React.FC = () => (
+  <AbsoluteFill style={{background: FONDO_CARTAS, overflow: 'hidden'}}>
+    <Sequence from={PRELUDIO - 20}>
+      <CartasCuerpo />
+    </Sequence>
+    <OrbitaEntrada />
+  </AbsoluteFill>
+);
+const CartasCuerpo: React.FC = () => {
   const f = useCurrentFrame();
   const t1 = T_INTRO;
   const t2 = t1 + T_SOBRE;
@@ -430,7 +576,7 @@ const Cartas: React.FC = () => {
   if (f >= tUno - 4 && f < tRes + 10) {
     const lf = f - tUno;
     const t = TARJETAS[4];
-    const luz = tw(lf, [10, 40], [0, 1], ease.out);
+    const luz = tw(lf, [20, 44], [0, 1], ease.out);
     const giro = interpolate(lf, [120, 134], [0, 180], {...clamp, easing: ease.inOut});
     const objs = tw(lf, [36, 60], [0, 1], ease.back);
     const sale = tw(lf, [T_UNO - 10, T_UNO + 6], [0, 1], ease.in);
@@ -440,9 +586,11 @@ const Cartas: React.FC = () => {
           <Txt at={tUno + 36} style={{...gordo, fontSize: 56, color: LIMA}}>Tu lugar favorito</Txt>
           <Txt at={tUno + 44} style={{...fino, fontSize: 26, marginTop: 8}}>El rincón donde más tiempo pasaron los caracales este año.</Txt>
         </div>
-        <div style={{filter: `brightness(${0.25 + 0.75 * luz})`}}>
-          <TarjetaVolteo t={t} giro={giro} quedan={0} y={40} s={0.92} />
+        <Revelacion lf={lf} />
+        <div style={{filter: `brightness(${0.35 + 0.65 * luz}) drop-shadow(0 0 ${40 * luz}px rgba(200,180,255,0.6))`}}>
+          <TarjetaVolteo t={t} giro={giro} quedan={0} y={40 + (1 - tw(lf, [6, 36], [0, 1], ease.out)) * 900} s={0.92} />
         </div>
+        <Chispas x={W / 2} y={760} at={tUno + 32} n={70} />
         <Flota n="laptop" x={150} y={420} w={240} p={objs} rot={-14} fase={0} />
         <Flota n="cerebro" x={930} y={330} w={170} p={objs} rot={12} fase={1.4} />
         <Flota n="compas" x={960} y={1050} w={160} p={objs} rot={-8} fase={2.2} />
@@ -490,6 +638,8 @@ const Cartas: React.FC = () => {
         <Txt at={16} style={{...fino, marginTop: 14}}>Tus cinco lugares favoritos están sellados adentro.</Txt>
       </div>
       {f < t3 + 8 && <Sobre abre={abre} y={sobreY} s={sobreS} />}
+      {f >= t2 && f < t3 + 30 && <Resplandor y={220 + sobreY + 110} p={tw(f, [t2, t3 + 24], [0, 1], ease.out)} />}
+      <Chispas x={W / 2} y={340} at={t2 + 4} n={60} arriba />
       {f >= t1 + 20 && f < t2 + 4 && <div style={{position: 'absolute', left: 0, right: 0, top: 1240, textAlign: 'center', ...fino, fontSize: 24}}>Desliza para abrir *crujido*</div>}
       {elementos}
       <Ejemplo />
@@ -546,6 +696,7 @@ const Top: React.FC = () => {
           })}
         </div>
       </div>
+      <OrbitaLista dur={P4} />
       <Ejemplo />
     </AbsoluteFill>
   );
