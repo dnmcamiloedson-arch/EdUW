@@ -25,6 +25,7 @@ import {ExpWesthillRecap, EXPW_RECAP_FRAMES} from './ExpWesthillRecap';
 import {NavidadCaracal, NAVIDAD_FRAMES} from './NavidadCaracal';
 import {RecapNoviembre, RECAP_NOV_FRAMES} from './RecapNoviembre';
 import {DIAPOSITIVAS, WrappedPreview, WRAPPED_PREVIEW_FRAMES, WRAPPED_W, WRAPPED_H} from './Wrapped';
+import {DIAPOS_SP, WrappedSPPreview, WRAPPED_SP_FRAMES, WRAPPED_SP_W, WRAPPED_SP_H} from './WrappedSP';
 import {PlacaComaem, PLACA_FRAMES} from './PlacaComaem';
 import {PlacaComaemVoz, PLACA_VOZ_FRAMES} from './PlacaComaemVoz';
 import {GrabacionNoticia, GRAB_FRAMES} from './GrabacionNoticia';
@@ -70,6 +71,10 @@ export const Root: React.FC = () => (
     <Composition id="VacunacionYa" component={VacunacionYa} durationInFrames={VACUNA_YA_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="VacunacionUltimas" component={VacunacionUltimas} durationInFrames={VACUNA_8_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="MuseoChocolate" component={MuseoChocolate} durationInFrames={CHOCO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="WrappedSPPreview" component={WrappedSPPreview} durationInFrames={WRAPPED_SP_FRAMES} fps={FPS} width={WRAPPED_SP_W} height={WRAPPED_SP_H} />
+    {DIAPOS_SP.map((d) => (
+      <Composition key={d.id} id={d.id} component={d.c} durationInFrames={d.dur} fps={FPS} width={WRAPPED_SP_W} height={WRAPPED_SP_H} />
+    ))}
     <Composition id="WrappedPreview" component={WrappedPreview} durationInFrames={WRAPPED_PREVIEW_FRAMES} fps={FPS} width={WRAPPED_W} height={WRAPPED_H} />
     {DIAPOSITIVAS.map((d) => (
       <Composition key={d.id} id={d.id} component={d.c} durationInFrames={d.dur} fps={FPS} width={WRAPPED_W} height={WRAPPED_H} />
