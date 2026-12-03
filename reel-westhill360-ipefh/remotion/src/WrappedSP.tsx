@@ -1002,7 +1002,6 @@ const Top: React.FC = () => {
                 <Mini src={t[1]} desde={t[2]} d={i === 0 ? 110 : 86} />
                 <div style={{flex: 1}}>
                   <div style={{fontFamily: F.sans, fontWeight: 900, fontSize: i === 0 ? 50 : t[0].length > 16 ? 34 : 42, letterSpacing: -1, color: i === 0 ? '#fff' : SALMON}}>{t[0]}</div>
-                  {i === 0 && <div style={{fontFamily: F.sans, fontWeight: 500, fontSize: 24, color: 'rgba(255,255,255,0.6)', marginTop: 4}}>La más elegida por los nuevos caracales</div>}
                 </div>
                 <span style={{fontFamily: F.sans, fontWeight: 900, fontSize: 30, color: i === 0 ? '#fff' : SALMON}}>▸</span>
               </div>
