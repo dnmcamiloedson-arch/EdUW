@@ -17,6 +17,6 @@ Composición: `remotion/src/WrappedSP.tsx` (carrusel 4:5). Objetos 3D en `remoti
 - [x] Objetos 3D: solo en círculo, sin girar en 360° (son PNG 2D).
 
 ## Pendiente
-- Videos de Sillones, Biblioteca y Cafetería; material de Las ofrendas.
+- Fotos de Sillones, Biblioteca, Áreas verdes y Cafetería: ya están (public/wrapped3d/lugar_*.jpg). Falta material de Las ofrendas.
 - Datos reales (top carreras, contador, textos de los lugares). Edad: 28 años formando licenciados (confirmado).
 - Más información que mandará el cliente.

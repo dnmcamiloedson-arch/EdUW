@@ -389,17 +389,19 @@ const Flota: React.FC<{n: string; x: number; y: number; w: number; p?: number; r
 //    voltea para enseñar sus datos. La #1 entra con los objetos 3D flotando. Cierra con el resumen.
 // ---------------------------------------------------------------------------
 // src: video del lugar para el círculo; si es null se muestra "video pendiente" (falta material del cliente)
-type Tarjeta = {n: number; lugar: string; src: string | null; desde: number; color: [string, string]; hora: string; ideal: string; plan: string; frase: string};
+type Tarjeta = {n: number; lugar: string; src: string | null; desde: number; foto?: string; enfoque?: string; color: [string, string]; hora: string; ideal: string; plan: string; frase: string};
 const TARJETAS: Tarjeta[] = [
-  {n: 5, lugar: 'Cafetería', src: null, desde: 0, color: ['#F2B35E', '#E07A2B'], hora: '10:00 am', ideal: 'Recargar energía', plan: 'Café antes del examen', frase: 'Primero el café, luego todo lo demás.'},
-  {n: 4, lugar: 'Áreas verdes', src: 'comaem/alexa', desde: 3.2, color: ['#B9EE62', '#35D49A'], hora: '1:00 pm', ideal: 'Desconectarte', plan: 'Estudiar al aire libre', frase: 'El mejor salón no tiene paredes.'},
+  {n: 5, lugar: 'Cafetería', src: null, desde: 0, foto: 'lugar_cafeteria', enfoque: '50% 55%', color: ['#F2B35E', '#E07A2B'], hora: '10:00 am', ideal: 'Recargar energía', plan: 'Café antes del examen', frase: 'Primero el café, luego todo lo demás.'},
+  {n: 4, lugar: 'Áreas verdes', src: null, desde: 0, foto: 'lugar_areas_verdes', enfoque: '55% 62%', color: ['#B9EE62', '#35D49A'], hora: '1:00 pm', ideal: 'Desconectarte', plan: 'Estudiar al aire libre', frase: 'El mejor salón no tiene paredes.'},
   {n: 3, lugar: 'Alberca', src: 'expw/IMG_4977', desde: 0.5, color: ['#7FD3FF', '#3E6BF2'], hora: '7:00 am', ideal: 'Entrenar', plan: 'Nadar antes de clases', frase: 'Aquí se empieza el día con todo.'},
-  {n: 2, lugar: 'Biblioteca', src: null, desde: 0, color: ['#9B8CFF', '#5B4BE0'], hora: '5:00 pm', ideal: 'Concentrarte', plan: 'Maratón de estudio', frase: 'Silencio: caracales estudiando.'},
-  {n: 1, lugar: 'Sillones', src: null, desde: 0, color: ['#FF8F7A', '#D62E6B'], hora: 'Todo el día', ideal: 'Convivir', plan: 'La siesta entre clases', frase: 'Donde pasan las mejores pláticas.'},
+  {n: 2, lugar: 'Biblioteca', src: null, desde: 0, foto: 'lugar_biblioteca', enfoque: '40% 45%', color: ['#9B8CFF', '#5B4BE0'], hora: '5:00 pm', ideal: 'Concentrarte', plan: 'Maratón de estudio', frase: 'Silencio: caracales estudiando.'},
+  {n: 1, lugar: 'Sillones', src: null, desde: 0, foto: 'lugar_sillones', enfoque: '50% 48%', color: ['#FF8F7A', '#D62E6B'], hora: 'Todo el día', ideal: 'Convivir', plan: 'La siesta entre clases', frase: 'Donde pasan las mejores pláticas.'},
 ];
 /** Contenido del círculo: el video del lugar, o un aviso si todavía falta */
 const Foto: React.FC<{t: Tarjeta; d: number}> = ({t, d}) =>
-  t.src ? (
+  t.foto ? (
+    <Img src={staticFile(`wrapped3d/${t.foto}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: t.enfoque ?? '50% 50%'}} />
+  ) : t.src ? (
     <OffthreadVideo src={staticFile(`proxies/${t.src}.mp4`)} startFrom={Math.round(t.desde * 30)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
   ) : (
     <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `radial-gradient(circle at 40% 35%, ${t.color[0]}AA, ${t.color[1]}55 45%, #1B1B22 75%)`, fontFamily: F.sans, fontWeight: 800, fontSize: d * 0.07, letterSpacing: 2, color: 'rgba(255,255,255,0.85)', textAlign: 'center'}}>
