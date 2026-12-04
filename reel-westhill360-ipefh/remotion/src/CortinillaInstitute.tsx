@@ -105,7 +105,7 @@ const Barrido: React.FC<{n: Clave; p: number; fuerza?: number}> = ({n, p, fuerza
 };
 
 /** nieve en 3 profundidades; cada copo tarda un periodo que divide a TOTAL en cruzar la pantalla */
-const Nieve: React.FC<{n: number; tam: [number, number]; periodos: number[]; desenfoque: number; alfa: number; semilla: number}> = ({n, tam, periodos, desenfoque, alfa, semilla}) => {
+const Nieve: React.FC<{n: number; tam: [number, number]; periodos: number[]; desenfoque: number; alfa: number; semilla: number; cristales?: number}> = ({n, tam, periodos, desenfoque, alfa, semilla, cristales = 0}) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{filter: desenfoque ? `blur(${desenfoque}px)` : undefined}}>
@@ -116,7 +116,27 @@ const Nieve: React.FC<{n: number; tam: [number, number]; periodos: number[]; des
         const y = t * (H + 60) - 30;
         const x = hh(k + 1) * W + 30 * onda(f, P / 2, hh(k + 2) * 6) + 12 * onda(f, P / 6, k);
         const r = tam[0] + hh(k + 3) * (tam[1] - tam[0]);
-        return <div key={i} style={{position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0.85) 45%, rgba(255,255,255,0) 72%)', opacity: alfa * (0.6 + 0.4 * hh(k + 4)), boxShadow: '0 0 4px rgba(150,180,210,0.35)'}} />;
+        const a = alfa * (0.75 + 0.25 * hh(k + 4));
+        // sobre el fondo crema el copo blanco no se ve (y menos en proyector): núcleo blanco con orilla azul
+        // hielo y sombra azul marino suave; algunos son cristales de 6 puntas en el azul de los copos del diseño
+        if (cristales && hh(k + 5) < cristales) {
+          const s = r * 2.6;
+          return (
+            <svg key={i} width={s * 2} height={s * 2} viewBox="-12 -12 24 24" style={{position: 'absolute', left: x - s, top: y - s, opacity: a, transform: `rotate(${(f * 360) / P + hh(k) * 360}deg)`, filter: 'drop-shadow(0 1px 1.5px rgba(22,56,82,0.45))'}}>
+              {[0, 60, 120].map((g) => (
+                <g key={g} transform={`rotate(${g})`} stroke="#5E8FC2" strokeWidth={1.7} strokeLinecap="round">
+                  <line x1={0} y1={-10} x2={0} y2={10} />
+                  <line x1={0} y1={-6} x2={-3} y2={-9} />
+                  <line x1={0} y1={-6} x2={3} y2={-9} />
+                  <line x1={0} y1={6} x2={-3} y2={9} />
+                  <line x1={0} y1={6} x2={3} y2={9} />
+                </g>
+              ))}
+              <circle r={1.8} fill="#FFFFFF" />
+            </svg>
+          );
+        }
+        return <div key={i} style={{position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', background: 'radial-gradient(circle at 40% 38%, #FFFFFF 0%, #FFFFFF 38%, #CFE1F3 62%, #8FB2D6 100%)', opacity: a, boxShadow: '0 0 0 1px rgba(94,143,194,0.55), 0 2px 4px rgba(22,56,82,0.35)'}} />;
       })}
     </AbsoluteFill>
   );
@@ -193,10 +213,10 @@ const Frase: React.FC<{texto: string; lf: number}> = ({texto, lf}) => {
   const palabras: {p: string; it: boolean}[] = [];
   trozos.forEach((t, i) => t.split(' ').filter(Boolean).forEach((p) => palabras.push({p, it: i % 2 === 1})));
   const largo = texto.replace(/\*/g, '').length;
-  const tam = largo <= 30 ? 116 : largo <= 40 ? 94 : 80;
+  const tam = largo <= 26 ? 110 : 84;
   const sale = tw(lf, [T_FRASE - 30, T_FRASE - 6], [0, 1], ease.in);
   return (
-    <div style={{position: 'absolute', left: 130, right: 130, top: 290, height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 1 - sale, filter: sale > 0 ? `blur(${sale * 12}px)` : undefined, transform: `translateY(${-sale * 14}px)`}}>
+    <div style={{position: 'absolute', left: 300, right: 300, top: 320, height: 214, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 1 - sale, filter: sale > 0 ? `blur(${sale * 12}px)` : undefined, transform: `translateY(${-sale * 14}px)`}}>
       <div style={{fontFamily: F.serif, fontWeight: 400, fontSize: tam, lineHeight: 1.08, color: CAPAS.color_titulo, textAlign: 'center', textWrap: 'balance' as React.CSSProperties['textWrap']}}>
         {palabras.map(({p, it}, i) => {
           const q = tw(lf, [14 + i * 4, 34 + i * 4], [0, 1], ease.out);
@@ -262,7 +282,7 @@ export const CortinillaInstitute: React.FC = () => {
       <Bokeh />
       {/* luz cálida que respira al centro */}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 42%, rgba(255,240,205,0.55) 0%, rgba(255,240,205,0) 55%)', opacity: 0.6 + 0.4 * onda(f, 360)}} />
-      <Nieve n={45} tam={[2, 4]} periodos={[660, 792, 990]} desenfoque={1.5} alfa={0.75} semilla={1} />
+      <Nieve n={45} tam={[3, 5]} periodos={[660, 792, 990]} desenfoque={1} alfa={0.8} semilla={1} />
       <Capa n="02_Paisaje_suelo_y_lomas_de_nieve" />
       {/* bosques: se mecen desde la base */}
       <div style={{position: 'absolute', inset: 0, transformOrigin: '1600px 1020px', transform: `skewX(${0.7 * onda(f, 396, 0.5)}deg)`}}>
@@ -340,12 +360,15 @@ export const CortinillaInstitute: React.FC = () => {
       {/* texto */}
       {frase === null ? <TituloOriginal lf={lf} /> : <Frase texto={frase} lf={lf} />}
       <BrillosTexto lf={lf} />
+      {/* nombre y filetes bajan un poco para dar aire a las frases de dos líneas */}
+      <div style={{position: 'absolute', inset: 0, transform: 'translateY(24px)'}}>
       <Capa n="31_Nombre_Westhill_Institute" />
       <Capa n="30_Filete_dorado_izquierdo" style={{transformOrigin: '100% 50%', transform: `scaleX(${0.75 + 0.25 * tw(lf, [16, 46], [0, 1], ease.out)})`}} />
       <Capa n="29_Filete_dorado_derecho" style={{transformOrigin: '0% 50%', transform: `scaleX(${0.75 + 0.25 * tw(lf, [16, 46], [0, 1], ease.out)})`}} />
+      </div>
       {/* nieve del frente */}
-      <Nieve n={60} tam={[3, 6]} periodos={[440, 495, 660]} desenfoque={0} alfa={0.9} semilla={200} />
-      <Nieve n={14} tam={[8, 13]} periodos={[330, 360, 396]} desenfoque={3} alfa={0.75} semilla={500} />
+      <Nieve n={60} tam={[4, 7]} periodos={[440, 495, 660]} desenfoque={0} alfa={1} semilla={200} cristales={0.3} />
+      <Nieve n={14} tam={[9, 14]} periodos={[330, 360, 396]} desenfoque={2.5} alfa={0.85} semilla={500} />
       {/* viñeta cálida */}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(110,70,30,0.16) 100%)', pointerEvents: 'none'}} />
     </AbsoluteFill>
