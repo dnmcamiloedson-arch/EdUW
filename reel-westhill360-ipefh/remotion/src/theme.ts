@@ -48,6 +48,7 @@ export const F = {
   display: 'Anton',
   script: 'Yellowtail', // acento escrito a mano (estilo de la referencia)
   clasica: 'Cinzel', // serif clásica (estilo cartel del Titanic)
+  abierta: 'Open Sans', // sans humanista (cortinilla Westhill Institute)
   wrap: 'Figtree', // sans geométrica muy gruesa (logo "UW Wrapped", estilo Wrapped)
 };
 
@@ -78,6 +79,9 @@ const FONT_FILES: [string, string, string, string][] = [
   [F.script, 'yellowtail-latin-400-normal.woff2', '400', 'normal'],
   [F.clasica, 'cinzel-latin-400-normal.woff2', '400', 'normal'],
   [F.clasica, 'cinzel-latin-700-normal.woff2', '700', 'normal'],
+  [F.serif, 'playfair-display-latin-400-normal.woff2', '400', 'normal'],
+  [F.serif, 'playfair-display-latin-400-italic.woff2', '400', 'italic'],
+  [F.abierta, 'open-sans-latin-600-normal.woff2', '600', 'normal'],
   [F.wrap, 'figtree-latin-800-normal.woff2', '800', 'normal'],
   [F.wrap, 'figtree-latin-900-normal.woff2', '900', 'normal'],
 ];
