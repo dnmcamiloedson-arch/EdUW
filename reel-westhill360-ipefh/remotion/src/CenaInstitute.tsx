@@ -24,21 +24,22 @@ const TOMAS: Toma[] = [
   {n: 'IMG_5218', desde: 0.8, dur: 48}, // lobby
   {n: 'IMG_5219', desde: 0.3, dur: 60}, // el regalo
   {n: 'IMG_5217', desde: 0.6, dur: 54},
-  {n: 'IMG_5220', desde: 0.8, dur: 48},
   {n: 'IMG_5226', desde: 0.4, dur: 48},
   {n: 'IMG_5242', desde: 0.3, dur: 54}, // las mesas
   {n: 'IMG_5245', desde: 0.6, dur: 54},
   {n: 'IMG_5247', desde: 1.0, dur: 54},
   {n: 'IMG_5254', desde: 1.5, dur: 54},
-  {n: 'IMG_5259', desde: 0.6, dur: 48},
   {n: 'IMG_5229', desde: 0.2, dur: 48},
   {n: 'IMG_5276', desde: 0.6, dur: 54}, // reconocimientos
   {n: 'IMG_5281', desde: 0.0, dur: 48},
   {n: 'IMG_5315', desde: 0.6, dur: 54},
   {n: 'IMG_5301', desde: 0.8, dur: 54},
-  {n: 'IMG_5323', desde: 0.6, dur: 60}, // rifa
-  {n: 'IMG_5234', desde: 0.6, dur: 90}, // la cena desde arriba
-  {n: 'IMG_5237', desde: 0.3, dur: 90},
+  {n: 'IMG_5332', desde: 5.4, dur: 48}, // rifa
+  {n: 'IMG_5338', desde: 2.2, dur: 48},
+  {n: 'IMG_5335', desde: 0.3, dur: 42},
+  {n: 'IMG_5337', desde: 0.6, dur: 60},
+  {n: 'IMG_5234', desde: 0.6, dur: 72}, // la cena desde arriba
+  {n: 'IMG_5237', desde: 0.3, dur: 72},
 ];
 const T: number[] = [];
 let acc = 0;
@@ -51,13 +52,13 @@ export const CENA_FRAMES = 1296;
 
 /** cada frase: [inicio, fin, texto con *cursiva*, posición vertical] */
 const FRASES: [number, number, string, number][] = [
-  [14, 112, 'One night to celebrate *the people behind it all.*', 1290],
-  [170, 372, 'Thank you for your *time*, your *talent* and your *heart.*', 330],
-  [392, 530, 'More than colleagues, *a team.*', 1330],
-  [548, 684, 'Every day, *you* make Westhill possible.', 1300],
-  [700, 896, '*Your dedication* leaves a mark.', 330],
-  [904, 960, '*And a little luck, too!*', 330],
-  [978, 1132, "Westhill wouldn't be possible *without you.*", 1270],
+  [14, 110, 'One night to celebrate *the people behind it all.*', 1290],
+  [170, 322, 'Thank you for your *time*, your *talent* and your *heart.*', 330],
+  [334, 486, 'More than colleagues, *a team.*', 1330],
+  [496, 636, 'Every day, *you* make Westhill possible.', 1300],
+  [650, 794, '*Your dedication* leaves a mark.', 330],
+  [806, 900, '*And a little luck, too!*', 330],
+  [1004, 1132, "Westhill wouldn't be possible *without you.*", 1270],
 ];
 
 const hh = (n: number) => {
