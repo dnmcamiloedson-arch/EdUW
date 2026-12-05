@@ -17,22 +17,28 @@ const ORO = '#D9BC7E';
 const X = 8; // fundido entre tomas
 
 type Toma = {n: string; desde: number; dur: number; foco?: string};
-// llegada → registro → regalo → caras → convivencia → la cena desde arriba
+// detalle → llegada → regalo → mesas → reconocimientos → rifa → la cena desde arriba
 const TOMAS: Toma[] = [
-  {n: 'IMG_5224', desde: 0, dur: 120},
-  {n: 'IMG_5218', desde: 0.6, dur: 66},
-  {n: 'IMG_5232', desde: 0.3, dur: 66},
-  {n: 'IMG_5223', desde: 0, dur: 60},
-  {n: 'IMG_5219', desde: 0.2, dur: 84},
-  {n: 'IMG_5217', desde: 0.4, dur: 72},
-  {n: 'IMG_5220', desde: 0.5, dur: 72},
-  {n: 'IMG_5221', desde: 0.3, dur: 72},
-  {n: 'IMG_5225', desde: 0.8, dur: 60},
-  {n: 'IMG_5226', desde: 0.3, dur: 60},
-  {n: 'IMG_5228', desde: 0.2, dur: 72},
-  {n: 'IMG_5229', desde: 0.2, dur: 72},
-  {n: 'IMG_5234', desde: 0.6, dur: 144},
-  {n: 'IMG_5237', desde: 0.3, dur: 120},
+  {n: 'IMG_5240', desde: 0.3, dur: 60}, // centro de mesa
+  {n: 'IMG_5224', desde: 0.2, dur: 54}, // llegada
+  {n: 'IMG_5218', desde: 0.8, dur: 48}, // lobby
+  {n: 'IMG_5219', desde: 0.3, dur: 60}, // el regalo
+  {n: 'IMG_5217', desde: 0.6, dur: 54},
+  {n: 'IMG_5220', desde: 0.8, dur: 48},
+  {n: 'IMG_5226', desde: 0.4, dur: 48},
+  {n: 'IMG_5242', desde: 0.3, dur: 54}, // las mesas
+  {n: 'IMG_5245', desde: 0.6, dur: 54},
+  {n: 'IMG_5247', desde: 1.0, dur: 54},
+  {n: 'IMG_5254', desde: 1.5, dur: 54},
+  {n: 'IMG_5259', desde: 0.6, dur: 48},
+  {n: 'IMG_5229', desde: 0.2, dur: 48},
+  {n: 'IMG_5276', desde: 0.6, dur: 54}, // reconocimientos
+  {n: 'IMG_5281', desde: 0.0, dur: 48},
+  {n: 'IMG_5315', desde: 0.6, dur: 54},
+  {n: 'IMG_5301', desde: 0.8, dur: 54},
+  {n: 'IMG_5323', desde: 0.6, dur: 60}, // rifa
+  {n: 'IMG_5234', desde: 0.6, dur: 90}, // la cena desde arriba
+  {n: 'IMG_5237', desde: 0.3, dur: 90},
 ];
 const T: number[] = [];
 let acc = 0;
@@ -46,11 +52,12 @@ export const CENA_FRAMES = 1296;
 /** cada frase: [inicio, fin, texto con *cursiva*, posición vertical] */
 const FRASES: [number, number, string, number][] = [
   [14, 112, 'One night to celebrate *the people behind it all.*', 1290],
-  [190, 300, 'Every day, *you* make Westhill possible.', 1290],
-  [330, 530, 'Thank you for your *time*, your *talent* and your *heart.*', 330],
-  [612, 720, 'Proud to be *Westhill.*', 1330],
-  [744, 870, 'More than colleagues, *a team.*', 1290],
-  [920, 1130, "Westhill wouldn't be possible *without you.*", 1270],
+  [170, 372, 'Thank you for your *time*, your *talent* and your *heart.*', 330],
+  [392, 530, 'More than colleagues, *a team.*', 1330],
+  [548, 684, 'Every day, *you* make Westhill possible.', 1300],
+  [700, 896, '*Your dedication* leaves a mark.', 330],
+  [904, 960, '*And a little luck, too!*', 330],
+  [978, 1132, "Westhill wouldn't be possible *without you.*", 1270],
 ];
 
 const hh = (n: number) => {
@@ -116,6 +123,8 @@ const Frase: React.FC<{texto: string; dur: number; y: number; color?: string; so
   const filete = tw(f, [8, 34], [0, 1], ease.out);
   return (
     <AbsoluteFill style={{opacity: 1 - sale, filter: sale > 0 ? `blur(${sale * 10}px)` : undefined}}>
+      {/* sombra suave detrás del texto: se lee aunque la toma sea clara (techos blancos) */}
+      {sombra && <div style={{position: 'absolute', left: -60, right: -60, top: y - 150, height: 560, background: 'radial-gradient(ellipse at 50% 50%, rgba(12,9,6,0.62) 0%, rgba(12,9,6,0.38) 42%, rgba(12,9,6,0) 70%)', opacity: tw(f, [0, 14], [0, 1])}} />}
       <div style={{position: 'absolute', left: 90, right: 90, top: y, textAlign: 'center'}}>
         <div style={{width: 160 * filete, height: 2, background: ORO, margin: '0 auto 26px', boxShadow: sombra ? '0 0 8px rgba(0,0,0,0.4)' : undefined}} />
         <div style={{fontFamily: F.serif, fontWeight: 400, fontSize: tam, lineHeight: 1.12, color, textWrap: 'balance' as React.CSSProperties['textWrap'], textShadow: sombra ? '0 4px 24px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5)' : undefined}}>
