@@ -28,7 +28,7 @@ const TOMAS: Toma[] = [
   {n: 'IMG_5242', desde: 0.3, dur: 54}, // las mesas
   {n: 'IMG_5245', desde: 0.6, dur: 54},
   {n: 'IMG_5247', desde: 1.0, dur: 54},
-  {n: 'IMG_5254', desde: 1.5, dur: 54},
+  {n: 'IMG_5256', desde: 0.8, dur: 54},
   {n: 'IMG_5229', desde: 0.2, dur: 48},
   {n: 'IMG_5276', desde: 0.6, dur: 54}, // reconocimientos
   {n: 'IMG_5281', desde: 0.0, dur: 48},
