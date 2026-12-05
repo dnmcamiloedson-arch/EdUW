@@ -34,12 +34,14 @@ const TOMAS: Toma[] = [
   {n: 'IMG_5281', desde: 0.0, dur: 48},
   {n: 'IMG_5315', desde: 0.6, dur: 54},
   {n: 'IMG_5301', desde: 0.8, dur: 54},
-  {n: 'IMG_5332', desde: 5.4, dur: 48}, // rifa
-  {n: 'IMG_5338', desde: 2.2, dur: 48},
+  {n: 'IMG_5352', desde: 1.0, dur: 48}, // rifa: ¡ganó!
+  {n: 'IMG_5349', desde: 0.0, dur: 48},
+  {n: 'IMG_5338', desde: 2.2, dur: 42},
   {n: 'IMG_5335', desde: 0.3, dur: 42},
-  {n: 'IMG_5337', desde: 0.6, dur: 60},
-  {n: 'IMG_5234', desde: 0.6, dur: 72}, // la cena desde arriba
-  {n: 'IMG_5237', desde: 0.3, dur: 72},
+  {n: 'IMG_5337', desde: 0.6, dur: 48},
+  {n: 'IMG_5353', desde: 0.3, dur: 54},
+  {n: 'IMG_5234', desde: 0.6, dur: 60}, // la cena desde arriba
+  {n: 'IMG_5237', desde: 0.3, dur: 60},
 ];
 const T: number[] = [];
 let acc = 0;
@@ -47,8 +49,8 @@ for (const t of TOMAS) {
   T.push(acc);
   acc += t.dur;
 }
-const T_CIERRE = acc; // 1140
-export const CENA_FRAMES = 1296;
+const T_CIERRE = acc; // 1200 (acorde final de la música en 1260)
+export const CENA_FRAMES = T_CIERRE + 150; // 45 s
 
 /** cada frase: [inicio, fin, texto con *cursiva*, posición vertical] */
 const FRASES: [number, number, string, number][] = [
@@ -58,7 +60,7 @@ const FRASES: [number, number, string, number][] = [
   [496, 636, 'Every day, *you* make Westhill possible.', 1300],
   [650, 794, '*Your dedication* leaves a mark.', 330],
   [806, 900, '*And a little luck, too!*', 330],
-  [1004, 1132, "Westhill wouldn't be possible *without you.*", 1270],
+  [1044, 1192, "Westhill wouldn't be possible *without you.*", 1270],
 ];
 
 const hh = (n: number) => {
