@@ -19,6 +19,7 @@ import {MuseoChocolate, CHOCO_FRAMES} from './MuseoChocolate';
 import {MuseoBanxico, BANXICO_FRAMES} from './MuseoBanxico';
 import {Gastronomica, GASTRO_FRAMES} from './Gastronomica';
 import {Mystika, MYSTIKA_FRAMES} from './Mystika';
+import {DopamineLand, DOPAMINE_FRAMES} from './DopamineLand';
 import {HistoriaExpW, HISTORIAS, historiaFrames} from './ExpWesthillHistorias';
 import {ExpWesthillReel, EXPW_REEL_FRAMES} from './ExpWesthillReel';
 import {ExpWesthillRecap, EXPW_RECAP_FRAMES} from './ExpWesthillRecap';
@@ -92,6 +93,7 @@ export const Root: React.FC = () => (
       <Composition key={id} id={`ExpW-${id}`} component={HistoriaExpW} durationInFrames={historiaFrames(id)} fps={FPS} width={W} height={H} defaultProps={{id, music: true}} />
     ))}
     <Composition id="Mystika" component={Mystika} durationInFrames={MYSTIKA_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="DopamineLand" component={DopamineLand} durationInFrames={DOPAMINE_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="Gastronomica" component={Gastronomica} durationInFrames={GASTRO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="MuseoBanxico" component={MuseoBanxico} durationInFrames={BANXICO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
     <Composition id="PlacaComaem" component={PlacaComaem} durationInFrames={PLACA_FRAMES} fps={FPS} width={W} height={H} />
