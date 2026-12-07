@@ -7,6 +7,8 @@ import {F, ease, tw} from './theme';
 // Se anima el diseño del cliente a partir de sus capas 4K (public/universidad, preparadas con
 // scripts/prep_cortinilla_universidad.py) y se cambia sólo el texto: portada + 10 frases en español (12 s c/u).
 // Todo el movimiento ambiental es periódico dentro de la duración total, así el video hace loop sin brincos.
+// Intro (12 s): el logo se enciende al centro con rayos, estalla en chispas, sube a su lugar y la escena se arma
+// pieza por pieza; al final del loop la escena se desarma para volver a la intro sin brinco.
 // Extras: nieve en 3 profundidades (con orilla azul para que se vea en proyector), destellos dorados que
 // titilan sobre los trazos, brillo que recorre los trazos dorados y el logo, estrella que late, sierras con
 // paralaje suave, pinos que se mecen, neblina a ras de piso y West saluda con la pata en cada frase.
@@ -30,7 +32,9 @@ export const FRASES_UW = [
   'Por un *2027* lleno de nuevas metas.',
   '*Vestigia Nulla Retrorsum:* siempre hacia adelante.',
 ];
-export const CORTINILLA_UW_FRAMES = FRASES_UW.length * T_FRASE_UW; // 3960 = 132 s
+/** intro de 12 s (logo al centro y la escena se arma) antes de la portada */
+export const T_INTRO_UW = 360;
+export const CORTINILLA_UW_FRAMES = T_INTRO_UW + FRASES_UW.length * T_FRASE_UW; // 4320 = 144 s
 const TOTAL = CORTINILLA_UW_FRAMES;
 
 const CAPAS = {
@@ -60,13 +64,13 @@ const CAPAS = {
 type Clave = keyof typeof CAPAS;
 const src = (n: string) => staticFile(`universidad/${n}.png`);
 
-/** seno periódico: `periodo` divide a TOTAL (3960 = 2³·3²·5·11) para que el loop cierre perfecto */
+/** seno periódico: `periodo` divide a TOTAL (4320 = 2⁵·3³·5) para que el loop cierre perfecto */
 const onda = (f: number, periodo: number, fase = 0) => Math.sin((2 * Math.PI * f) / periodo + fase);
 const hh = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
-const PERIODOS = [90, 120, 180, 220, 360];
+const PERIODOS = [90, 120, 180, 216, 360];
 
 const Capa: React.FC<{n: Clave; style?: React.CSSProperties}> = ({n, style}) => {
   const [x, y, w, h] = CAPAS[n] as readonly number[];
@@ -168,20 +172,19 @@ const Neblina: React.FC = () => {
   return (
     <>
       {[0, 1, 2].map((i) => {
-        const x = ((hh(i + 90) + f / 1980) % 1) * (W + 900) - 600;
+        const x = ((hh(i + 90) + f / 2160) % 1) * (W + 900) - 600;
         return <div key={i} style={{position: 'absolute', left: x, top: 880 + i * 30, width: 760, height: 120, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 70%)', filter: 'blur(10px)', opacity: 0.7}} />;
       })}
     </>
   );
 };
 
-/** frase con palabras que entran una por una (desenfoque + subida) y salen juntas */
-const Frase: React.FC<{texto: string; lf: number}> = ({texto, lf}) => {
+/** parte la frase en palabras; *texto* = cursiva. Letra por letra para que la puntuación quede pegada a su palabra */
+const partir = (texto: string) => {
   const palabras: {p: string; it: boolean}[] = [];
   let it = false;
   let actual = '';
   let actualIt = false;
-  // se parte letra por letra para que la puntuación quede pegada a su palabra aunque cambie la cursiva
   for (const ch of texto) {
     if (ch === '*') {
       it = !it;
@@ -196,22 +199,48 @@ const Frase: React.FC<{texto: string; lf: number}> = ({texto, lf}) => {
     actual += ch;
   }
   if (actual) palabras.push({p: actual, it: actualIt});
+  return palabras;
+};
+
+/** frase con palabras que entran una por una (desenfoque + subida) y salen juntas; luego un brillo dorado la recorre */
+const Frase: React.FC<{texto: string; lf: number}> = ({texto, lf}) => {
+  const palabras = partir(texto);
   const largo = texto.replace(/\*/g, '').length;
   const tam = largo <= 26 ? 112 : largo <= 40 ? 96 : 86;
   const sale = tw(lf, [T_FRASE_UW - 30, T_FRASE_UW - 6], [0, 1], ease.in);
+  const caja: React.CSSProperties = {position: 'absolute', left: 280, right: 280, top: 300, height: 290, display: 'flex', alignItems: 'center', justifyContent: 'center'};
+  const letra: React.CSSProperties = {fontFamily: F.serif, fontWeight: 400, fontSize: tam, lineHeight: 1.1, textAlign: 'center', textWrap: 'balance' as React.CSSProperties['textWrap']};
+  const b = tw(lf, [120, 190], [0, 1], ease.inOut);
+  const c = -20 + b * 140;
+  const mascara = `linear-gradient(105deg, transparent ${c - 12}%, #000 ${c}%, transparent ${c + 12}%)`;
+  const envoltura: React.CSSProperties = {...caja, opacity: 1 - sale, filter: sale > 0 ? `blur(${sale * 12}px)` : undefined, transform: `translateY(${-sale * 14}px)`};
   return (
-    <div style={{position: 'absolute', left: 280, right: 280, top: 300, height: 290, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 1 - sale, filter: sale > 0 ? `blur(${sale * 12}px)` : undefined, transform: `translateY(${-sale * 14}px)`}}>
-      <div style={{fontFamily: F.serif, fontWeight: 400, fontSize: tam, lineHeight: 1.1, color: AZUL, textAlign: 'center', textWrap: 'balance' as React.CSSProperties['textWrap']}}>
-        {palabras.map(({p, it: cur}, i) => {
-          const q = tw(lf, [14 + i * 4, 34 + i * 4], [0, 1], ease.out);
-          return (
-            <span key={i} style={{display: 'inline-block', fontStyle: cur ? 'italic' : 'normal', marginRight: tam * 0.26, opacity: q, transform: `translateY(${(1 - q) * 22}px)`, filter: q < 0.98 ? `blur(${(1 - q) * 9}px)` : undefined}}>
-              {p}
-            </span>
-          );
-        })}
+    <>
+      <div style={envoltura}>
+        <div style={{...letra, color: AZUL}}>
+          {palabras.map(({p, it}, i) => {
+            const q = tw(lf, [14 + i * 4, 34 + i * 4], [0, 1], ease.out);
+            return (
+              <span key={i} style={{display: 'inline-block', fontStyle: it ? 'italic' : 'normal', marginRight: tam * 0.26, opacity: q, transform: `translateY(${(1 - q) * 22}px) scale(${0.96 + 0.04 * q})`, filter: q < 0.98 ? `blur(${(1 - q) * 9}px)` : undefined}}>
+                {p}
+              </span>
+            );
+          })}
+        </div>
       </div>
-    </div>
+      {b > 0 && b < 1 && (
+        // copia dorada de la frase, visible sólo donde pasa el brillo
+        <div style={{...envoltura, WebkitMaskImage: mascara, maskImage: mascara}}>
+          <div style={{...letra, color: '#D8A94A', textShadow: '0 0 14px rgba(255,214,120,0.8)'}}>
+            {palabras.map(({p, it}, i) => (
+              <span key={i} style={{display: 'inline-block', fontStyle: it ? 'italic' : 'normal', marginRight: tam * 0.26}}>
+                {p}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 /** portada: las capas originales del título y el agradecimiento, reveladas con un barrido suave */
@@ -227,6 +256,8 @@ const TituloOriginal: React.FC<{lf: number}> = ({lf}) => {
     <div style={{position: 'absolute', inset: 0, opacity: 1 - sale, filter: sale > 0 ? `blur(${sale * 12}px)` : undefined, transform: `translateY(${-sale * 14}px)`}}>
       <Capa n="16_Titulo_Comida" style={{WebkitMaskImage: mascara(a), maskImage: mascara(a), filter: a < 0.98 ? `blur(${(1 - a) * 6}px)` : undefined}} />
       <Capa n="15_Titulo_de_fin_de_ano" style={{WebkitMaskImage: mascara(b), maskImage: mascara(b), filter: b < 0.98 ? `blur(${(1 - b) * 6}px)` : undefined}} />
+      <Barrido n="16_Titulo_Comida" p={tw(lf, [110, 170], [0, 1], ease.inOut)} fuerza={0.9} />
+      <Barrido n="15_Titulo_de_fin_de_ano" p={tw(lf, [125, 190], [0, 1], ease.inOut)} fuerza={0.9} />
       <Capa n="13_Agradecimiento_primera_linea" style={sube(c)} />
       <Capa n="12_Agradecimiento_segunda_linea" style={sube(d)} />
     </div>
@@ -235,86 +266,286 @@ const TituloOriginal: React.FC<{lf: number}> = ({lf}) => {
 /** brillitos dorados alrededor del texto cuando termina de entrar */
 const BrillosTexto: React.FC<{lf: number}> = ({lf}) => (
   <>
-    {Array.from({length: 7}).map((_, i) => {
-      const t0 = 46 + i * 9;
+    {Array.from({length: 9}).map((_, i) => {
+      const t0 = 46 + i * 8;
       const a = interpolate(lf, [t0, t0 + 6, t0 + 22], [0, 1, 0], clamp);
       const x = 300 + hh(i + 120) * 1320;
       const y = 300 + (i % 2 ? 260 : 0) + hh(i + 121) * 30;
-      return <Destello key={i} x={x} y={y} s={9 + hh(i + 122) * 8} a={a * 0.9} color="#E4C27A" />;
+      return <Destello key={i} x={x} y={y} s={10 + hh(i + 122) * 10} a={a * 0.95} color="#E4C27A" />;
     })}
   </>
 );
 
+/** ráfaga de luz horizontal que cruza la zona del texto al entrar cada frase */
+const Rafaga: React.FC<{lf: number}> = ({lf}) => {
+  const p = tw(lf, [6, 40], [0, 1], ease.inOut);
+  if (p <= 0 || p >= 1) return null;
+  const x = -500 + p * (W + 1000);
+  const a = Math.sin(Math.PI * p);
+  return (
+    <>
+      <div style={{position: 'absolute', left: x - 450, top: 438, width: 900, height: 14, borderRadius: 7, background: 'linear-gradient(90deg, rgba(255,226,150,0), rgba(255,236,180,0.95), rgba(255,226,150,0))', filter: 'blur(3px)', opacity: a}} />
+      <div style={{position: 'absolute', left: x - 260, top: 330, width: 520, height: 230, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,240,200,0.55) 0%, rgba(255,240,200,0) 70%)', opacity: a, mixBlendMode: 'screen'}} />
+    </>
+  );
+};
+
+/** chispas que salen disparadas desde un punto (explosión dorada) */
+const Estallido: React.FC<{t: number; cx: number; cy: number; n: number; fuerza: number; semilla: number}> = ({t, cx, cy, n, fuerza, semilla}) => {
+  if (t <= 0 || t > 90) return null;
+  return (
+    <>
+      {Array.from({length: n}).map((_, i) => {
+        const k = semilla + i * 3;
+        const ang = hh(k) * Math.PI * 2;
+        const vel = fuerza * (0.35 + 0.65 * hh(k + 1));
+        const d = vel * (1 - Math.exp(-t / 16));
+        const x = cx + Math.cos(ang) * d * 1.6;
+        const y = cy + Math.sin(ang) * d + 0.02 * t * t * 0.4;
+        const a = interpolate(t, [0, 4, 50 + 30 * hh(k + 2), 90], [0, 1, 0.6, 0], clamp);
+        const s = 4 + hh(k + 3) * 9;
+        return hh(k + 4) < 0.45 ? (
+          <Destello key={i} x={x} y={y} s={s * 1.6} a={a} color="#F2C95E" />
+        ) : (
+          <div key={i} style={{position: 'absolute', left: x - s / 2, top: y - s / 2, width: s, height: s, borderRadius: '50%', background: 'radial-gradient(circle, #FFF6D8 0%, #E9B949 55%, rgba(233,185,73,0) 75%)', opacity: a}} />
+        );
+      })}
+    </>
+  );
+};
+
+/** polvo dorado que flota (bokeh pequeño) */
+const Polvo: React.FC = () => {
+  const f = useCurrentFrame() % TOTAL;
+  return (
+    <>
+      {Array.from({length: 36}).map((_, i) => {
+        const P = [1080, 1440, 2160][i % 3];
+        const t = (hh(i + 300) + f / P) % 1;
+        const y = H + 40 - t * (H + 80);
+        const x = hh(i + 301) * W + 40 * onda(f, P / 4, i);
+        const r = 2 + hh(i + 302) * 5;
+        const a = (0.35 + 0.45 * (0.5 + 0.5 * onda(f, PERIODOS[i % 5], i))) * Math.sin(Math.PI * t);
+        return <div key={i} style={{position: 'absolute', left: x - r * 2, top: y - r * 2, width: r * 4, height: r * 4, borderRadius: '50%', background: `radial-gradient(circle, rgba(242,201,94,${a}) 0%, rgba(242,201,94,${a * 0.4}) 30%, rgba(242,201,94,0) 70%)`}} />;
+      })}
+    </>
+  );
+};
+
+/** rayos de luz que salen de la estrella y giran despacio */
+const Rayos: React.FC<{cx: number; cy: number; a: number; r: number}> = ({cx, cy, a, r}) => {
+  const f = useCurrentFrame() % TOTAL;
+  if (a <= 0.01) return null;
+  const giro = (f * 360) / TOTAL;
+  const m = 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.6) 30%, transparent 70%)';
+  return (
+    <div style={{position: 'absolute', left: cx - r, top: cy - r, width: r * 2, height: r * 2, borderRadius: '50%', opacity: a, transform: `rotate(${giro}deg)`, WebkitMaskImage: m, maskImage: m, background: 'repeating-conic-gradient(from 0deg, rgba(255,224,140,0.55) 0deg 4deg, rgba(255,224,140,0) 4deg 18deg)', mixBlendMode: 'screen'}} />
+  );
+};
+
+/** estrella fugaz: cruza el cielo desde la estrella hacia la izquierda */
+const Fugaz: React.FC<{t: number}> = ({t}) => {
+  if (t <= 0 || t >= 36) return null;
+  const p = t / 36;
+  const x0 = 1600;
+  const y0 = 90;
+  const x = x0 - p * 1050;
+  const y = y0 + p * 170;
+  const a = Math.sin(Math.PI * p);
+  const ang = (Math.atan2(170, -1050) * 180) / Math.PI;
+  return (
+    <>
+      <div style={{position: 'absolute', left: x, top: y - 2, width: 260, height: 4, transformOrigin: '0 50%', transform: `rotate(${ang + 180}deg)`, background: 'linear-gradient(90deg, rgba(255,246,214,1), rgba(242,201,94,0.6) 30%, rgba(242,201,94,0))', borderRadius: 2, opacity: a, filter: 'drop-shadow(0 0 6px rgba(255,220,130,0.9))'}} />
+      <Destello x={x} y={y} s={14} a={a} color="#FFF3C4" />
+    </>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Intro: el logo se enciende al centro, estalla en chispas, sube a su lugar y la escena se arma
+// ---------------------------------------------------------------------------
+const LOGO_HD = staticFile('universidad/logo_hd.png');
+const LogoIntro: React.FC<{f: number}> = ({f}) => {
+  const [lx, ly, lw, lh] = CAPAS['18_Logo_de_Universidad_Westhill'] as readonly number[];
+  const s0 = 1.75;
+  const mueve = tw(f, [196, 252], [0, 1], ease.inOut);
+  const w = lw * (s0 + (1 - s0) * mueve);
+  const h = (w * lh) / lw;
+  const cx = W / 2;
+  const cy = 500 + (ly + lh / 2 - 500) * mueve;
+  const icono = tw(f, [30, 86], [0, 1], ease.out);
+  const texto = tw(f, [70, 112], [0, 1], ease.inOut);
+  const lema = tw(f, [100, 128], [0, 1], ease.out);
+  const corte = (a: number, b: number): React.CSSProperties => ({position: 'absolute', inset: 0, clipPath: `inset(${a}% 0 ${100 - b}% 0)`});
+  const borde = (p: number) => `linear-gradient(90deg, #000 ${p * 120 - 14}%, transparent ${p * 120}%)`;
+  const bordeV = (p: number) => `linear-gradient(0deg, #000 ${p * 120 - 18}%, transparent ${p * 120}%)`;
+  const barrido = tw(f, [128, 176], [0, 1], ease.inOut);
+  const c = -30 + barrido * 160;
+  const m = `url(${LOGO_HD})`;
+  return (
+    <div style={{position: 'absolute', left: cx - w / 2, top: cy - h / 2, width: w, height: h}}>
+      <div style={corte(0, 61)}>
+        <Img src={LOGO_HD} style={{width: '100%', height: '100%', WebkitMaskImage: bordeV(icono), maskImage: bordeV(icono), filter: icono < 0.98 ? `blur(${(1 - icono) * 8}px)` : undefined}} />
+      </div>
+      <div style={corte(61, 81.3)}>
+        <Img src={LOGO_HD} style={{width: '100%', height: '100%', WebkitMaskImage: borde(texto), maskImage: borde(texto)}} />
+      </div>
+      <div style={{...corte(81.3, 100), opacity: lema, transform: `translateY(${(1 - lema) * 10}px)`}}>
+        <Img src={LOGO_HD} style={{width: '100%', height: '100%'}} />
+      </div>
+      {/* línea de luz en el borde del texto que se escribe */}
+      {texto > 0 && texto < 1 && <div style={{position: 'absolute', left: `${texto * 120 - 14}%`, top: '58%', width: 6, height: '26%', borderRadius: 3, background: '#FFF1C8', boxShadow: '0 0 18px 6px rgba(255,214,120,0.9)'}} />}
+      {barrido > 0 && barrido < 1 && (
+        <div style={{position: 'absolute', inset: 0, WebkitMaskImage: m, maskImage: m, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', background: `linear-gradient(110deg, rgba(255,250,230,0) ${c - 14}%, rgba(255,246,214,0.95) ${c}%, rgba(255,250,230,0) ${c + 14}%)`, mixBlendMode: 'screen'}} />
+      )}
+    </div>
+  );
+};
+
+/** qué tanto se ha armado cada parte de la escena (1 = en su lugar). Se desarma al final para cerrar el loop */
+const armado = (f: number, a: number, b: number) => {
+  if (f >= T_INTRO_UW) return 1 - tw(f, [TOTAL - 54, TOTAL - 8], [0, 1], ease.inOut);
+  return tw(f, [a, b], [0, 1], ease.out);
+};
+/** salto con rebote (0 → 1 pasando un poco) */
+const rebote = (p: number) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.exp(-6 * p) * Math.cos(9 * p));
+
 export const CortinillaUniversidad: React.FC = () => {
   const f = useCurrentFrame() % TOTAL;
-  const idx = Math.floor(f / T_FRASE_UW);
-  const lf = f % T_FRASE_UW;
-  const frase = FRASES_UW[idx];
-  // West: respira y se balancea; la pata saluda al inicio de cada frase
+  const enIntro = f < T_INTRO_UW;
+  const g = f - T_INTRO_UW;
+  const idx = enIntro ? -1 : Math.floor(g / T_FRASE_UW);
+  const lf = enIntro ? -1 : g % T_FRASE_UW;
+  const frase = idx >= 0 ? FRASES_UW[idx] : undefined;
+  // cámara: acercamiento suave en cada frase con profundidad (vuelve a 1 entre frases)
+  const z = enIntro ? 0 : 0.028 * Math.sin((Math.PI * lf) / T_FRASE_UW) ** 2;
+  const capa = (k: number): React.CSSProperties => ({position: 'absolute', inset: 0, transformOrigin: '960px 560px', transform: `scale(${1 + z * k})`});
+  // West: entra brincando en la intro, respira y se balancea; la pata saluda al inicio de cada frase
   const [pieX, pieY] = CAPAS.caracal_pies as readonly number[];
   const [manoX, manoY] = CAPAS.caracal_pivote_mano as readonly number[];
-  const env = lf >= 24 && lf <= 120 ? Math.sin((Math.PI * (lf - 24)) / 96) : 0;
-  const saludo = 4 * onda(f, 120) + env * 15 * Math.sin((2 * Math.PI * (lf - 24)) / 32);
-  const logoBrillo = tw(lf, [40, 95], [0, 1], ease.inOut);
+  const sl = enIntro ? f - 300 : lf;
+  const env = sl >= 24 && sl <= 120 ? Math.sin((Math.PI * (sl - 24)) / 96) : 0;
+  const saludo = 4 * onda(f, 120) + env * 15 * Math.sin((2 * Math.PI * (sl - 24)) / 32);
+  const logoBrillo = enIntro ? 0 : tw(lf, [40, 95], [0, 1], ease.inOut);
   const [ex, ey, ew, eh] = CAPAS['09_Estrella_de_Navidad'] as readonly number[];
+  const ecx = ex + ew * 0.5;
+  const ecy = ey + eh * 0.49;
   const estrella = 0.5 + 0.5 * onda(f, 180);
+  // armado de la escena
+  const cielo = armado(f, 206, 262);
+  const sierras = armado(f, 214, 270);
+  const nieveFrente = sierras; // suben juntas: la nieve tapa la parte baja de las sierras
+  const pinoIzq = armado(f, 238, 286);
+  const pinoDer = armado(f, 250, 298);
+  const trazosCielo = armado(f, 236, 300);
+  const trazosNieve = armado(f, 250, 312);
+  const llegaEstrella = armado(f, 262, 304);
+  const west = enIntro ? tw(f, [270, 316], [0, 1]) : armado(f, 0, 1);
+  const firma = armado(f, 290, 330);
+  const escena = armado(f, 200, 260); // brillos, chispas, rayos
+  const logoFijo = !enIntro && f < TOTAL - 54;
+  const logoSale = 1 - tw(f, [TOTAL - 54, TOTAL - 14], [0, 1], ease.inOut);
+  const mascaraDiag = (p: number) => `linear-gradient(120deg, #000 ${p * 130 - 30}%, transparent ${p * 130}%)`;
+  const mascaraX = (p: number) => `linear-gradient(90deg, #000 ${p * 115 - 15}%, transparent ${p * 115}%)`;
+  const yWest = enIntro ? (1 - rebote(west)) * 420 : (1 - west) * 420;
+  const brilloIntro = interpolate(f, [8, 40, 120, 150, 250], [0, 0.6, 0.9, 0.5, 0], clamp);
+  const flash = interpolate(f, [122, 128, 160], [0, 1, 0], clamp);
   return (
     <AbsoluteFill style={{background: '#F7F3EF', overflow: 'hidden'}}>
-      <Img src={staticFile('universidad/fondo.jpg')} style={{position: 'absolute', inset: 0, width: W, height: H}} />
-      {/* acuarela del cielo: respira muy despacio desde su esquina */}
-      <div style={{position: 'absolute', inset: 0, transformOrigin: '0px 0px', transform: `scale(${1.015 + 0.015 * onda(f, 660)}) translateX(${6 * onda(f, 990, 1)}px)`}}>
-        <Capa n="02_Acuarela_azul_cielo_superior" />
-      </div>
-      {/* luz suave que respira al centro */}
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, rgba(255,250,240,0.55) 0%, rgba(255,250,240,0) 55%)', opacity: 0.6 + 0.4 * onda(f, 360)}} />
-      <Nieve n={45} tam={[3, 5]} periodos={[660, 792, 990]} desenfoque={1} alfa={0.8} semilla={1} />
-      {/* sierras: paralaje lento */}
-      <div style={{position: 'absolute', inset: 0, transform: `translateX(${10 * onda(f, 1320)}px) scale(1.012)`, transformOrigin: '50% 100%'}}>
-        <Capa n="03_Sierras_y_valle_en_acuarela" />
-      </div>
-      <Capa n="04_Nieve_primer_plano" />
-      <Neblina />
-      {/* pinos: se mecen desde la base */}
-      <div style={{position: 'absolute', inset: 0, transformOrigin: '1720px 900px', transform: `skewX(${0.8 * onda(f, 396, 0.5)}deg)`}}>
-        <Capa n="05_Pinares_nevados_derecha" />
-      </div>
-      <div style={{position: 'absolute', inset: 0, transformOrigin: '220px 935px', transform: `skewX(${0.8 * onda(f, 396, 2.2)}deg)`}}>
-        <Capa n="06_Pinares_nevados_izquierda" />
-      </div>
-      {/* trazos dorados: brillo que los recorre y sus destellos titilan */}
-      <Capa n="07_Trazos_y_destellos_dorados_nieve" />
-      <Barrido n="07_Trazos_y_destellos_dorados_nieve" p={tw(lf, [150, 230], [0, 1], ease.inOut)} fuerza={0.95} ancho={8} />
-      <Chispas puntos={CAPAS['07_Trazos_y_destellos_dorados_nieve_puntos'] as unknown as number[][]} semilla={1} />
-      <Capa n="08_Trazos_y_destellos_dorados_cielo" />
-      <Barrido n="08_Trazos_y_destellos_dorados_cielo" p={tw(lf, [100, 180], [0, 1], ease.inOut)} fuerza={0.95} ancho={8} />
-      <Chispas puntos={CAPAS['08_Trazos_y_destellos_dorados_cielo_puntos'] as unknown as number[][]} semilla={7} />
-      {/* estrella: late, gira apenas y destella en cada frase */}
-      <div style={{position: 'absolute', inset: 0, transformOrigin: `${ex + ew * 0.5}px ${ey + eh * 0.49}px`, transform: `scale(${0.95 + 0.08 * estrella}) rotate(${2 * onda(f, 440)}deg)`}}>
-        <div style={{position: 'absolute', left: ex + ew * 0.5 - 90, top: ey + eh * 0.49 - 90, width: 180, height: 180, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,226,140,${0.35 + 0.3 * estrella}) 0%, rgba(255,214,110,0) 65%)`}} />
-        <Capa n="09_Estrella_de_Navidad" />
-        <Barrido n="09_Estrella_de_Navidad" p={tw(lf, [70, 110], [0, 1], ease.inOut)} fuerza={0.9} />
-      </div>
-      <Destello x={ex + ew * 0.5} y={ey + eh * 0.49} s={46} a={interpolate(lf, [86, 94, 118], [0, 1, 0], clamp)} color="#FFF3C4" />
-      {/* West */}
-      <div style={{position: 'absolute', inset: 0, transformOrigin: `${pieX}px ${pieY}px`, transform: `rotate(${0.9 * onda(f, 180)}deg) scaleY(${1 + 0.008 * onda(f, 90)})`}}>
-        <div style={{position: 'absolute', inset: 0, transformOrigin: `${manoX}px ${manoY}px`, transform: `rotate(${saludo}deg)`}}>
-          <Capa n="caracal_mano" />
+      <div style={capa(0.4)}>
+        <Img src={staticFile('universidad/fondo.jpg')} style={{position: 'absolute', inset: 0, width: W, height: H}} />
+        {/* acuarela del cielo: entra como mancha desde la esquina y luego respira */}
+        <div style={{position: 'absolute', inset: 0, transformOrigin: '0px 0px', transform: `scale(${1.015 + 0.015 * onda(f, 720)}) translateX(${6 * onda(f, 1080, 1)}px)`, opacity: Math.min(1, cielo * 1.4), WebkitMaskImage: mascaraDiag(cielo), maskImage: mascaraDiag(cielo)}}>
+          <Capa n="02_Acuarela_azul_cielo_superior" />
         </div>
-        <Capa n="caracal_cuerpo" />
+        <Rayos cx={ecx} cy={ecy} a={0.55 * llegaEstrella * (0.7 + 0.3 * estrella)} r={560} />
       </div>
-      <BrillosNieve />
-      {/* logo con brillo que lo recorre */}
-      <Capa n="18_Logo_de_Universidad_Westhill" />
-      <Barrido n="18_Logo_de_Universidad_Westhill" p={logoBrillo} fuerza={0.8} />
+      {/* luz suave que respira al centro (más fuerte en la intro, detrás del logo) */}
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, rgba(255,250,240,0.55) 0%, rgba(255,250,240,0) 55%)', opacity: 0.6 + 0.4 * onda(f, 360)}} />
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 46%, rgba(255,228,160,0.85) 0%, rgba(255,236,190,0.35) 22%, rgba(255,240,210,0) 48%)', opacity: brilloIntro}} />
+      {enIntro && <Rayos cx={W / 2} cy={500} a={interpolate(f, [30, 90, 190, 240], [0, 0.8, 0.8, 0], clamp)} r={760} />}
+      <Nieve n={45} tam={[3, 5]} periodos={[720, 864, 1080]} desenfoque={1} alfa={0.8} semilla={1} />
+      <Polvo />
+      {/* sierras: suben en la intro; luego paralaje lento */}
+      <div style={capa(0.7)}>
+        <div style={{position: 'absolute', inset: 0, transform: `translateX(${10 * onda(f, 1440)}px) translateY(${(1 - sierras) * 160}px) scale(1.012)`, transformOrigin: '50% 100%', opacity: sierras}}>
+          <Capa n="03_Sierras_y_valle_en_acuarela" />
+        </div>
+      </div>
+      <div style={capa(1)}>
+        <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - nieveFrente) * 160}px)`, opacity: Math.min(1, nieveFrente * 1.5)}}>
+          <Capa n="04_Nieve_primer_plano" />
+        </div>
+        <Neblina />
+        {/* pinos: crecen desde su base en la intro y se mecen */}
+        <div style={{position: 'absolute', inset: 0, transformOrigin: '1720px 900px', transform: `skewX(${0.8 * onda(f, 432, 0.5)}deg) scale(${rebote(pinoDer)})`}}>
+          <Capa n="05_Pinares_nevados_derecha" />
+        </div>
+        <div style={{position: 'absolute', inset: 0, transformOrigin: '220px 935px', transform: `skewX(${0.8 * onda(f, 432, 2.2)}deg) scale(${rebote(pinoIzq)})`}}>
+          <Capa n="06_Pinares_nevados_izquierda" />
+        </div>
+        {/* trazos dorados: se dibujan en la intro; brillo que los recorre y sus destellos titilan */}
+        <div style={{position: 'absolute', inset: 0, WebkitMaskImage: mascaraX(trazosNieve), maskImage: mascaraX(trazosNieve)}}>
+          <Capa n="07_Trazos_y_destellos_dorados_nieve" />
+          <Barrido n="07_Trazos_y_destellos_dorados_nieve" p={enIntro ? tw(f, [300, 356], [0, 1]) : tw(lf, [150, 230], [0, 1], ease.inOut)} fuerza={0.95} ancho={8} />
+          <Chispas puntos={CAPAS['07_Trazos_y_destellos_dorados_nieve_puntos'] as unknown as number[][]} semilla={1} />
+        </div>
+      </div>
+      <div style={capa(0.5)}>
+        <div style={{position: 'absolute', inset: 0, WebkitMaskImage: mascaraX(trazosCielo), maskImage: mascaraX(trazosCielo)}}>
+          <Capa n="08_Trazos_y_destellos_dorados_cielo" />
+          <Barrido n="08_Trazos_y_destellos_dorados_cielo" p={enIntro ? tw(f, [290, 350], [0, 1]) : tw(lf, [100, 180], [0, 1], ease.inOut)} fuerza={0.95} ancho={8} />
+          <Chispas puntos={CAPAS['08_Trazos_y_destellos_dorados_cielo_puntos'] as unknown as number[][]} semilla={7} />
+        </div>
+        {/* estrella: llega girando en la intro; late, gira apenas y destella en cada frase */}
+        <div style={{position: 'absolute', inset: 0, transformOrigin: `${ecx}px ${ecy}px`, transform: `translate(${(1 - llegaEstrella) * 260}px, ${-(1 - llegaEstrella) * 180}px) scale(${(0.95 + 0.08 * estrella) * (0.3 + 0.7 * llegaEstrella)}) rotate(${2 * onda(f, 432) + (1 - llegaEstrella) * 300}deg)`, opacity: Math.min(1, llegaEstrella * 2)}}>
+          <div style={{position: 'absolute', left: ecx - 90, top: ecy - 90, width: 180, height: 180, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,226,140,${0.35 + 0.3 * estrella}) 0%, rgba(255,214,110,0) 65%)`}} />
+          <Capa n="09_Estrella_de_Navidad" />
+          <Barrido n="09_Estrella_de_Navidad" p={enIntro ? 0 : tw(lf, [70, 110], [0, 1], ease.inOut)} fuerza={0.9} />
+        </div>
+        <Destello x={ecx} y={ecy} s={56} a={enIntro ? interpolate(f, [298, 306, 330], [0, 1, 0], clamp) : interpolate(lf, [86, 94, 118], [0, 1, 0], clamp)} color="#FFF3C4" />
+        {!enIntro && <Fugaz t={lf - 200} />}
+      </div>
+      {/* West */}
+      <div style={capa(1.1)}>
+        <div style={{position: 'absolute', inset: 0, transform: `translateY(${yWest}px)`, opacity: west > 0 ? 1 : 0}}>
+          <div style={{position: 'absolute', inset: 0, transformOrigin: `${pieX}px ${pieY}px`, transform: `rotate(${0.9 * onda(f, 180)}deg) scaleY(${1 + 0.008 * onda(f, 90)})`}}>
+            <div style={{position: 'absolute', inset: 0, transformOrigin: `${manoX}px ${manoY}px`, transform: `rotate(${saludo}deg)`}}>
+              <Capa n="caracal_mano" />
+            </div>
+            <Capa n="caracal_cuerpo" />
+          </div>
+        </div>
+        <div style={{opacity: escena}}>
+          <BrillosNieve />
+        </div>
+      </div>
+      {/* logo: intro al centro o fijo arriba con brillo que lo recorre */}
+      {enIntro ? (
+        <LogoIntro f={f} />
+      ) : (
+        <div style={{position: 'absolute', inset: 0, opacity: logoFijo ? 1 : logoSale, transform: `translateY(${(1 - logoSale) * -20}px)`}}>
+          <Capa n="18_Logo_de_Universidad_Westhill" />
+          <Barrido n="18_Logo_de_Universidad_Westhill" p={logoBrillo} fuerza={0.8} />
+        </div>
+      )}
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 46%, rgba(255,248,225,0.95) 0%, rgba(255,240,200,0.5) 25%, rgba(255,240,200,0) 55%)', opacity: flash}} />
+      {enIntro && <Estallido t={f - 124} cx={W / 2} cy={500} n={70} fuerza={420} semilla={11} />}
+      {enIntro && <Estallido t={f - 304} cx={ecx} cy={ecy} n={26} fuerza={140} semilla={77} />}
       {/* texto */}
-      {frase === null ? <TituloOriginal lf={lf} /> : <Frase texto={frase} lf={lf} />}
-      <BrillosTexto lf={lf} />
-      <Capa n="14_Firma_Universidad_Westhill" />
-      <Capa n="11_Filete_dorado_izquierdo" style={{transformOrigin: '100% 50%', transform: `scaleX(${0.75 + 0.25 * tw(lf, [16, 46], [0, 1], ease.out)})`}} />
-      <Capa n="10_Filete_dorado_derecho" style={{transformOrigin: '0% 50%', transform: `scaleX(${0.75 + 0.25 * tw(lf, [16, 46], [0, 1], ease.out)})`}} />
+      {frase === null && <TituloOriginal lf={lf} />}
+      {typeof frase === 'string' && <Frase texto={frase} lf={lf} />}
+      {!enIntro && <Rafaga lf={lf} />}
+      {!enIntro && <BrillosTexto lf={lf} />}
+      {!enIntro && frase !== null && <Estallido t={lf - 40} cx={W / 2} cy={445} n={22} fuerza={260} semilla={idx * 31} />}
+      <div style={{position: 'absolute', inset: 0, opacity: firma, transform: `translateY(${(1 - firma) * 14}px)`}}>
+        <Capa n="14_Firma_Universidad_Westhill" />
+        <Capa n="11_Filete_dorado_izquierdo" style={{transformOrigin: '100% 50%', transform: `scaleX(${enIntro ? firma : 0.75 + 0.25 * tw(lf, [16, 46], [0, 1], ease.out)})`}} />
+        <Capa n="10_Filete_dorado_derecho" style={{transformOrigin: '0% 50%', transform: `scaleX(${enIntro ? firma : 0.75 + 0.25 * tw(lf, [16, 46], [0, 1], ease.out)})`}} />
+      </div>
       {/* nieve del frente */}
-      <Nieve n={60} tam={[4, 7]} periodos={[440, 495, 660]} desenfoque={0} alfa={1} semilla={200} cristales={0.3} />
-      <Nieve n={14} tam={[9, 14]} periodos={[330, 360, 396]} desenfoque={2.5} alfa={0.85} semilla={500} />
+      <Nieve n={60} tam={[4, 7]} periodos={[432, 480, 540]} desenfoque={0} alfa={1} semilla={200} cristales={0.3} />
+      <Nieve n={14} tam={[9, 14]} periodos={[288, 360, 432]} desenfoque={2.5} alfa={0.85} semilla={500} />
       {/* viñeta fría muy suave */}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(30,60,100,0.14) 100%)', pointerEvents: 'none'}} />
     </AbsoluteFill>
