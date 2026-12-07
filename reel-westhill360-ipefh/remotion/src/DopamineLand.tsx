@@ -235,7 +235,7 @@ const PALABRAS_SENTIDOS: {p: string; c: string; multi?: boolean}[] = [
 const TextoSentidos: React.FC = () => (
   <>
     <Bloque top={320}>
-      <Frase texto="Despertamos la *curiosidad* con" at={6} hasta={236} estilo={SERIF} paso={3} />
+      <Frase texto="Despertamos la *curiosidad* con" at={6} hasta={236} estilo={SERIF} paso={3} color={CIAN} />
     </Bloque>
     {PALABRAS_SENTIDOS.map(({p, c, multi}, i) => (
       <Bloque key={p} top={1240}>
