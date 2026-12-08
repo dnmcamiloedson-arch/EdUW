@@ -7,8 +7,7 @@ import {F, ease, tw} from './theme';
 // Reel (9:16, ~61 s): Westhill Institute — torneo de ajedrez con niños de otras escuelas. Colorido (es para niños).
 // Textos en inglés; la voz en off la graba el equipo de la escuela (aquí sólo va el guion como texto en pantalla
 // y la música; cuando llegue la voz se ajustan las duraciones de SEGMENTOS a sus frases).
-// Música original jazz-funk juguetona (sfx/generar_musica_funk.py):
-//   python3 sfx/generar_musica_funk.py remotion/public/ajedrez/musica.wav 61.4 58.1 5.5 9.5,24.5,38.2,47.2
+// Sin música (a pedido): sólo efectos, los ref_* del video de referencia que pasó el equipo.
 // Transición entre bloques: un tablero de colores que se voltea casilla por casilla.
 // El nombre "Wildcats Chess Tournament" sale de la sudadera oficial (ASOMEX · Westhill Institute): POR CONFIRMAR.
 // Clips en public/ajedrez (a01 = apretón de manos, IMG_54xx reescalados a 1080x1920), equipo.jpg = foto del equipo.
@@ -178,8 +177,13 @@ const Sticker: React.FC<{texto: string; at: number; hasta: number; size: number;
   const f = useCurrentFrame();
   const s = tw(f, [hasta - 8, hasta], [0, 1], ease.in);
   let k = 0;
+  const nPal = texto.split(/[ |]/).filter(Boolean).length;
   return (
     <div style={{position: 'absolute', left: 50, right: 50, top, textAlign: 'center', opacity: 1 - s, transform: `scale(${1 - 0.1 * s})`}}>
+      {/* un "tap" por cada palabra que rebota */}
+      {Array.from({length: nPal}).map((_, i) => (
+        <Sfx key={`s${i}`} at={at + i * paso + 2} name="ref_tap" volume={0.55} />
+      ))}
       {texto.split('|').map((linea, li) => (
         <div key={li} style={{lineHeight: 1.05}}>
           {linea.split(' ').map((p, i) => {
@@ -218,6 +222,8 @@ const Pildora: React.FC<{texto: string; at: number; hasta: number; color: string
   const brillo = l >= 14 && ciclo < 18 ? ciclo / 18 : -1;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center', opacity: Math.min(1, q * 1.5) * (1 - s)}}>
+      <Sfx at={at} name="ref_swoosh_short" volume={0.32} />
+      <Sfx at={at + 4} name="ref_click_x2" volume={0.5} />
       <div style={{position: 'relative', display: 'inline-block', transform: `translateY(${flota}px) scale(${q * (1 + 0.03 * Math.sin(l / 8)) * (1 - 0.6 * s)}) rotate(${giro}deg)`}}>
         <div style={{position: 'relative', overflow: 'hidden', padding: `${size * 0.32}px ${size * 0.8}px`, borderRadius: 80, border: '5px solid #fff', background: `linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 52%), ${color}`, boxShadow: `0 6px 0 ${MARINO}, 0 12px 0 rgba(20,35,60,0.55), 0 22px 30px rgba(0,0,0,0.35)`}}>
           {texto.split('').map((c, i) => {
@@ -400,6 +406,8 @@ const TEXTOS: Record<string, React.FC> = {
           if (f < a || f > a + 41) return null;
           return (
             <div key={p} style={{position: 'absolute', left: 0, right: 0, top: 1200, textAlign: 'center', opacity: Math.min(1, Math.max(0, q) * 1.5) * (1 - s)}}>
+              <Sfx at={a} name="ref_digital" volume={0.45} />
+              <Sfx at={a + 2} name="ref_tap" volume={0.6} />
               <span style={{display: 'inline-block', padding: '8px 44px', borderRadius: 30, background: c, fontFamily: F.wrap, fontWeight: 900, fontSize: 130, color: '#fff', boxShadow: `0 12px 0 ${MARINO}`, transform: `scale(${Math.max(0, q) * (1 + 0.6 * s)}) rotate(${(i - 1) * 4}deg)`}}>{p}</span>
             </div>
           );
@@ -464,7 +472,7 @@ const TEXTOS: Record<string, React.FC> = {
 // ---------------------------------------------------------------------------
 // Composición
 // ---------------------------------------------------------------------------
-export const AjedrezInstitute: React.FC<{music?: boolean}> = ({music = true}) => {
+export const AjedrezInstitute: React.FC = () => {
   const cortes = SEG.slice(1).map((s) => INICIO[s.id]);
   return (
     <AbsoluteFill style={{background: MARINO}}>
@@ -495,24 +503,36 @@ export const AjedrezInstitute: React.FC<{music?: boolean}> = ({music = true}) =>
           <Tablero semilla={i} />
         </Sequence>
       ))}
-      {cortes.map((c, i) => (
-        <Sfx key={`w${i}`} at={c - 10} name="whoosh" volume={0.22} />
-      ))}
-      <Sfx at={INICIO.titulo + 14} name="pop" volume={0.4} />
-      {/* fotos: caída/giro, aterrizaje, sello (tiempos locales de Show menos XF) */}
-      {[[20, 'cae'], [148, 'gira']].map(([a], k) => (
-        <React.Fragment key={k}>
-          <Sfx at={INICIO.ganadores - XF + (a as number) - 3} name="whoosh" volume={0.3} />
-          <Sfx at={INICIO.ganadores - XF + (a as number) + 5} name="impact" volume={0.3} />
-          <Sfx at={INICIO.ganadores - XF + (a as number) + 13} name="hist_stamp" volume={0.55} />
-          <Sfx at={INICIO.ganadores - XF + (a as number) + 7} name="ding" volume={0.35} />
+      {/* efectos (los del video de referencia, sin música): tablero que se voltea en cada corte */}
+      {cortes.map((c, i) =>
+        SEG[i + 1].id === 'titulo' ? null : (
+          <React.Fragment key={`w${i}`}>
+            <Sfx at={c - 10} name={i % 2 ? 'ref_swoosh_x2' : 'ref_swoosh'} volume={0.4} />
+            <Sfx at={c - 6} name="ref_tap_x4" volume={0.45} />
+          </React.Fragment>
+        ),
+      )}
+      {/* título: carga y destello cuando gira el tablero */}
+      <Sfx at={INICIO.titulo - 30} name="ref_charge_swoosh" volume={0.5} />
+      <Sfx at={INICIO.titulo + 6} name="ref_flash_flicker" volume={0.5} />
+      {/* fotos (ganadores y equipo): caída, aterrizaje con disparo de cámara y flash, sello */}
+      {[INICIO.ganadores - XF + 20, INICIO.ganadores - XF + 148, INICIO.corazon + 166 - XF + 10].map((a, k) => (
+        <React.Fragment key={`f${k}`}>
+          <Sfx at={a - 4} name={k === 1 ? 'ref_swoosh_x2' : 'ref_swoosh'} volume={0.45} />
+          <Sfx at={a + 5} name="ref_shutter" volume={0.6} />
+          <Sfx at={a + 6} name="ref_flash_flicker" volume={0.4} />
+          <Sfx at={a + 13} name="ref_click_x2" volume={0.6} />
+          <Sfx at={a + 14} name="ref_tap" volume={0.6} />
+          <Sfx at={a + 16} name="ref_shutter_clicks" volume={0.3} />
         </React.Fragment>
       ))}
-      <Sfx at={INICIO.ganadores - XF + 138} name="whoosh" volume={0.25} />
-      <Sfx at={INICIO.corazon + 166 - XF + 10 + 5} name="impact" volume={0.25} />
-      <Sfx at={INICIO.corazon + 166 - XF + 10 + 13} name="hist_stamp" volume={0.5} />
-      <Sfx at={INICIO.cierre + 16} name="impact" volume={0.35} />
-      {music && <Audio src={staticFile('ajedrez/musica.wav')} volume={(fr) => interpolate(fr, [0, 8, AJEDREZ_FRAMES - 20, AJEDREZ_FRAMES], [0, 0.5, 0.5, 0], clamp)} />}
+      <Sfx at={INICIO.ganadores - XF + 138} name="ref_swoosh_short" volume={0.4} />
+      {/* paneo por nuestros jugadores */}
+      <Sfx at={INICIO.corazon + 2} name="ref_swoosh" volume={0.25} />
+      {/* cierre: el logo carga y aparece con destello */}
+      <Sfx at={INICIO.cierre - 18} name="ref_charge_swoosh" volume={0.45} />
+      <Sfx at={INICIO.cierre + 16} name="ref_flash_flicker" volume={0.5} />
+      <Sfx at={INICIO.cierre + 18} name="ref_shutter_clicks" volume={0.35} />
     </AbsoluteFill>
   );
 };

@@ -55,30 +55,30 @@ export const Root: React.FC = () => (
     <Composition id="Visita2" component={ReelVisita2} durationInFrames={REEL2_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: 'fondo' as const}} />
     <Composition id="Visita2MusicaOriginal" component={ReelVisita2} durationInFrames={REEL2_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: 'original' as const}} />
     <Composition id="Visita2SinMusica" component={ReelVisita2} durationInFrames={REEL2_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: 'ninguna' as const}} />
-    <Composition id="FlyOver" component={FlyOverStory} durationInFrames={FLYOVER_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="FlyOver" component={FlyOverStory} durationInFrames={FLYOVER_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="FlyOverSinMusica" component={FlyOverStory} durationInFrames={FLYOVER_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="VotoMujer" component={VotoMujer} durationInFrames={VOTO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="VotoMujer" component={VotoMujer} durationInFrames={VOTO_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="VotoMujerSinMusica" component={VotoMujer} durationInFrames={VOTO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="DiaMedico" component={DiaMedico} durationInFrames={MEDICO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="DiaMedico" component={DiaMedico} durationInFrames={MEDICO_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="DiaMedicoSinMusica" component={DiaMedico} durationInFrames={MEDICO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="Medico3Palabras" component={Medico3Palabras} durationInFrames={M3P_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="Medico3Palabras" component={Medico3Palabras} durationInFrames={M3P_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="Medico3PalabrasSinMusica" component={Medico3Palabras} durationInFrames={M3P_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="Titanic" component={Titanic} durationInFrames={TITANIC_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="Titanic" component={Titanic} durationInFrames={TITANIC_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="TitanicSinMusica" component={Titanic} durationInFrames={TITANIC_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="OfrendasDebate" component={OfrendasDebate} durationInFrames={OFRENDAS_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="OfrendasDebate" component={OfrendasDebate} durationInFrames={OFRENDAS_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="OfrendasDebateSinMusica" component={OfrendasDebate} durationInFrames={OFRENDAS_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="Tdah" component={Tdah} durationInFrames={TDAH_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="Tdah" component={Tdah} durationInFrames={TDAH_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="TdahSinMusica" component={Tdah} durationInFrames={TDAH_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="Vacunacion" component={Vacunacion} durationInFrames={VACUNA_FRAMES} fps={FPS} width={VAC_W} height={VAC_H} defaultProps={{music: true}} />
+    <Composition id="Vacunacion" component={Vacunacion} durationInFrames={VACUNA_FRAMES} fps={FPS} width={VAC_W} height={VAC_H} />
     <Composition id="VacunacionHistoria" component={Vacunacion} durationInFrames={VACUNA_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true, historia: true}} />
-    <Composition id="DiaMuertos" component={DiaMuertos} durationInFrames={MUERTOS_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="VacunacionB" component={VacunacionB} durationInFrames={VACUNA_B_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="VacunacionYa" component={VacunacionYa} durationInFrames={VACUNA_YA_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="VacunacionUltimas" component={VacunacionUltimas} durationInFrames={VACUNA_8_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="MuseoChocolate" component={MuseoChocolate} durationInFrames={CHOCO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="DiaMuertos" component={DiaMuertos} durationInFrames={MUERTOS_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="VacunacionB" component={VacunacionB} durationInFrames={VACUNA_B_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="VacunacionYa" component={VacunacionYa} durationInFrames={VACUNA_YA_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="VacunacionUltimas" component={VacunacionUltimas} durationInFrames={VACUNA_8_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="MuseoChocolate" component={MuseoChocolate} durationInFrames={CHOCO_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="CenaInstitute" component={CenaInstitute} durationInFrames={CENA_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="CortinillaInstitute" component={CortinillaInstitute} durationInFrames={CORTINILLA_FRAMES} fps={FPS} width={1920} height={1080} />
-    <Composition id="AjedrezInstitute" component={AjedrezInstitute} durationInFrames={AJEDREZ_FRAMES} fps={FPS} width={1080} height={1920} defaultProps={{music: true}} />
+    <Composition id="AjedrezInstitute" component={AjedrezInstitute} durationInFrames={AJEDREZ_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="CortinillaUniversidad" component={CortinillaUniversidad} durationInFrames={CORTINILLA_UW_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="WrappedTeaser" component={WrappedTeaser} durationInFrames={WTEASER_FRAMES} fps={FPS} width={WRAPPED_SP_W} height={TEASER_H} />
     <Composition id="WrappedSPPreview" component={WrappedSPPreview} durationInFrames={WRAPPED_SP_FRAMES} fps={FPS} width={WRAPPED_SP_W} height={WRAPPED_SP_H} />
@@ -89,27 +89,27 @@ export const Root: React.FC = () => (
     {DIAPOSITIVAS.map((d) => (
       <Composition key={d.id} id={d.id} component={d.c} durationInFrames={d.dur} fps={FPS} width={WRAPPED_W} height={WRAPPED_H} />
     ))}
-    <Composition id="RecapNoviembre" component={RecapNoviembre} durationInFrames={RECAP_NOV_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="NavidadCaracal" component={NavidadCaracal} durationInFrames={NAVIDAD_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="ExpWesthillRecap" component={ExpWesthillRecap} durationInFrames={EXPW_RECAP_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="ExpWesthillReel" component={ExpWesthillReel} durationInFrames={EXPW_REEL_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="RecapNoviembre" component={RecapNoviembre} durationInFrames={RECAP_NOV_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="NavidadCaracal" component={NavidadCaracal} durationInFrames={NAVIDAD_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="ExpWesthillRecap" component={ExpWesthillRecap} durationInFrames={EXPW_RECAP_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="ExpWesthillReel" component={ExpWesthillReel} durationInFrames={EXPW_REEL_FRAMES} fps={FPS} width={W} height={H} />
     {Object.keys(HISTORIAS).map((id) => (
       <Composition key={id} id={`ExpW-${id}`} component={HistoriaExpW} durationInFrames={historiaFrames(id)} fps={FPS} width={W} height={H} defaultProps={{id, music: true}} />
     ))}
-    <Composition id="Mystika" component={Mystika} durationInFrames={MYSTIKA_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="DopamineLand" component={DopamineLand} durationInFrames={DOPAMINE_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="Gastronomica" component={Gastronomica} durationInFrames={GASTRO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="MuseoBanxico" component={MuseoBanxico} durationInFrames={BANXICO_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="Mystika" component={Mystika} durationInFrames={MYSTIKA_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="DopamineLand" component={DopamineLand} durationInFrames={DOPAMINE_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="Gastronomica" component={Gastronomica} durationInFrames={GASTRO_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="MuseoBanxico" component={MuseoBanxico} durationInFrames={BANXICO_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="PlacaComaem" component={PlacaComaem} durationInFrames={PLACA_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="PlacaComaemVoz" component={PlacaComaemVoz} durationInFrames={PLACA_VOZ_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="GrabacionNoticia" component={GrabacionNoticia} durationInFrames={GRAB_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="BusquedaGoogle" component={BusquedaGoogle} durationInFrames={BUSQUEDA_FRAMES} fps={FPS} width={W} height={H} />
-    <Composition id="RecapOctubre" component={RecapOctubre} durationInFrames={RECAP_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="RecapOctubre" component={RecapOctubre} durationInFrames={RECAP_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="RecapOctubreSinMusica" component={RecapOctubre} durationInFrames={RECAP_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
-    <Composition id="RecapTeaser" component={RecapTeaser} durationInFrames={TEASER_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
+    <Composition id="RecapTeaser" component={RecapTeaser} durationInFrames={TEASER_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="RecapPortada" component={RecapPortada} durationInFrames={1} fps={FPS} width={W} height={H} />
-    <Composition id="RecapTeaserB" component={RecapTeaserB} durationInFrames={TEASER_B_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: true}} />
-    <Composition id="Graduacion" component={Graduacion} durationInFrames={GRAD_FRAMES} fps={FPS} width={GRAD_W} height={GRAD_H} defaultProps={{music: true}} />
+    <Composition id="RecapTeaserB" component={RecapTeaserB} durationInFrames={TEASER_B_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="Graduacion" component={Graduacion} durationInFrames={GRAD_FRAMES} fps={FPS} width={GRAD_W} height={GRAD_H} />
     <Composition id="GradVertical" component={GradVertical} durationInFrames={GRADV_FRAMES} fps={FPS} width={GRADV_W} height={GRADV_H} />
     <Composition id="GradTrailer" component={GradTrailer} durationInFrames={GRADV_TRAILER_FRAMES} fps={FPS} width={GRADV_W} height={GRADV_H} />
     <Composition id="GradVertical2" component={GradVertical} durationInFrames={gradvFrames('v2')} fps={FPS} width={GRADV_W} height={GRADV_H} defaultProps={{pista: 'v2' as const}} />
@@ -117,7 +117,7 @@ export const Root: React.FC = () => (
     <Composition id="Comaem" component={Comaem} durationInFrames={COMAEM_FRAMES} fps={FPS} width={COMAEM_W} height={COMAEM_H} />
     <Composition id="ComaemSub" component={Comaem} durationInFrames={COMAEM_FRAMES} fps={FPS} width={COMAEM_W} height={COMAEM_H} defaultProps={{subtitulos: true}} />
     <Composition id="CongresoDerecho" component={CongresoDerecho} durationInFrames={CONGRESO_FRAMES} fps={FPS} width={1080} height={1920} />
-    <Composition id="OpinionCongreso" component={OpinionCongreso} durationInFrames={OPINION_FRAMES} fps={FPS} width={1080} height={1920} defaultProps={{music: true}} />
+    <Composition id="OpinionCongreso" component={OpinionCongreso} durationInFrames={OPINION_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Historia3-Cornhole" component={CornholeStory} durationInFrames={CORNHOLE_FRAMES} fps={FPS} width={W} height={H} />
     {CHAPTERS.map((c) => (
       <Composition
