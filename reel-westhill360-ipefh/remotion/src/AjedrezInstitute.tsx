@@ -35,7 +35,7 @@ const SEG: {id: string; tomas: Toma[]}[] = [
   {id: 'tablero', tomas: [{n: 'IMG_5474', desde: 0, dur: 66}, {n: 'IMG_5483', desde: 0.5, dur: 60}, {n: 'IMG_5512', desde: 1.0, dur: 66}]},
   {id: 'valores', tomas: [{n: 'IMG_5511', desde: 0, dur: 45}, {n: 'IMG_5513', desde: 0.5, dur: 45}, {n: 'IMG_5514', desde: 0.3, dur: 45}]},
   {id: 'leccion', tomas: [{n: 'IMG_5488', desde: 3.8, dur: 84}]},
-  {id: 'ganadores', tomas: [{n: 'ganadores1', desde: 0, dur: 135, foto: true}, {n: 'ganadores2', desde: 0, dur: 135, foto: true}]},
+  {id: 'ganadores', tomas: [{n: 'ganadores', desde: 0, dur: 270}]},
   // 5455 es horizontal (salen todos): paneo de izquierda a derecha en cámara lenta para ver a cada jugador
   {id: 'corazon', tomas: [{n: 'IMG_5455_ancho', desde: 0, dur: 166, rate: 0.6, pan: true}, {n: 'equipo', desde: 0, dur: 156, foto: true}]},
   {id: 'cierre', tomas: []},
@@ -75,6 +75,13 @@ const Clip: React.FC<{t: Toma; entra: boolean}> = ({t, entra}) => {
   const o = entra ? tw(f, [0, XF], [0, 1], ease.inOut) : 1;
   const estilo: React.CSSProperties = {width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, filter: 'saturate(1.25) contrast(1.06) brightness(1.03)'};
   const giro = t.n === 'ganadores2' ? 2 : -2;
+  if (t.n === 'ganadores' || t.n === 'equipo') {
+    return (
+      <AbsoluteFill style={{opacity: o}}>
+        {t.n === 'ganadores' ? <Show fotos={SHOW_GANADORES} sello="WINNERS!" /> : <Show fotos={SHOW_EQUIPO} sello="GO TEAM!" />}
+      </AbsoluteFill>
+    );
+  }
   if (t.pan) {
     // video 16:9 a lo alto del reel (1920 → 3413 de ancho) y se recorre de izquierda a derecha
     const ancho = (H * 16) / 9;
@@ -192,17 +199,147 @@ const Sticker: React.FC<{texto: string; at: number; hasta: number; size: number;
   );
 };
 
-/** etiqueta tipo píldora de color */
-const Pildora: React.FC<{texto: string; at: number; hasta: number; color: string; top: number}> = ({texto, at, hasta, color, top}) => {
+/** destellos ✦ que titilan */
+const Destello: React.FC<{x: number; y: number; t: number; size?: number; color?: string}> = ({x, y, t, size = 40, color = '#fff'}) => {
+  const k = Math.max(0, Math.sin(t / 5));
+  return <div style={{position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, lineHeight: `${size}px`, textAlign: 'center', fontFamily: 'DejaVu Sans', fontSize: size, color, opacity: k, transform: `scale(${0.4 + 0.8 * k}) rotate(${t * 4}deg)`, textShadow: `0 0 12px ${color}`}}>✦</div>;
+};
+
+/** etiqueta tipo píldora: entra girando con rebote, letras que saltan una por una, flota, brillo que la cruza y destellos */
+const Pildora: React.FC<{texto: string; at: number; hasta: number; color: string; top: number; size?: number}> = ({texto, at, hasta, color, top, size = 44}) => {
   const f = useCurrentFrame();
-  const q = rebote(f - at);
-  const s = tw(f, [hasta - 8, hasta], [0, 1], ease.in);
+  const l = f - at;
+  if (l < 0 || f > hasta) return null;
+  const q = Math.max(0, rebote(l));
+  const s = tw(f, [hasta - 10, hasta], [0, 1], ease.in);
+  const flota = Math.sin(l / 11) * 7;
+  const giro = -3 + Math.sin(l / 17) * 2.5 - (1 - q) * 30 + s * 25;
+  const ciclo = (l - 14) % 55;
+  const brillo = l >= 14 && ciclo < 18 ? ciclo / 18 : -1;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center', opacity: Math.min(1, Math.max(0, q) * 1.5) * (1 - s)}}>
-      <span style={{display: 'inline-block', padding: '14px 34px', borderRadius: 60, background: color, color: '#fff', fontFamily: F.wrap, fontWeight: 900, fontSize: 40, letterSpacing: 3, boxShadow: `0 8px 0 ${MARINO}`, transform: `scale(${Math.max(0, q)}) rotate(-3deg)`}}>{texto}</span>
+    <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center', opacity: Math.min(1, q * 1.5) * (1 - s)}}>
+      <div style={{position: 'relative', display: 'inline-block', transform: `translateY(${flota}px) scale(${q * (1 + 0.03 * Math.sin(l / 8)) * (1 - 0.6 * s)}) rotate(${giro}deg)`}}>
+        <div style={{position: 'relative', overflow: 'hidden', padding: `${size * 0.32}px ${size * 0.8}px`, borderRadius: 80, border: '5px solid #fff', background: `linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 52%), ${color}`, boxShadow: `0 6px 0 ${MARINO}, 0 12px 0 rgba(20,35,60,0.55), 0 22px 30px rgba(0,0,0,0.35)`}}>
+          {texto.split('').map((c, i) => {
+            const r = Math.max(0, rebote(l - 5 - i * 1.3));
+            const ola = Math.sin((l - i * 2.2) / 6) * 4 * q;
+            return (
+              <span key={i} style={{display: 'inline-block', fontFamily: F.wrap, fontWeight: 900, fontSize: size, letterSpacing: size * 0.06, color: '#fff', textShadow: `0 ${size * 0.08}px 0 rgba(20,35,60,0.45)`, opacity: Math.min(1, r * 1.5), transform: `translateY(${(1 - r) * 40 + ola}px) scale(${0.3 + 0.7 * r})`}}>
+                {c === ' ' ? '\u00A0' : c}
+              </span>
+            );
+          })}
+          {brillo >= 0 && <div style={{position: 'absolute', top: -20, bottom: -20, left: `${-30 + brillo * 160}%`, width: '22%', background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 100%)', transform: 'skewX(-20deg)'}} />}
+        </div>
+        <Destello x={-6} y={-4} t={l} size={size * 0.9} color={AMARILLO} />
+        <Destello x={-14 + 0} y={size * 1.7} t={l + 9} size={size * 0.55} />
+        <div style={{position: 'absolute', right: -size * 0.3, top: -size * 0.3}}><Destello x={0} y={0} t={l + 16} size={size * 0.8} color="#fff" /></div>
+        <div style={{position: 'absolute', right: -size * 0.5, bottom: -size * 0.2}}><Destello x={0} y={0} t={l + 4} size={size * 0.6} color={AMARILLO} /></div>
+      </div>
     </div>
   );
 };
+
+/** fotos con entrada producida: cae/gira con rebote, aterriza con flash, sacudida, estallido de estrellas y sello dorado;
+ *  rayos de luz girando detrás, brillo que cruza la foto y salida en barrido para dar paso a la siguiente */
+type FotoShow = {n: string; pos: string; entra: 'cae' | 'gira'; at: number; sale?: number; ratio?: number};
+const RATIO = 1.45;
+const CW = 1000;
+const CH = CW / RATIO;
+const CY = 560;
+const Sello: React.FC<{l: number; texto: string}> = ({l, texto}) => {
+  if (l < 0) return null;
+  const e = tw(l, [0, 6], [0, 1], ease.in);
+  const z = 3 - 2 * e + (l > 6 ? 0.12 * Math.exp(-(l - 6) / 4) * Math.sin((l - 6) * 1.4) : 0);
+  return (
+    <div style={{position: 'absolute', right: 6, top: -110, width: 210, height: 210, borderRadius: '50%', opacity: e, transform: `scale(${z}) rotate(${-40 + 28 * e + Math.sin(l / 14) * 3}deg)`, background: 'radial-gradient(circle at 35% 30%, #FFF3B0 0%, #FFC83D 45%, #E09A12 100%)', boxShadow: `0 8px 0 #B8730A, 0 18px 30px rgba(0,0,0,0.4)`, border: '6px solid #fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
+      <div style={{position: 'absolute', inset: 12, borderRadius: '50%', border: `4px dashed ${MARINO}`, opacity: 0.5}} />
+      <div style={{fontFamily: 'DejaVu Sans', fontSize: 40, color: MARINO, lineHeight: 1}}>★ ★ ★</div>
+      <div style={{fontFamily: F.wrap, fontWeight: 900, fontSize: texto.length > 7 ? 34 : 42, color: MARINO, letterSpacing: 1, lineHeight: 1.1, marginTop: 6}}>{texto}</div>
+    </div>
+  );
+};
+const Show: React.FC<{fotos: FotoShow[]; sello: string}> = ({fotos, sello}) => {
+  const f = useCurrentFrame();
+  // foto activa para el fondo
+  let act = 0;
+  fotos.forEach((p, i) => {
+    if (f >= p.at - 4) act = i;
+  });
+  const cx = W / 2;
+  const cy = CY + CH / 2;
+  return (
+    <AbsoluteFill style={{background: MARINO, overflow: 'hidden'}}>
+      <Img src={staticFile(`ajedrez/${fotos[act].n}.jpg`)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', filter: 'blur(34px) saturate(1.4) brightness(0.7)', transform: 'scale(1.25)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 48%, rgba(255,200,61,0.0) 0%, rgba(20,35,60,0.55) 75%)'}} />
+      {/* rayos de luz girando */}
+      <div style={{position: 'absolute', left: cx - 1500, top: cy - 1500, width: 3000, height: 3000, borderRadius: '50%', background: `repeating-conic-gradient(rgba(255,214,90,0.30) 0deg 7deg, rgba(255,255,255,0) 7deg 15deg)`, transform: `rotate(${f * 0.5}deg)`, WebkitMaskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.6) 25%, rgba(0,0,0,0) 55%)', maskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.6) 25%, rgba(0,0,0,0) 55%)'}} />
+      <div style={{position: 'absolute', left: cx - 700, top: cy - 700, width: 1400, height: 1400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,236,170,0.55) 0%, rgba(255,236,170,0) 60%)', opacity: 0.75 + 0.25 * Math.sin(f / 9)}} />
+      {fotos.map((p, i) => {
+        const l = f - p.at;
+        if (l < -2) return null;
+        if (p.sale !== undefined && f > p.sale + 14) return null;
+        const q = Math.max(0, rebote(l));
+        const out = p.sale !== undefined ? tw(f, [p.sale, p.sale + 13], [0, 1], ease.in) : 0;
+        const base = i % 2 ? 2.5 : -2.5;
+        let tx = 0;
+        let ty = 0;
+        let rz = base + Math.sin(l / 20) * 1.2;
+        let ry = 0;
+        let sc = 1 + 0.015 * Math.sin(l / 13);
+        if (p.entra === 'cae') {
+          ty = (1 - q) * -1400;
+          rz += (1 - q) * -35;
+        } else {
+          ry = (1 - q) * -110;
+          sc *= 0.55 + 0.45 * q;
+          tx = (1 - q) * 500;
+        }
+        tx += -1500 * out;
+        rz += -40 * out;
+        // aterrizaje
+        const L = l - 5;
+        const ch = CW / (p.ratio ?? RATIO);
+        const top = CY + (CH - ch) / 2;
+        const tiembla = L >= 0 && L < 16 ? 16 * Math.exp(-L / 4) : 0;
+        tx += tiembla * Math.sin(L * 2.3);
+        ty += tiembla * Math.cos(L * 3.1);
+        const ciclo = (L - 14) % 75;
+        const brillo = L >= 14 && ciclo < 22 ? ciclo / 22 : -1;
+        return (
+          <React.Fragment key={p.n}>
+            {/* estallido de estrellas al aterrizar */}
+            {L >= 0 && L < 26 && Array.from({length: 16}).map((_, k) => {
+              const ang = (k / 16) * Math.PI * 2 + i;
+              const d = 140 + tw(L, [0, 26], [0, 1], ease.out) * (420 + hh(k + i * 7) * 260);
+              return <div key={k} style={{position: 'absolute', left: cx + Math.cos(ang) * d * 1.15 - 30, top: cy + Math.sin(ang) * d - 30, width: 60, height: 60, textAlign: 'center', lineHeight: '60px', fontFamily: 'DejaVu Sans', fontSize: 34 + hh(k) * 30, color: COLORES[k % COLORES.length], WebkitTextStroke: '3px #fff', paintOrder: 'stroke', opacity: interpolate(L, [0, 2, 18, 26], [0, 1, 1, 0], clamp), transform: `rotate(${L * 12}deg)`}}>★</div>;
+            })}
+            <div style={{position: 'absolute', left: (W - CW) / 2, top, width: CW, height: ch, perspective: 1600, transform: `translate(${tx}px, ${ty}px)`}}>
+              <div style={{width: '100%', height: '100%', transform: `rotateY(${ry}deg) rotate(${rz}deg) scale(${sc})`, transformStyle: 'preserve-3d'}}>
+                <div style={{position: 'absolute', inset: 0, border: '16px solid #fff', borderRadius: 22, boxShadow: `16px 16px 0 ${i % 2 ? AZUL : AMARILLO}, 0 40px 70px rgba(0,0,0,0.5)`, overflow: 'hidden', background: '#fff'}}>
+                  <Img src={staticFile(`ajedrez/${p.n}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos, transform: `scale(${1.03 + 0.07 * Math.max(0, l) / 140})`, filter: 'saturate(1.2) contrast(1.05)'}} />
+                  {brillo >= 0 && <div style={{position: 'absolute', top: -60, bottom: -60, left: `${-40 + brillo * 170}%`, width: '28%', background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%)', transform: 'skewX(-18deg)'}} />}
+                </div>
+                <Sello l={L - 8} texto={sello} />
+              </div>
+            </div>
+            {/* destellos alrededor de la foto */}
+            {L >= 0 && out < 1 && [[-10, 40], [CW + 20, ch * 0.6], [CW * 0.3, ch + 30], [CW * 0.8, -20], [-20, ch - 40], [CW * 0.55, ch + 40]].map(([x, y], k) => (
+              <Destello key={k} x={(W - CW) / 2 + x + tx} y={top + y + ty} t={L + k * 11} size={44 + (k % 3) * 14} color={k % 2 ? AMARILLO : '#fff'} />
+            ))}
+            {/* flash del aterrizaje */}
+            <AbsoluteFill style={{background: '#fff', opacity: interpolate(L, [0, 1, 9], [0, 0.6, 0], clamp)}} />
+          </React.Fragment>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+const SHOW_GANADORES: FotoShow[] = [
+  {n: 'ganadores1', pos: '38% 50%', entra: 'cae', at: 20, sale: 140},
+  {n: 'ganadores2', pos: '25% 50%', entra: 'gira', at: 148},
+];
+const SHOW_EQUIPO: FotoShow[] = [{n: 'equipo', pos: '50% 50%', entra: 'cae', at: 10, ratio: 2576 / 1450}];
 
 // ---------------------------------------------------------------------------
 // Textos por bloque (guion de la voz en off)
@@ -278,11 +415,11 @@ const TEXTOS: Record<string, React.FC> = {
   ganadores: () => (
     <>
       {/* ganadores del torneo (de varias escuelas) */}
-      <Pildora texto="CONGRATULATIONS!" at={6} hasta={266} color={VERDE} top={400} />
-      <Sticker texto="And the|*winners* are..." at={14} hasta={128} size={100} color={NARANJA} top={1300} />
-      <Sticker texto="Way to go,|*champions!*" at={146} hasta={266} size={104} color={MORADO} top={1300} />
-      <Confeti at={8} />
-      <Confeti at={140} />
+      <Pildora texto="CONGRATULATIONS!" at={4} hasta={268} color={VERDE} top={330} size={52} />
+      <Sticker texto="And the|*winners* are..." at={24} hasta={128} size={92} color={NARANJA} top={1370} />
+      <Sticker texto="Way to go,|*champions!*" at={152} hasta={266} size={96} color={MORADO} top={1370} />
+      <Confeti at={17} />
+      <Confeti at={145} />
     </>
   ),
   corazon: () => (
@@ -291,8 +428,9 @@ const TEXTOS: Record<string, React.FC> = {
       <Pildora texto="MEET OUR PLAYERS!" at={4} hasta={164} color={AZUL} top={250} />
       <Sticker texto="Win or lose, they|played with *heart*" at={12} hasta={164} size={86} color={ROJO} top={1340} />
       <Pildora texto="OUR WESTHILL TEAM" at={170} hasta={320} color={ROJO} top={330} />
-      <Sticker texto="So *proud*|of you!" at={178} hasta={246} size={108} color={MORADO} top={1250} />
-      <Sticker texto="We don't just play...|we *learn* *to* *think!*" at={250} hasta={320} size={84} color={VERDE} top={1250} />
+      <Sticker texto="So *proud*|of you!" at={180} hasta={246} size={104} color={MORADO} top={1370} />
+      <Sticker texto="We don't just play...|we *learn* *to* *think!*" at={250} hasta={320} size={80} color={VERDE} top={1370} />
+      <Confeti at={175} n={40} />
     </>
   ),
   cierre: () => {
@@ -361,8 +499,18 @@ export const AjedrezInstitute: React.FC<{music?: boolean}> = ({music = true}) =>
         <Sfx key={`w${i}`} at={c - 10} name="whoosh" volume={0.22} />
       ))}
       <Sfx at={INICIO.titulo + 14} name="pop" volume={0.4} />
-      <Sfx at={INICIO.ganadores + 8} name="ding" volume={0.45} />
-      <Sfx at={INICIO.ganadores + 140} name="ding" volume={0.45} />
+      {/* fotos: caída/giro, aterrizaje, sello (tiempos locales de Show menos XF) */}
+      {[[20, 'cae'], [148, 'gira']].map(([a], k) => (
+        <React.Fragment key={k}>
+          <Sfx at={INICIO.ganadores - XF + (a as number) - 3} name="whoosh" volume={0.3} />
+          <Sfx at={INICIO.ganadores - XF + (a as number) + 5} name="impact" volume={0.3} />
+          <Sfx at={INICIO.ganadores - XF + (a as number) + 13} name="hist_stamp" volume={0.55} />
+          <Sfx at={INICIO.ganadores - XF + (a as number) + 7} name="ding" volume={0.35} />
+        </React.Fragment>
+      ))}
+      <Sfx at={INICIO.ganadores - XF + 138} name="whoosh" volume={0.25} />
+      <Sfx at={INICIO.corazon + 166 - XF + 10 + 5} name="impact" volume={0.25} />
+      <Sfx at={INICIO.corazon + 166 - XF + 10 + 13} name="hist_stamp" volume={0.5} />
       <Sfx at={INICIO.cierre + 16} name="impact" volume={0.35} />
       {music && <Audio src={staticFile('ajedrez/musica.wav')} volume={(fr) => interpolate(fr, [0, 8, AJEDREZ_FRAMES - 20, AJEDREZ_FRAMES], [0, 0.5, 0.5, 0], clamp)} />}
     </AbsoluteFill>
