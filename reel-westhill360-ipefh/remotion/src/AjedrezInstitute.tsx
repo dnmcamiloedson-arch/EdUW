@@ -7,7 +7,9 @@ import {F, ease, tw} from './theme';
 // Reel (9:16, ~61 s): Westhill Institute — torneo de ajedrez con niños de otras escuelas. Colorido (es para niños).
 // Textos en inglés; la voz en off la graba el equipo de la escuela (aquí sólo va el guion como texto en pantalla
 // y la música; cuando llegue la voz se ajustan las duraciones de SEGMENTOS a sus frases).
-// Sin música (a pedido): sólo efectos, los ref_* del video de referencia que pasó el equipo.
+// Música original jazz-funk juguetona (sfx/generar_musica_funk.py) + efectos ref_* del video de referencia que pasó el equipo:
+//   python3 sfx/generar_musica_funk.py remotion/public/ajedrez/musica.wav 61.4 58.1 5.5 9.5,24.5,38.2,47.2
+// music={false} = versión sólo efectos.
 // Transición entre bloques: un tablero de colores que se voltea casilla por casilla.
 // El nombre "Wildcats Chess Tournament" sale de la sudadera oficial (ASOMEX · Westhill Institute): POR CONFIRMAR.
 // Clips en public/ajedrez (a01 = apretón de manos, IMG_54xx reescalados a 1080x1920), equipo.jpg = foto del equipo.
@@ -472,7 +474,7 @@ const TEXTOS: Record<string, React.FC> = {
 // ---------------------------------------------------------------------------
 // Composición
 // ---------------------------------------------------------------------------
-export const AjedrezInstitute: React.FC = () => {
+export const AjedrezInstitute: React.FC<{music?: boolean}> = ({music = true}) => {
   const cortes = SEG.slice(1).map((s) => INICIO[s.id]);
   return (
     <AbsoluteFill style={{background: MARINO}}>
@@ -533,6 +535,7 @@ export const AjedrezInstitute: React.FC = () => {
       <Sfx at={INICIO.cierre - 18} name="ref_charge_swoosh" volume={0.45} />
       <Sfx at={INICIO.cierre + 16} name="ref_flash_flicker" volume={0.5} />
       <Sfx at={INICIO.cierre + 18} name="ref_shutter_clicks" volume={0.35} />
+      {music && <Audio src={staticFile('ajedrez/musica.wav')} volume={(fr) => interpolate(fr, [0, 8, AJEDREZ_FRAMES - 20, AJEDREZ_FRAMES], [0, 0.45, 0.45, 0], clamp)} />}
     </AbsoluteFill>
   );
 };
