@@ -4,11 +4,11 @@ import {Sfx} from './shots';
 import {F, ease, tw} from './theme';
 
 // ---------------------------------------------------------------------------
-// Reel (9:16, ~43 s): Westhill Institute — torneo de ajedrez con niños de otras escuelas. Colorido (es para niños).
+// Reel (9:16, ~61 s): Westhill Institute — torneo de ajedrez con niños de otras escuelas. Colorido (es para niños).
 // Textos en inglés; la voz en off la graba el equipo de la escuela (aquí sólo va el guion como texto en pantalla
 // y la música; cuando llegue la voz se ajustan las duraciones de SEGMENTOS a sus frases).
 // Música original jazz-funk juguetona (sfx/generar_musica_funk.py):
-//   python3 sfx/generar_musica_funk.py remotion/public/ajedrez/musica.wav 45.5 42.2 5.5 9.5,20.5,29.5,37.6
+//   python3 sfx/generar_musica_funk.py remotion/public/ajedrez/musica.wav 61.4 58.1 5.5 9.5,24.5,38.2,47.2
 // Transición entre bloques: un tablero de colores que se voltea casilla por casilla.
 // El nombre "Wildcats Chess Tournament" sale de la sudadera oficial (ASOMEX · Westhill Institute): POR CONFIRMAR.
 // Clips en public/ajedrez (a01 = apretón de manos, IMG_54xx reescalados a 1080x1920), equipo.jpg = foto del equipo.
@@ -26,16 +26,18 @@ const MARINO = '#14233C';
 const COLORES = [ROJO, AMARILLO, AZUL, VERDE, MORADO, NARANJA];
 const XF = 8;
 
-type Toma = {n: string; desde: number; dur: number; rate?: number; foto?: boolean};
+type Toma = {n: string; desde: number; dur: number; rate?: number; foto?: boolean; pan?: boolean};
 const SEG: {id: string; tomas: Toma[]}[] = [
   {id: 'saludo', tomas: [{n: 'a01', desde: 0, dur: 165}]},
   {id: 'titulo', tomas: [{n: 'IMG_5478', desde: 0, dur: 120}]},
-  {id: 'bienvenida', tomas: [{n: 'IMG_5459', desde: 0.5, dur: 75}, {n: 'IMG_5458', desde: 0.8, dur: 75}]},
-  {id: 'escuelas', tomas: [{n: 'IMG_5486', desde: 0.3, dur: 90}, {n: 'IMG_5488', desde: 1.0, dur: 90}]},
-  {id: 'tablero', tomas: [{n: 'IMG_5474', desde: 0, dur: 72}, {n: 'IMG_5483', desde: 0.5, dur: 66}, {n: 'IMG_5478', desde: 2.6, dur: 66}]},
-  {id: 'valores', tomas: [{n: 'IMG_5490', desde: 0, dur: 108}]},
+  {id: 'bienvenida', tomas: [{n: 'mural', desde: 0, dur: 135}, {n: 'IMG_5459', desde: 0.5, dur: 75}]},
+  {id: 'escuelas', tomas: [{n: 'IMG_5491', desde: 0, dur: 90}, {n: 'IMG_5486', desde: 0.3, dur: 75}, {n: 'IMG_5492', desde: 1.0, dur: 75}]},
+  {id: 'tablero', tomas: [{n: 'IMG_5474', desde: 0, dur: 66}, {n: 'IMG_5483', desde: 0.5, dur: 60}, {n: 'IMG_5512', desde: 1.0, dur: 66}]},
+  {id: 'valores', tomas: [{n: 'IMG_5511', desde: 0, dur: 45}, {n: 'IMG_5513', desde: 0.5, dur: 45}, {n: 'IMG_5514', desde: 0.3, dur: 45}]},
   {id: 'leccion', tomas: [{n: 'IMG_5488', desde: 3.8, dur: 84}]},
-  {id: 'corazon', tomas: [{n: 'IMG_5455', desde: 0, dur: 100}, {n: 'equipo', desde: 0, dur: 156, foto: true}]},
+  {id: 'ganadores', tomas: [{n: 'ganadores1', desde: 0, dur: 135, foto: true}, {n: 'ganadores2', desde: 0, dur: 135, foto: true}]},
+  // 5455 es horizontal (salen todos): paneo de izquierda a derecha en cámara lenta para ver a cada jugador
+  {id: 'corazon', tomas: [{n: 'IMG_5455_ancho', desde: 0, dur: 166, rate: 0.6, pan: true}, {n: 'equipo', desde: 0, dur: 156, foto: true}]},
   {id: 'cierre', tomas: []},
 ];
 const T_CIERRE = 96;
@@ -72,15 +74,26 @@ const Clip: React.FC<{t: Toma; entra: boolean}> = ({t, entra}) => {
   const z = 1.02 + 0.08 * (f / total);
   const o = entra ? tw(f, [0, XF], [0, 1], ease.inOut) : 1;
   const estilo: React.CSSProperties = {width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, filter: 'saturate(1.25) contrast(1.06) brightness(1.03)'};
+  const giro = t.n === 'ganadores2' ? 2 : -2;
+  if (t.pan) {
+    // video 16:9 a lo alto del reel (1920 → 3413 de ancho) y se recorre de izquierda a derecha
+    const ancho = (H * 16) / 9;
+    const x = -(ancho - W) * tw(f, [6, total - 6], [0, 1], ease.inOut);
+    return (
+      <AbsoluteFill style={{opacity: o, overflow: 'hidden'}}>
+        <OffthreadVideo src={staticFile(`ajedrez/${t.n}.mp4`)} startFrom={Math.round(t.desde * 30)} playbackRate={t.rate ?? 1} muted style={{position: 'absolute', top: 0, left: x, width: ancho, height: H, filter: estilo.filter}} />
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{opacity: o, overflow: 'hidden'}}>
       {t.foto ? (
         <AbsoluteFill style={{background: MARINO}}>
           {/* foto horizontal: fondo desenfocado y la foto completa al centro */}
-          <Img src={staticFile('ajedrez/equipo.jpg')} style={{...estilo, filter: 'blur(30px) saturate(1.3) brightness(0.8)', transform: 'scale(1.2)'}} />
-          <div style={{position: 'absolute', left: 30, right: 30, top: 640, transform: `scale(${1 + 0.06 * (f / total)}) rotate(${-2 + 2 * tw(f, [0, 30], [0, 1], ease.out)}deg)`}}>
+          <Img src={staticFile(`ajedrez/${t.n}.jpg`)} style={{...estilo, filter: 'blur(30px) saturate(1.3) brightness(0.8)', transform: 'scale(1.2)'}} />
+          <div style={{position: 'absolute', left: 30, right: 30, top: 640, transform: `scale(${1 + 0.06 * (f / total)}) rotate(${giro * (1 - tw(f, [0, 30], [0, 1], ease.out))}deg)`}}>
             <div style={{border: '14px solid #fff', borderRadius: 18, boxShadow: `14px 14px 0 ${AMARILLO}, 0 30px 60px rgba(0,0,0,0.4)`, overflow: 'hidden'}}>
-              <Img src={staticFile('ajedrez/equipo.jpg')} style={{width: '100%', display: 'block'}} />
+              <Img src={staticFile(`ajedrez/${t.n}.jpg`)} style={{width: '100%', display: 'block'}} />
             </div>
           </div>
         </AbsoluteFill>
@@ -220,37 +233,41 @@ const TEXTOS: Record<string, React.FC> = {
   },
   bienvenida: () => (
     <>
-      <Pildora texto="WELCOME!" at={6} hasta={148} color={NARANJA} top={330} />
-      <Sticker texto="Today, Westhill|welcomed *young*|*players*" at={16} hasta={148} size={92} color={MORADO} top={1180} />
+      <Pildora texto="WELCOME!" at={6} hasta={206} color={NARANJA} top={330} />
+      <Sticker texto="Today, Westhill|welcomed *young*|*players*" at={70} hasta={206} size={92} color={MORADO} top={1180} />
     </>
   ),
   escuelas: () => (
     <>
-      <Sticker texto="from *other*|*schools*" at={10} hasta={176} size={108} color={AZUL} top={1220} />
+      <Sticker texto="from *other*|*schools*" at={10} hasta={160} size={108} color={AZUL} top={1220} />
+      <Sticker texto="Ready for|the *challenge!*" at={168} hasta={236} size={108} color={ROJO} top={1220} />
     </>
   ),
   tablero: () => (
     <>
-      <Sticker texto="One board." at={6} hasta={70} size={120} color={ROJO} top={1250} />
-      <Sticker texto="*64* squares." at={78} hasta={136} size={120} color={VERDE} top={1250} />
-      <Sticker texto="Endless|*ideas*" at={142} hasta={202} size={120} color={MORADO} top={1200} />
+      <Sticker texto="One board." at={6} hasta={62} size={120} color={ROJO} top={1250} />
+      <Sticker texto="*64* squares." at={66} hasta={124} size={120} color={VERDE} top={1250} />
+      <Sticker texto="Endless|*ideas*" at={130} hasta={190} size={120} color={MORADO} top={1200} />
     </>
   ),
   valores: () => {
     const f = useCurrentFrame();
     const palabras: [string, string][] = [['FOCUS', ROJO], ['PATIENCE', AZUL], ['COURAGE', VERDE]];
     return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1080, textAlign: 'center'}}>
+      <>
+        {/* una palabra por toma: FOCUS / PATIENCE / COURAGE */}
         {palabras.map(([p, c], i) => {
-          const q = rebote(f - 8 - i * 22);
-          const s = tw(f, [100, 108], [0, 1]);
+          const a = 4 + i * 45;
+          const q = rebote(f - a);
+          const s = tw(f, [a + 34, a + 41], [0, 1], ease.in);
+          if (f < a || f > a + 41) return null;
           return (
-            <div key={p} style={{margin: '10px 0', opacity: Math.min(1, Math.max(0, q) * 1.5) * (1 - s)}}>
-              <span style={{display: 'inline-block', padding: '6px 36px', borderRadius: 26, background: c, fontFamily: F.wrap, fontWeight: 900, fontSize: 104, color: '#fff', boxShadow: `0 10px 0 ${MARINO}`, transform: `scale(${Math.max(0, q)}) rotate(${(i - 1) * 3}deg)`}}>{p}</span>
+            <div key={p} style={{position: 'absolute', left: 0, right: 0, top: 1200, textAlign: 'center', opacity: Math.min(1, Math.max(0, q) * 1.5) * (1 - s)}}>
+              <span style={{display: 'inline-block', padding: '8px 44px', borderRadius: 30, background: c, fontFamily: F.wrap, fontWeight: 900, fontSize: 130, color: '#fff', boxShadow: `0 12px 0 ${MARINO}`, transform: `scale(${Math.max(0, q) * (1 + 0.6 * s)}) rotate(${(i - 1) * 4}deg)`}}>{p}</span>
             </div>
           );
         })}
-      </div>
+      </>
     );
   },
   leccion: () => (
@@ -258,14 +275,24 @@ const TEXTOS: Record<string, React.FC> = {
       <Sticker texto="Every move|is a *lesson*" at={8} hasta={82} size={106} color={NARANJA} top={1220} />
     </>
   ),
+  ganadores: () => (
+    <>
+      {/* ganadores del torneo (de varias escuelas) */}
+      <Pildora texto="CONGRATULATIONS!" at={6} hasta={266} color={VERDE} top={400} />
+      <Sticker texto="And the|*winners* are..." at={14} hasta={128} size={100} color={NARANJA} top={1300} />
+      <Sticker texto="Way to go,|*champions!*" at={146} hasta={266} size={104} color={MORADO} top={1300} />
+      <Confeti at={8} />
+      <Confeti at={140} />
+    </>
+  ),
   corazon: () => (
     <>
-      {/* nuestros jugadores: el equipo de Westhill que compitió */}
-      <Pildora texto="MEET OUR PLAYERS!" at={4} hasta={98} color={AZUL} top={330} />
-      <Sticker texto="Win or lose,|they played|with *heart*" at={10} hasta={98} size={98} color={ROJO} top={1180} />
-      <Pildora texto="OUR WESTHILL TEAM" at={104} hasta={254} color={ROJO} top={330} />
-      <Sticker texto="So *proud*|of you!" at={112} hasta={180} size={108} color={MORADO} top={1250} />
-      <Sticker texto="We don't just play...|we *learn* *to* *think!*" at={184} hasta={254} size={84} color={VERDE} top={1250} />
+      {/* nuestros jugadores: el equipo de Westhill que compitió (paneo por todos) */}
+      <Pildora texto="MEET OUR PLAYERS!" at={4} hasta={164} color={AZUL} top={250} />
+      <Sticker texto="Win or lose, they|played with *heart*" at={12} hasta={164} size={86} color={ROJO} top={1340} />
+      <Pildora texto="OUR WESTHILL TEAM" at={170} hasta={320} color={ROJO} top={330} />
+      <Sticker texto="So *proud*|of you!" at={178} hasta={246} size={108} color={MORADO} top={1250} />
+      <Sticker texto="We don't just play...|we *learn* *to* *think!*" at={250} hasta={320} size={84} color={VERDE} top={1250} />
     </>
   ),
   cierre: () => {
@@ -334,6 +361,8 @@ export const AjedrezInstitute: React.FC<{music?: boolean}> = ({music = true}) =>
         <Sfx key={`w${i}`} at={c - 10} name="whoosh" volume={0.22} />
       ))}
       <Sfx at={INICIO.titulo + 14} name="pop" volume={0.4} />
+      <Sfx at={INICIO.ganadores + 8} name="ding" volume={0.45} />
+      <Sfx at={INICIO.ganadores + 140} name="ding" volume={0.45} />
       <Sfx at={INICIO.cierre + 16} name="impact" volume={0.35} />
       {music && <Audio src={staticFile('ajedrez/musica.wav')} volume={(fr) => interpolate(fr, [0, 8, AJEDREZ_FRAMES - 20, AJEDREZ_FRAMES], [0, 0.5, 0.5, 0], clamp)} />}
     </AbsoluteFill>
