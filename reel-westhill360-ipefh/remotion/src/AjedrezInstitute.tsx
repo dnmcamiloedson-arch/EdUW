@@ -8,7 +8,7 @@ import {F, ease, tw} from './theme';
 // Textos en inglés; la voz en off la graba el equipo de la escuela (aquí sólo va el guion como texto en pantalla
 // y la música; cuando llegue la voz se ajustan las duraciones de SEGMENTOS a sus frases).
 // Música original jazz-funk juguetona (sfx/generar_musica_funk.py):
-//   python3 sfx/generar_musica_funk.py remotion/public/ajedrez/musica.wav 44 40.3 5.5 9.5,20.5,29.5
+//   python3 sfx/generar_musica_funk.py remotion/public/ajedrez/musica.wav 45.5 42.2 5.5 9.5,20.5,29.5,37.6
 // Transición entre bloques: un tablero de colores que se voltea casilla por casilla.
 // El nombre "Wildcats Chess Tournament" sale de la sudadera oficial (ASOMEX · Westhill Institute): POR CONFIRMAR.
 // Clips en public/ajedrez (a01 = apretón de manos, IMG_54xx reescalados a 1080x1920), equipo.jpg = foto del equipo.
@@ -35,7 +35,7 @@ const SEG: {id: string; tomas: Toma[]}[] = [
   {id: 'tablero', tomas: [{n: 'IMG_5474', desde: 0, dur: 72}, {n: 'IMG_5483', desde: 0.5, dur: 66}, {n: 'IMG_5478', desde: 2.6, dur: 66}]},
   {id: 'valores', tomas: [{n: 'IMG_5490', desde: 0, dur: 108}]},
   {id: 'leccion', tomas: [{n: 'IMG_5488', desde: 3.8, dur: 84}]},
-  {id: 'corazon', tomas: [{n: 'IMG_5455', desde: 0, dur: 100}, {n: 'equipo', desde: 0, dur: 126, foto: true}]},
+  {id: 'corazon', tomas: [{n: 'IMG_5455', desde: 0, dur: 100}, {n: 'equipo', desde: 0, dur: 156, foto: true}]},
   {id: 'cierre', tomas: []},
 ];
 const T_CIERRE = 96;
@@ -260,9 +260,12 @@ const TEXTOS: Record<string, React.FC> = {
   ),
   corazon: () => (
     <>
-      <Sticker texto="Win or lose,|they played|with *heart*" at={8} hasta={98} size={98} color={ROJO} top={1180} />
-      <Sticker texto="We don't just|play the game..." at={108} hasta={170} size={84} color={AZUL} top={300} />
-      <Sticker texto="we *learn*|*to think!*" at={172} hasta={224} size={112} color={VERDE} top={300} />
+      {/* nuestros jugadores: el equipo de Westhill que compitió */}
+      <Pildora texto="MEET OUR PLAYERS!" at={4} hasta={98} color={AZUL} top={330} />
+      <Sticker texto="Win or lose,|they played|with *heart*" at={10} hasta={98} size={98} color={ROJO} top={1180} />
+      <Pildora texto="OUR WESTHILL TEAM" at={104} hasta={254} color={ROJO} top={330} />
+      <Sticker texto="So *proud*|of you!" at={112} hasta={180} size={108} color={MORADO} top={1250} />
+      <Sticker texto="We don't just play...|we *learn* *to* *think!*" at={184} hasta={254} size={84} color={VERDE} top={1250} />
     </>
   ),
   cierre: () => {
