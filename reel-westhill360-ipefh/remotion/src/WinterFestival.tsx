@@ -282,8 +282,8 @@ export const WF_FINAL_FRAMES = framesWF(ESC_FINAL);
 export const WFFinal: React.FC = () => <WFStory escenas={ESC_FINAL} musica="musica4.wav" />;
 
 // ---------------------------------------------------------------------------
-// REEL (9:16): resumen de todo el festival. Intro con el título y luego todas las tomas (+ fotos cuando lleguen).
-//   python3 sfx/generar_musica.py remotion/public/winterfest/musica_reel.wav 38.8 35.9 22.3 4.73
+// REEL (9:16): resumen de todo el festival. Intro con el título y luego todas las tomas (+ fotos de los chicos).
+//   python3 sfx/generar_musica.py remotion/public/winterfest/musica_reel.wav 47.8 44.9 31.3 4.73
 // ---------------------------------------------------------------------------
 const INTRO_REEL = 150;
 const ESC_REEL: EscenaWF[] = [
@@ -293,7 +293,9 @@ const ESC_REEL: EscenaWF[] = [
   {src: 'IMG_5625.mp4', desde: 2.0, dur: 95, pill: 'IN COSTUME', texto: 'Every costume|told a *story*', color: MORADO_WF, arriba: true},
   {src: 'vo1_video.mp4', desde: 6.0, dur: 90, pill: 'ALL EYES ON STAGE', texto: 'What a|*magical* day!', color: AZUL_WF, arriba: true},
   {src: 'IMG_5632.mp4', desde: 0, dur: 95, pill: 'SO MUCH TALENT', texto: 'Costumes, smiles|and *holiday spirit*', color: MORADO_WF, arriba: true},
-  // (aquí entran las fotos de los chicos cuando lleguen como archivo)
+  {src: 'foto_r1.jpg', foto: true, dur: 95, pill: 'SPARKLE TIME!', texto: 'Sequins, tutus|and *big smiles*', color: AZUL_WF},
+  {src: 'foto_r2.jpg', foto: true, dur: 95, pill: 'LIGHTS, MICS, ACTION!', texto: 'A Christmas story|in the *big city*', color: MORADO_WF},
+  {src: 'foto_r3.jpg', foto: true, dur: 90, pill: 'BEHIND THE SCENES', texto: 'Ready for|their *big moment*', color: AZUL_WF},
   {src: 'final_v2.mp4', desde: 0.3, dur: 110, pill: 'THE GRAND FINALE', texto: 'Everyone|on *stage!*', color: AZUL_WF, arriba: true},
   {src: 'final_v1.mp4', desde: 1.0, dur: 120, pill: 'THANK YOU, STUDENTS!', texto: 'You were|*amazing!*', color: MORADO_WF, arriba: true},
   {src: 'final_foto.jpg', foto: true, dur: 120, pill: 'THANK YOU!', texto: 'An unforgettable|*Winter Festival!*', color: AZUL_WF},
