@@ -29,7 +29,7 @@ const hh = (n: number) => {
 /** cielo de invierno con aurora, estrellas y lomas nevadas (capas de la cortinilla de Institute) */
 
 /** pino nevado vectorial (completo, sin recortes) */
-const Pino: React.FC<{x: number; base: number; h: number; tono: string; sombra: string; i: number}> = ({x, base, h, tono, sombra, i}) => {
+export const Pino: React.FC<{x: number; base: number; h: number; tono: string; sombra: string; i: number}> = ({x, base, h, tono, sombra, i}) => {
   const f = useCurrentFrame();
   const tiers = [0, 1, 2, 3];
   return (
