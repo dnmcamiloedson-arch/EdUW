@@ -418,7 +418,7 @@ export const WFSlide: React.FC<SlideWF> = (p) => {
   );
 };
 
-// Láminas en el orden del carrusel: 01 video, 02 foto, 03 video, 04 foto, 05 foto, 06 video, 07 foto
+// Láminas en el orden del carrusel: 01 video, 02 foto, 03 video, 04 foto, 05 foto, 06 video, 07 video (paneo de todos)
 export const CARRUSEL: (SlideWF & {seg: number})[] = [
   {src: 'final_v1.mp4', desde: 0.5, seg: 11.5, pos: '50% 62%', deco: 'luces', cabeza: 'pastilla'},
   {src: 'foto_santas.jpg', foto: true, alto: 720, pos: '50% 60%', seg: 8, deco: 'esferas', cabeza: 'cinta'},
@@ -426,5 +426,5 @@ export const CARRUSEL: (SlideWF & {seg: number})[] = [
   {src: 'foto_renos.jpg', foto: true, alto: 720, pos: '50% 100%', seg: 8, deco: 'escarcha', cabeza: 'pastilla'},
   {src: 'foto_elenco.jpg', foto: true, zoom: 1.1, seg: 8, deco: 'estrellas', cabeza: 'cinta'},
   {src: 'vo1_video.mp4', desde: 0.5, seg: 10, pos: '50% 45%', deco: 'bosque', cabeza: 'titulo'},
-  {src: 'final_foto.jpg', foto: true, zoom: 1.2, seg: 8, deco: 'aurora', cabeza: 'pastilla'},
+  {src: 'final_v2.mp4', desde: 0, seg: 5.9, pos: '50% 55%', deco: 'aurora', cabeza: 'pastilla'},
 ];
