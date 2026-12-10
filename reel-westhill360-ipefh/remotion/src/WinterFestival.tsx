@@ -27,6 +27,56 @@ const hh = (n: number) => {
 };
 
 /** cielo de invierno con aurora, estrellas y lomas nevadas (capas de la cortinilla de Institute) */
+
+/** pino nevado vectorial (completo, sin recortes) */
+const Pino: React.FC<{x: number; base: number; h: number; tono: string; sombra: string; i: number}> = ({x, base, h, tono, sombra, i}) => {
+  const f = useCurrentFrame();
+  const tiers = [0, 1, 2, 3];
+  return (
+    <g style={{transformOrigin: `${x}px ${base}px`, transform: `rotate(${0.7 * Math.sin(f / 38 + i * 1.3)}deg)`}}>
+      <rect x={x - h * 0.03} y={base - h * 0.14} width={h * 0.06} height={h * 0.14} rx={h * 0.01} fill="#5B3A29" />
+      {tiers.map((k) => {
+        const d = h * 0.34;
+        const yt = base - h + k * h * 0.2;
+        const yb = yt + d;
+        const hw = h * (0.15 + 0.075 * k);
+        const ly = yt + d * 0.5;
+        return (
+          <g key={k}>
+            <path d={`M${x},${yt} L${x - hw},${yb} Q${x},${yb + d * 0.12} ${x + hw},${yb} Z`} fill={tono} />
+            <path d={`M${x},${yt} L${x + hw},${yb} Q${x + hw * 0.4},${yb + d * 0.08} ${x},${yb + d * 0.06} Z`} fill={sombra} opacity={0.55} />
+            <path d={`M${x},${yt - 2} L${x - hw * 0.52},${ly} Q${x - hw * 0.36},${ly + d * 0.12} ${x - hw * 0.18},${ly - d * 0.02} Q${x},${ly + d * 0.14} ${x + hw * 0.2},${ly - d * 0.01} Q${x + hw * 0.38},${ly + d * 0.1} ${x + hw * 0.52},${ly} Z`} fill="#F6FBFF" />
+            <path d={`M${x - hw},${yb} Q${x},${yb + d * 0.12} ${x + hw},${yb}`} stroke="#F6FBFF" strokeWidth={h * 0.022} strokeLinecap="round" fill="none" />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/** bosque nevado: lomas al fondo, pinos a los lados y suelo de nieve a todo lo ancho */
+export const BosqueWF: React.FC = () => {
+  const atras = (x: number, base: number, h: number, i: number) => <Pino key={`a${i}`} x={x} base={base} h={h} tono="#4E86A8" sombra="#3A6E90" i={i} />;
+  const frente = (x: number, base: number, h: number, i: number) => <Pino key={`f${i}`} x={x} base={base} h={h} tono="#1E5868" sombra="#143F4C" i={i} />;
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <linearGradient id="nieveA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E3F2FF" /><stop offset="1" stopColor="#B9DCF6" /></linearGradient>
+        <linearGradient id="nieveB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#D6EBFA" /></linearGradient>
+      </defs>
+      {/* lomas del fondo */}
+      <path d={`M0,1600 Q200,1520 420,1585 Q640,1650 860,1560 Q980,1515 ${W},1555 L${W},${H} L0,${H} Z`} fill="url(#nieveA)" />
+      {[atras(40, 1620, 230, 1), atras(170, 1600, 190, 2), atras(330, 1625, 150, 3), atras(760, 1620, 160, 4), atras(905, 1585, 210, 5), atras(1045, 1600, 240, 6)]}
+      {/* suelo */}
+      <path d={`M0,1700 Q260,1640 520,1705 Q800,1770 ${W},1690 L${W},${H} L0,${H} Z`} fill="url(#nieveB)" />
+      {[frente(95, 1745, 430, 7), frente(255, 1760, 300, 8), frente(830, 1765, 320, 9), frente(985, 1745, 460, 10)]}
+      {/* nieve al pie y brillo */}
+      <path d={`M0,1790 Q300,1740 560,1800 Q820,1855 ${W},1780 L${W},${H} L0,${H} Z`} fill="#FBFDFF" />
+      <path d={`M0,1792 Q300,1742 560,1802 Q820,1857 ${W},1782`} stroke="#CFE6F7" strokeWidth={4} fill="none" opacity={0.7} />
+    </svg>
+  );
+};
+
 export const FondoInvierno: React.FC<{suelo?: boolean}> = ({suelo = true}) => {
   const f = useCurrentFrame();
   return (
@@ -39,13 +89,7 @@ export const FondoInvierno: React.FC<{suelo?: boolean}> = ({suelo = true}) => {
       {Array.from({length: 40}).map((_, i) => (
         <div key={i} style={{position: 'absolute', left: hh(i + 70) * W, top: hh(i + 71) * 1100, width: 5, height: 5, borderRadius: '50%', background: '#fff', opacity: 0.3 + 0.6 * Math.max(0, Math.sin(f / 9 + i * 1.7))}} />
       ))}
-      {suelo && (
-        <>
-          <Img src={staticFile('institute/04_Bosque_nevado_lado_izquierdo.png')} style={{position: 'absolute', left: -60, bottom: 150, width: 560}} />
-          <Img src={staticFile('institute/03_Bosque_nevado_lado_derecho.png')} style={{position: 'absolute', right: -90, bottom: 150, width: 640}} />
-          <Img src={staticFile('institute/02_Paisaje_suelo_y_lomas_de_nieve.png')} style={{position: 'absolute', left: -600, bottom: -10, width: 2300}} />
-        </>
-      )}
+      {suelo && <BosqueWF />}
     </AbsoluteFill>
   );
 };
