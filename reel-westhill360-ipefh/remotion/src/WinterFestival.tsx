@@ -156,6 +156,27 @@ export type EscenaWF = {src: string; foto?: boolean; desde?: number; dur: number
 const XF = 8;
 export const framesWF = (esc: EscenaWF[]) => esc.reduce((a, e) => a + e.dur, 0) + 75;
 
+/** foto horizontal: fondo desenfocado y la foto completa en una tarjeta que cae con rebote, con brillo que la cruza */
+const Tarjeta: React.FC<{e: EscenaWF; f: number}> = ({e, f}) => {
+  const q = Math.max(0, rebote(f - XF - 4));
+  const l = f - XF - 9;
+  const ciclo = l % 70;
+  const brillo = l >= 10 && ciclo < 22 ? ciclo / 22 : -1;
+  const src = staticFile(`winterfest/${e.src}`);
+  return (
+    <AbsoluteFill style={{background: '#0B1F5C'}}>
+      <Img src={src} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', filter: 'blur(32px) saturate(1.3) brightness(0.7)', transform: 'scale(1.2)'}} />
+      <div style={{position: 'absolute', left: 30, right: 30, top: 560, transform: `translateY(${(1 - q) * -1300}px) rotate(${-2 + (1 - q) * -30 + Math.sin(f / 22) * 0.8}deg)`}}>
+        <div style={{position: 'relative', border: '14px solid #fff', borderRadius: 20, overflow: 'hidden', boxShadow: `14px 14px 0 ${HIELO}, 0 36px 60px rgba(0,0,0,0.45)`}}>
+          <Img src={src} style={{width: '100%', display: 'block', transform: `scale(${1.02 + 0.05 * (f / (e.dur + XF))})`}} />
+          {brillo >= 0 && <div style={{position: 'absolute', top: -60, bottom: -60, left: `${-40 + brillo * 170}%`, width: '26%', background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0) 100%)', transform: 'skewX(-18deg)'}} />}
+        </div>
+      </div>
+      <AbsoluteFill style={{background: '#fff', opacity: interpolate(l, [0, 1, 9], [0, 0.5, 0], clamp)}} />
+    </AbsoluteFill>
+  );
+};
+
 const Medio: React.FC<{e: EscenaWF; entra: boolean}> = ({e, entra}) => {
   const f = useCurrentFrame();
   const total = e.dur + XF;
@@ -164,7 +185,7 @@ const Medio: React.FC<{e: EscenaWF; entra: boolean}> = ({e, entra}) => {
   const estilo: React.CSSProperties = {position: 'absolute', width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, filter: 'saturate(1.15) contrast(1.04)'};
   return (
     <AbsoluteFill style={{opacity: o, overflow: 'hidden'}}>
-      {e.foto ? <Img src={staticFile(`winterfest/${e.src}`)} style={estilo} /> : <OffthreadVideo src={staticFile(`winterfest/${e.src}`)} startFrom={Math.round((e.desde ?? 0) * 30)} muted style={estilo} />}
+      {e.foto ? <Tarjeta e={e} f={f} /> : <OffthreadVideo src={staticFile(`winterfest/${e.src}`)} startFrom={Math.round((e.desde ?? 0) * 30)} muted style={estilo} />}
     </AbsoluteFill>
   );
 };
@@ -247,6 +268,18 @@ const ESC_ELENCO: EscenaWF[] = [
 ];
 export const WF_ELENCO_FRAMES = framesWF(ESC_ELENCO);
 export const WFElenco: React.FC = () => <WFStory escenas={ESC_ELENCO} musica="musica3.wav" />;
+
+// ---------------------------------------------------------------------------
+// Historia 4 (final del evento): todo el elenco en el escenario, paneo por los niños y la foto grupal
+//   python3 sfx/generar_musica_navidad.py remotion/public/winterfest/musica4.wav 16.6 1.0 4.6 13.6
+// ---------------------------------------------------------------------------
+const ESC_FINAL: EscenaWF[] = [
+  {src: 'final_v2.mp4', desde: 0.3, dur: 140, pill: 'THE GRAND FINALE', texto: 'Everyone|on *stage!*', color: AZUL_WF, arriba: true},
+  {src: 'final_v1.mp4', desde: 1.0, dur: 150, pill: 'THANK YOU, STUDENTS!', texto: 'You were|*amazing!*', color: MORADO_WF, arriba: true},
+  {src: 'final_foto.jpg', foto: true, dur: 120, pill: 'THANK YOU!', texto: 'An unforgettable|*Winter Festival!*', color: AZUL_WF},
+];
+export const WF_FINAL_FRAMES = framesWF(ESC_FINAL);
+export const WFFinal: React.FC = () => <WFStory escenas={ESC_FINAL} musica="musica4.wav" />;
 
 const Cierre: React.FC = () => {
   const f = useCurrentFrame();

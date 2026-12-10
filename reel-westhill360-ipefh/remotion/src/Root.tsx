@@ -29,7 +29,7 @@ import {DIAPOSITIVAS, WrappedPreview, WRAPPED_PREVIEW_FRAMES, WRAPPED_W, WRAPPED
 import {CortinillaInstitute, CORTINILLA_FRAMES} from './CortinillaInstitute';
 import {AjedrezInstitute, AJEDREZ_FRAMES} from './AjedrezInstitute';
 import {UW_PERFIL_FRAMES, UWFotoPerfil} from './UWFotoPerfil';
-import {WF_ANUNCIO_FRAMES, WF_ELENCO_FRAMES, WF_SHOW_FRAMES, WFAnuncio, WFElenco, WFShow} from './WinterFestival';
+import {WF_ANUNCIO_FRAMES, WF_ELENCO_FRAMES, WF_FINAL_FRAMES, WF_SHOW_FRAMES, WFAnuncio, WFElenco, WFFinal, WFShow} from './WinterFestival';
 import {CortinillaUniversidad, CORTINILLA_UW_FRAMES} from './CortinillaUniversidad';
 import {CenaInstitute, CENA_FRAMES} from './CenaInstitute';
 import {DIAPOS_SP, WrappedSPPreview, WRAPPED_SP_FRAMES, WRAPPED_SP_W, WRAPPED_SP_H, WrappedTeaser, WTEASER_FRAMES, TEASER_H} from './WrappedSP';
@@ -85,6 +85,7 @@ export const Root: React.FC = () => (
     <Composition id="WFAnuncio" component={WFAnuncio} durationInFrames={WF_ANUNCIO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFShow" component={WFShow} durationInFrames={WF_SHOW_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="WFFinal" component={WFFinal} durationInFrames={WF_FINAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="CortinillaUniversidad" component={CortinillaUniversidad} durationInFrames={CORTINILLA_UW_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="WrappedTeaser" component={WrappedTeaser} durationInFrames={WTEASER_FRAMES} fps={FPS} width={WRAPPED_SP_W} height={TEASER_H} />
     <Composition id="WrappedSPPreview" component={WrappedSPPreview} durationInFrames={WRAPPED_SP_FRAMES} fps={FPS} width={WRAPPED_SP_W} height={WRAPPED_SP_H} />
