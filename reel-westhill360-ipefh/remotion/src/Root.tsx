@@ -29,6 +29,7 @@ import {DIAPOSITIVAS, WrappedPreview, WRAPPED_PREVIEW_FRAMES, WRAPPED_W, WRAPPED
 import {CortinillaInstitute, CORTINILLA_FRAMES} from './CortinillaInstitute';
 import {AjedrezInstitute, AJEDREZ_FRAMES} from './AjedrezInstitute';
 import {UW_PERFIL_FRAMES, UWFotoPerfil} from './UWFotoPerfil';
+import {WI_PERFIL_FRAMES, WIFotoPerfil} from './WIFotoPerfil';
 import {CARRUSEL, CH, CW, WFSlide} from './WFCarrusel';
 import {WF_ANUNCIO_FRAMES, WF_ELENCO_FRAMES, WF_FINAL_FRAMES, WF_REEL_FRAMES, WF_SHOW_FRAMES, WFAnuncio, WFElenco, WFFinal, WFReel, WFShow} from './WinterFestival';
 import {CortinillaUniversidad, CORTINILLA_UW_FRAMES} from './CortinillaUniversidad';
@@ -83,6 +84,7 @@ export const Root: React.FC = () => (
     <Composition id="CortinillaInstitute" component={CortinillaInstitute} durationInFrames={CORTINILLA_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="AjedrezInstitute" component={AjedrezInstitute} durationInFrames={AJEDREZ_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="UWFotoPerfil" component={UWFotoPerfil} durationInFrames={UW_PERFIL_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="WIFotoPerfil" component={WIFotoPerfil} durationInFrames={WI_PERFIL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFAnuncio" component={WFAnuncio} durationInFrames={WF_ANUNCIO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFShow" component={WFShow} durationInFrames={WF_SHOW_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />

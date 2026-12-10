@@ -86,4 +86,28 @@ for i in range(len(n)):
     a += k * (n[i] - a)
     y[i] = a
 guardar('cx_whoosh', y * env, 0.5)
+# zarpazo: tres rasguños rápidos (ruido filtrado con barrido descendente)
+t = t_(0.75)
+rng = np.random.default_rng(11)
+x = np.zeros_like(t)
+for k in range(3):
+    d = int(k * 0.09 * SR)
+    L = int(0.2 * SR)
+    n = rng.normal(0, 1, L)
+    tt = np.arange(L) / SR
+    y = np.zeros(L)
+    a = 0.0
+    for i in range(L):
+        c = 0.5 - 0.42 * (i / L)
+        a += c * (n[i] - a)
+        y[i] = n[i] - a  # pasa-altos que va bajando
+    env = (1 - np.exp(-tt * 300)) * np.exp(-tt * 14)
+    x[d:d + L] += y * env * (1 - 0.15 * k)
+guardar('cx_zarpazo', x, 0.7)
+
+# spin: trompo que gira (tono con vibrato que acelera)
+t = t_(0.7)
+rate = 8 + 30 * (t / t[-1])
+f = 600 + 120 * np.sin(2 * np.pi * np.cumsum(rate) / SR)
+guardar('cx_spin', osc(f) * np.sin(np.pi * t / t[-1]) ** 0.6 * 0.8 + osc(2 * f) * 0.2 * np.exp(-t * 2), 0.45)
 print('ok')
