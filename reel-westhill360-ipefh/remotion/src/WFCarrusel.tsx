@@ -365,17 +365,17 @@ const DecoAurora: React.FC = () => {
 };
 
 // ----------------------------------------------------------------- lámina
-export type SlideWF = {src: string; foto?: boolean; desde?: number; zoom?: number; pos?: string; deco?: Deco; cabeza?: Cabeza};
+export type SlideWF = {src: string; foto?: boolean; desde?: number; zoom?: number; alto?: number; pos?: string; deco?: Deco; cabeza?: Cabeza};
 
-const Medio: React.FC<SlideWF> = ({src, foto, desde = 0, zoom = 1, pos = '50% 50%'}) => {
+const Medio: React.FC<SlideWF> = ({src, foto, desde = 0, zoom = 1, alto, pos = '50% 50%'}) => {
   const url = staticFile(`winterfest/${src}`);
   if (!foto) return <OffthreadVideo src={url} muted startFrom={Math.round(desde * 30)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos}} />;
   return (
     <>
       <Img src={url} style={{position: 'absolute', inset: -60, width: VW + 120, height: VH + 120, objectFit: 'cover', filter: 'blur(28px) brightness(0.75) saturate(1.2)'}} />
       <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-        <div style={{width: VW * zoom, maxWidth: VW * zoom, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.45)'}}>
-          <Img src={url} style={{width: '100%', display: 'block', objectPosition: pos}} />
+        <div style={{width: alto ? VW : VW * zoom, maxWidth: alto ? VW : VW * zoom, height: alto, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.45)'}}>
+          <Img src={url} style={{width: '100%', height: alto ?? 'auto', display: 'block', objectFit: 'cover', objectPosition: pos}} />
         </div>
       </div>
     </>
@@ -419,10 +419,10 @@ export const WFSlide: React.FC<SlideWF> = (p) => {
 // Láminas en el orden del carrusel: 01 video, 02 foto, 03 video, 04 foto, 05 foto, 06 video, 07 foto
 export const CARRUSEL: (SlideWF & {seg: number})[] = [
   {src: 'final_v1.mp4', desde: 0.5, seg: 11.5, pos: '50% 62%', deco: 'luces', cabeza: 'pastilla'},
-  {src: 'final_foto.jpg', foto: true, zoom: 1.2, seg: 8, deco: 'esferas', cabeza: 'cinta'},
+  {src: 'foto_santas.jpg', foto: true, alto: 720, pos: '50% 60%', seg: 8, deco: 'esferas', cabeza: 'cinta'},
   {src: 'IMG_5625.mp4', desde: 0, seg: 9.4, pos: '50% 55%', deco: 'caramelo', cabeza: 'titulo'},
-  {src: 'foto_r1.jpg', foto: true, zoom: 1.3, seg: 8, deco: 'escarcha', cabeza: 'pastilla'},
-  {src: 'foto_r2.jpg', foto: true, zoom: 1.2, seg: 8, deco: 'estrellas', cabeza: 'cinta'},
+  {src: 'foto_renos.jpg', foto: true, alto: 720, pos: '50% 100%', seg: 8, deco: 'escarcha', cabeza: 'pastilla'},
+  {src: 'foto_elenco.jpg', foto: true, zoom: 1.1, seg: 8, deco: 'estrellas', cabeza: 'cinta'},
   {src: 'vo1_video.mp4', desde: 0.5, seg: 10, pos: '50% 45%', deco: 'bosque', cabeza: 'titulo'},
-  {src: 'foto_r3.jpg', foto: true, zoom: 1.25, seg: 8, deco: 'aurora', cabeza: 'pastilla'},
+  {src: 'final_foto.jpg', foto: true, zoom: 1.2, seg: 8, deco: 'aurora', cabeza: 'pastilla'},
 ];
