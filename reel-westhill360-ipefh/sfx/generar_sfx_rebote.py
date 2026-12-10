@@ -110,4 +110,35 @@ t = t_(0.7)
 rate = 8 + 30 * (t / t[-1])
 f = 600 + 120 * np.sin(2 * np.pi * np.cumsum(rate) / SR)
 guardar('cx_spin', osc(f) * np.sin(np.pi * t / t[-1]) ** 0.6 * 0.8 + osc(2 * f) * 0.2 * np.exp(-t * 2), 0.45)
+# riser épico (2.3 s): ruido que se abre + tono que sube, termina de golpe
+t = t_(2.3)
+rng = np.random.default_rng(21)
+n = rng.normal(0, 1, len(t))
+y = np.zeros_like(n)
+a = 0.0
+for i in range(len(n)):
+    c = 0.01 + 0.5 * (i / len(n)) ** 2
+    a += c * (n[i] - a)
+    y[i] = a
+tono = osc(110 * 2 ** (3 * (t / t[-1]) ** 1.5)) + 0.5 * osc(220 * 2 ** (3 * (t / t[-1]) ** 1.5))
+env = (t / t[-1]) ** 2.2
+guardar('cx_riser_epico', (y * 1.2 + tono * 0.35) * env, 0.7)
+
+# boom épico: golpe sub que cae + platillo
+t = t_(2.6)
+sub = osc(70 * np.exp(-t * 1.6) + 32) * np.exp(-t * 1.5)
+golpe = osc(160 * np.exp(-t * 30) + 60) * np.exp(-t * 18)
+n = rng.normal(0, 1, len(t))
+y = np.zeros_like(n)
+a = 0.0
+for i in range(len(n)):
+    a += 0.6 * (n[i] - a)
+    y[i] = n[i] - a
+crash = y * np.exp(-t * 2.2) * 0.35
+guardar('cx_boom_epico', sub + 0.8 * golpe + crash, 0.85)
+
+# slam: golpe corto con cuerpo (para letras que azotan)
+t = t_(0.45)
+n = rng.normal(0, 1, len(t))
+guardar('cx_slam', osc(120 * np.exp(-t * 14) + 48) * np.exp(-t * 9) + n * np.exp(-t * 60) * 0.35, 0.8)
 print('ok')
