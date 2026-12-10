@@ -236,14 +236,14 @@ export const WF_SHOW_FRAMES = framesWF(ESC_SHOW);
 export const WFShow: React.FC = () => <WFStory escenas={ESC_SHOW} musica="musica2.wav" />;
 
 // ---------------------------------------------------------------------------
-// Historia 3: el público y todo el elenco (vista desde las gradas, gradas con disfraces, niños formados, todos en el escenario)
+// Historia 3 (resumen, "así se vivió"): el público y todo el elenco (vista desde las gradas, gradas con disfraces, niños formados, todos en el escenario)
 //   python3 sfx/generar_musica_navidad.py remotion/public/winterfest/musica3.wav 16.4 1.0 4.0 13.4
 // ---------------------------------------------------------------------------
 const ESC_ELENCO: EscenaWF[] = [
-  {src: 'vo1_video.mp4', desde: 1.0, dur: 115, pill: 'ALL EYES ON STAGE', texto: 'What a|*magical* day!', color: AZUL_WF, arriba: true},
-  {src: 'IMG_5632.mp4', desde: 0, dur: 100, pill: 'SO MUCH TALENT', texto: 'Costumes, smiles|and *holiday spirit!*', color: MORADO_WF, arriba: true},
-  {src: 'IMG_5625.mp4', desde: 2.0, dur: 100, pill: 'IN COSTUME', texto: 'Every costume|tells a *story!*', color: AZUL_WF, arriba: true},
-  {src: 'IMG_5633.mp4', desde: 0, dur: 90, pill: 'ALL TOGETHER', texto: 'One stage,|*so much joy!*', color: MORADO_WF, arriba: true},
+  {src: 'vo1_video.mp4', desde: 1.0, dur: 115, pill: "THAT'S A WRAP!", texto: 'This is how|we *celebrated!*', color: AZUL_WF, arriba: true},
+  {src: 'IMG_5632.mp4', desde: 0, dur: 100, pill: 'WHAT A CROWD!', texto: 'Costumes, smiles|and *holiday spirit*', color: MORADO_WF, arriba: true},
+  {src: 'IMG_5625.mp4', desde: 2.0, dur: 100, pill: 'ON STAGE', texto: 'Every costume|told a *story*', color: AZUL_WF, arriba: true},
+  {src: 'IMG_5633.mp4', desde: 0, dur: 90, pill: 'ALL TOGETHER', texto: 'A festival|to *remember!*', color: MORADO_WF, arriba: true},
 ];
 export const WF_ELENCO_FRAMES = framesWF(ESC_ELENCO);
 export const WFElenco: React.FC = () => <WFStory escenas={ESC_ELENCO} musica="musica3.wav" />;
