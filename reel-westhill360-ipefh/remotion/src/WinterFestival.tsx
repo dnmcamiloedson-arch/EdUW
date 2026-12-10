@@ -152,7 +152,7 @@ export const WFAnuncio: React.FC = () => {
 // ---------------------------------------------------------------------------
 // Plantilla con fotos/videos: título chico arriba, el material a pantalla completa y un texto por escena
 // ---------------------------------------------------------------------------
-export type EscenaWF = {src: string; foto?: boolean; desde?: number; dur: number; pill?: string; texto?: string; color?: string};
+export type EscenaWF = {src: string; foto?: boolean; desde?: number; dur: number; pill?: string; texto?: string; color?: string; arriba?: boolean};
 const XF = 8;
 export const framesWF = (esc: EscenaWF[]) => esc.reduce((a, e) => a + e.dur, 0) + 75;
 
@@ -184,7 +184,7 @@ const Cabecera: React.FC = () => {
   );
 };
 
-export const WFStory: React.FC<{escenas: EscenaWF[]}> = ({escenas}) => {
+export const WFStory: React.FC<{escenas: EscenaWF[]; musica?: string}> = ({escenas, musica = 'musica.wav'}) => {
   const total = framesWF(escenas);
   let acc = 0;
   const desde = escenas.map((e) => {
@@ -209,18 +209,31 @@ export const WFStory: React.FC<{escenas: EscenaWF[]}> = ({escenas}) => {
       <Cabecera />
       {escenas.map((e, i) => (
         <Sequence key={`t${i}`} from={desde[i]} durationInFrames={e.dur}>
-          {e.pill && <Pildora texto={e.pill} at={6} hasta={e.dur - 2} color={e.color ?? ROSA_WF} top={1180} size={42} />}
-          {e.texto && <Sticker texto={e.texto} at={12} hasta={e.dur - 2} size={92} color={e.color ?? AZUL_WF} top={1270} paso={4} />}
+          {/* arriba = sobre el cielo/edificio, para no tapar a los niños en el escenario */}
+          {e.pill && <Pildora texto={e.pill} at={6} hasta={e.dur - 2} color={ROSA_WF} top={e.arriba ? 540 : 1180} size={42} />}
+          {e.texto && <Sticker texto={e.texto} at={12} hasta={e.dur - 2} size={96} color={e.color ?? AZUL_WF} top={e.arriba ? 640 : 1270} paso={4} />}
         </Sequence>
       ))}
       {desde.slice(1).map((d, i) => (
         <Sfx key={`w${i}`} at={d - XF - 2} name={i % 2 ? 'ref_swoosh_x2' : 'ref_swoosh'} volume={0.35} />
       ))}
       <Sfx at={fin - XF} name="ref_charge_swoosh" volume={0.35} />
-      <Audio src={staticFile('winterfest/musica.wav')} volume={(fr) => interpolate(fr, [0, 6, total - 20, total], [0, 0.45, 0.45, 0], clamp)} />
+      <Audio src={staticFile(`winterfest/${musica}`)} volume={(fr) => interpolate(fr, [0, 6, total - 20, total], [0, 0.45, 0.45, 0], clamp)} />
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------------------
+// Historia 2: el show en vivo (IMG_5622 gradas llenas, IMG_5628 baile con tutús, IMG_5623 niños en escena)
+//   python3 sfx/generar_musica_navidad.py remotion/public/winterfest/musica2.wav 15.6 1.0 4.6 12.8
+// ---------------------------------------------------------------------------
+const ESC_SHOW: EscenaWF[] = [
+  {src: 'IMG_5622.mp4', desde: 0.4, dur: 140, pill: 'LIVE NOW!', texto: 'A full house|for our *students!*', color: AZUL_WF, arriba: true},
+  {src: 'IMG_5628.mp4', desde: 0.5, dur: 130, pill: 'SHOWTIME!', texto: "Let's *dance!*", color: MORADO_WF, arriba: true},
+  {src: 'IMG_5623.mp4', desde: 0.5, dur: 115, pill: 'ON STAGE', texto: 'Our little|*stars* shine!', color: AZUL_WF, arriba: true},
+];
+export const WF_SHOW_FRAMES = framesWF(ESC_SHOW);
+export const WFShow: React.FC = () => <WFStory escenas={ESC_SHOW} musica="musica2.wav" />;
 
 const Cierre: React.FC = () => {
   const f = useCurrentFrame();
