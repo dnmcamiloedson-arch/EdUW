@@ -8,7 +8,7 @@ import {ease, tw} from './theme';
 // Historias (9:16) del Carpatos Winter Festival 2026 — Westhill Institute (campus Carpatos, Chapultepec).
 // Inglés, estilo invernal y colorido para niños (misma letra/etiquetas que el reel de ajedrez).
 // - WFAnuncio: "ya empezó" sin fotos (sólo gráficos).
-// - WFStory: plantilla con fotos/videos (public/winterfest) + texto; cada historia es una lista de ESCENAS.
+// - WFStory: plantilla con fotos/videos (public/winterfest) + texto; cada historia es una lista de ESCENAS. Cierra sólo con el logo.
 // Música: python3 sfx/generar_musica_navidad.py remotion/public/winterfest/musica.wav 12.2 1.0 5.3 10.0
 // Efectos: los ref_* del video de referencia.
 // ---------------------------------------------------------------------------
@@ -254,9 +254,9 @@ const Cierre: React.FC = () => {
   return (
     <AbsoluteFill style={{opacity: o}}>
       <FondoInvierno />
-      <Sticker texto="Stay *tuned!*" at={12} hasta={100000} size={120} color={MORADO_WF} top={760} paso={4} />
-      <LogoWF at={24} top={1080} />
-      <Confeti at={14} n={40} />
+      {/* cierre sólo con el logo (el festival ya terminó: sin "Stay tuned") */}
+      <LogoWF at={14} top={860} ancho={560} />
+      <Confeti at={10} n={40} />
     </AbsoluteFill>
   );
 };
