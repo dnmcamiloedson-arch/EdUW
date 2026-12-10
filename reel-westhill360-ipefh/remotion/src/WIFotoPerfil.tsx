@@ -1,10 +1,11 @@
 import React from 'react';
-import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Sfx} from './shots';
 import {ease, tw} from './theme';
 
 // ---------------------------------------------------------------------------
-// Historia (9:16, ~11 s): nueva foto de perfil navideña de Westhill Institute (WI) en Instagram. Sin texto ni música.
+// Historia (9:16, ~11 s): nueva foto de perfil navideña de Westhill Institute (WI) en Instagram. Sin texto.
+// Música: audio de la grabación que mandó el usuario (public/winavidad/musica.wav).
 // Misma idea que la de Universidad (UWFotoPerfil) pero con movimientos distintos y más juguetones:
 //  la W cae del cielo y se tambalea como gelatina, la I entra girando como trompo y le da un empujoncito,
 //  brotan las astas, un zarpazo del caracal rasga el fondo (con sacudida), el gorro sale volando y aterriza en la I,
@@ -13,7 +14,7 @@ import {ease, tw} from './theme';
 // las letras: aquí se replica con un degradado del mismo rojo. A los arañazos se les quitó lo que quedaba debajo de las letras.
 // Efectos: python3 sfx/generar_sfx_rebote.py remotion/public/sfx (cx_*) + ref_*.
 // ---------------------------------------------------------------------------
-export const WI_PERFIL_FRAMES = 340;
+export const WI_PERFIL_FRAMES = 324;
 const W = 1080;
 const H = 1920;
 const CV = 1254;
@@ -39,13 +40,13 @@ const T_EMPUJE = T_I + D_I; // la I llega y empuja a la W
 const T_ASTA_I = 60;
 const T_ASTA_D = 67;
 const T_GARRA = 82; // zarpazo
-const T_GORRO = 106;
-const D_GORRO = 16;
-const T_NIEVE = 132;
-const T_SALTO = 156; // saltito de festejo
-const T_BRILLO = 182;
-const T_CIRC = 214;
-const T_LISTO = 258;
+const T_GORRO = 100; // aparece con un "puf" mágico arriba de la I
+const D_GORRO = 32; // cae meciéndose como hoja hasta la I
+const T_NIEVE = 146;
+const T_SALTO = 168; // saltito de festejo
+const T_BRILLO = 192;
+const T_CIRC = 222;
+const T_LISTO = 264;
 const S0 = 1000;
 const S1 = 860;
 
@@ -125,24 +126,37 @@ const Logo: React.FC<{f: number}> = ({f}) => {
   };
   const ai = asta(T_ASTA_I);
   const ad = asta(T_ASTA_D);
-  // ---- gorro: sale volando girando y aterriza en la I
+  // ---- gorro: aparece con un "puf" de magia arriba, cae meciéndose como hoja (con estela de destellos),
+  //      aterriza en la I (que se aplasta), suelta un soplo de nieve y la punta se columpia
   const lg = f - T_GORRO;
+  const ALTO_G = -430;
+  const pos = (t: number) => {
+    // posición del gorro t cuadros después de aparecer (sólo durante la caída)
+    const p = Math.min(1, Math.max(0, (t - 6) / (D_GORRO - 6)));
+    const caida = p < 0 ? 0 : p * p * (3 - 2 * p) * 0.4 + p * p * 0.6;
+    const vaiven = Math.sin(p * Math.PI * 2.5) * (1 - p);
+    return {x: 120 * vaiven, y: ALTO_G * (1 - caida), rot: 28 * Math.cos(p * Math.PI * 2.5) * (1 - p) * (p > 0 ? 1 : 0.4)};
+  };
   let gx = 0;
   let gy = 0;
   let grot = 0;
   let gsx = 1;
   let gsy = 1;
+  let gsc = 1;
+  let hatSq = 0;
   if (lg < D_GORRO) {
-    const p = Math.max(0, lg / D_GORRO);
-    gx = 560 * (1 - p);
-    gy = -820 * (1 - p) * (1 - p) - 120 * Math.sin(Math.PI * p);
-    grot = 300 * (1 - ease.out(p));
+    const g = pos(lg);
+    gx = g.x;
+    gy = g.y;
+    grot = g.rot;
+    gsc = lg < 6 ? Math.max(0, rebote(lg * 1.6)) : 1 + 0.04 * Math.sin(lg / 2);
   } else {
     const l = lg - D_GORRO;
-    const sq = gel(l, 0.28, 4);
+    const sq = gel(l, 0.34, 4.5);
     gsy = 1 - sq;
-    gsx = 1 + 0.6 * sq;
-    grot = 12 * Math.exp(-l / 14) * Math.sin(l / 3.4);
+    gsx = 1 + 0.7 * sq;
+    grot = 16 * Math.exp(-l / 16) * Math.sin(l / 3.2);
+    hatSq = gel(l, 0.16, 4);
   }
   // ---- brillos
   const b1 = tw(f, [T_BRILLO - 8, T_BRILLO + 36], [0, 1], ease.inOut);
@@ -164,14 +178,42 @@ const Logo: React.FC<{f: number}> = ({f}) => {
       )}
       {/* I (con su gorro) */}
       {f >= T_I && (
-        <Grupo style={{transformOrigin: `${pc(I_BASE[0])} ${pc(I_BASE[1])}`, transform: `translate(${pc(ix)}, ${pc(iy + si.y)}) scale(${isx * (1 + si.sq * 0.8)}, ${isy * (1 - si.sq)})`}}>
+        <Grupo style={{transformOrigin: `${pc(I_BASE[0])} ${pc(I_BASE[1])}`, transform: `translate(${pc(ix)}, ${pc(iy + si.y)}) scale(${isx * (1 + si.sq * 0.8) * (1 + 0.7 * hatSq)}, ${isy * (1 - si.sq) * (1 - hatSq)})`}}>
           <Grupo style={{transformOrigin: `${pc(I_CENTRO[0])} ${pc(I_CENTRO[1])}`, transform: `rotate(${irot}deg)`}}>
             <Capa n="i_contorno" />
             <Capa n="i_relleno" />
             <Brillo n="i_relleno" p={b1} />
             <Brillo n="i_relleno" p={b2} />
           </Grupo>
-          {f >= T_GORRO && <Capa n="gorro" style={{transformOrigin: `${pc(GORRO_APOYO[0])} ${pc(GORRO_APOYO[1])}`, transform: `translate(${pc(gx)}, ${pc(gy)}) rotate(${grot}deg) scale(${gsx}, ${gsy})`}} />}
+          {/* estela de destellos mientras cae */}
+          {lg > 6 && lg < D_GORRO + 4 &&
+            [4, 8, 12, 16].map((k, i) => {
+              const t = lg - k;
+              if (t < 6) return null;
+              const g = pos(t);
+              const a = (1 - i / 4) * (lg < D_GORRO ? 1 : 1 - (lg - D_GORRO) / 4);
+              return <div key={k} style={{position: 'absolute', left: pc(GORRO_APOYO[0] + 40 + g.x - 22), top: pc(GORRO_APOYO[1] - 70 + g.y - 22), width: pc(44), height: pc(44), lineHeight: 1, fontSize: `${(44 / CV) * S0 * (1 - i * 0.15)}px`, textAlign: 'center', fontFamily: 'DejaVu Sans', color: i % 2 ? ORO : '#fff', opacity: a, textShadow: `0 0 10px ${ORO}`, transform: `rotate(${t * 12}deg)`}}>✦</div>;
+            })}
+          {f >= T_GORRO && <Capa n="gorro" style={{transformOrigin: `${pc(GORRO_APOYO[0])} ${pc(GORRO_APOYO[1])}`, transform: `translate(${pc(gx)}, ${pc(gy)}) rotate(${grot}deg) scale(${gsx * gsc}, ${gsy * gsc})`}} />}
+          {/* "puf" de magia donde aparece */}
+          {lg >= 0 && lg < 16 &&
+            Array.from({length: 8}).map((_, i) => {
+              const ang = (i / 8) * Math.PI * 2;
+              const d = 30 + lg * 9;
+              const r = 40 + lg * 4;
+              return <div key={`p${i}`} style={{position: 'absolute', left: pc(GORRO_APOYO[0] + 20 + Math.cos(ang) * d - r), top: pc(GORRO_APOYO[1] - 120 + ALTO_G + Math.sin(ang) * d * 0.7 - r), width: pc(2 * r), height: pc(2 * r), borderRadius: '50%', background: i % 3 ? '#fff' : '#FFE9A8', filter: 'blur(6px)', opacity: 0.85 * (1 - lg / 16)}} />;
+            })}
+          {/* soplo de nieve al aterrizar */}
+          {lg >= D_GORRO && lg < D_GORRO + 22 &&
+            Array.from({length: 14}).map((_, i) => {
+              const l = lg - D_GORRO;
+              const ang = Math.PI + (i / 13) * Math.PI;
+              const v = 9 + hh(i + 70) * 8;
+              const x = GORRO_APOYO[0] + Math.cos(ang) * v * l;
+              const y = GORRO_APOYO[1] + 10 + Math.sin(ang) * v * l * 0.8 + 0.35 * l * l;
+              const r = 8 + hh(i + 71) * 10;
+              return <div key={`n${i}`} style={{position: 'absolute', left: pc(x - r), top: pc(y - r), width: pc(2 * r), height: pc(2 * r), borderRadius: '50%', background: '#fff', boxShadow: '0 0 8px #fff', opacity: 1 - l / 22}} />;
+            })}
         </Grupo>
       )}
     </>
@@ -291,7 +333,9 @@ export const WIFotoPerfil: React.FC = () => {
       {f > 20 && f < T_LISTO &&
         [[160, 560], [930, 520], [200, 1380], [880, 1420], [540, 400], [120, 980], [960, 1080]].map(([x, y], i) => <Destello key={i} x={x} y={y} t={f + i * 13} size={34 + (i % 3) * 12} color={i % 2 ? ORO : '#fff'} />)}
       <Copos f={f} a={entra} />
-      {/* efectos (sin música) */}
+      {/* música que mandó el usuario (audio de su grabación de pantalla, 10.4 s) */}
+      <Audio src={staticFile('winavidad/musica.wav')} volume={(fr) => interpolate(fr, [0, 4, 290, 312], [0, 0.8, 0.8, 0], clamp)} />
+      {/* efectos */}
       <Sfx at={2} name="cx_whoosh" volume={0.3} />
       <Sfx at={T_W} name="cx_whoosh" volume={0.4} />
       <Sfx at={T_W + D_W} name="cx_land" volume={0.65} />
@@ -305,9 +349,13 @@ export const WIFotoPerfil: React.FC = () => {
       <Sfx at={T_ASTA_D + 2} name="cx_boing" volume={0.25} />
       <Sfx at={T_GARRA - 1} name="cx_zarpazo" volume={0.6} />
       <Sfx at={T_GARRA} name="impact" volume={0.3} />
-      <Sfx at={T_GORRO} name="cx_whoosh" volume={0.4} />
-      <Sfx at={T_GORRO + D_GORRO} name="cx_land" volume={0.5} />
-      <Sfx at={T_GORRO + D_GORRO + 1} name="cx_boing" volume={0.35} />
+      <Sfx at={T_GORRO} name="cx_chime" volume={0.4} />
+      <Sfx at={T_GORRO} name="pop" volume={0.45} />
+      <Sfx at={T_GORRO + 8} name="cx_whoosh" volume={0.25} />
+      <Sfx at={T_GORRO + 19} name="cx_whoosh" volume={0.22} />
+      <Sfx at={T_GORRO + D_GORRO} name="cx_land" volume={0.55} />
+      <Sfx at={T_GORRO + D_GORRO + 1} name="ref_flicker_v3" volume={0.25} />
+      <Sfx at={T_GORRO + D_GORRO + 2} name="cx_boing" volume={0.4} />
       <Sfx at={T_NIEVE} name="ref_flicker_v3" volume={0.3} />
       <Sfx at={T_NIEVE + 2} name="cx_chime" volume={0.25} />
       <Sfx at={T_SALTO} name="cx_hop" volume={0.35} />
