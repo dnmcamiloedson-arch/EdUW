@@ -205,7 +205,7 @@ const Cabecera: React.FC = () => {
   );
 };
 
-export const WFStory: React.FC<{escenas: EscenaWF[]; musica?: string}> = ({escenas, musica = 'musica.wav'}) => {
+export const WFStory: React.FC<{escenas: EscenaWF[]; musica?: string | null}> = ({escenas, musica = 'musica.wav'}) => {
   const total = framesWF(escenas);
   let acc = 0;
   const desde = escenas.map((e) => {
@@ -239,7 +239,7 @@ export const WFStory: React.FC<{escenas: EscenaWF[]; musica?: string}> = ({escen
         <Sfx key={`w${i}`} at={d - XF - 2} name={i % 2 ? 'ref_swoosh_x2' : 'ref_swoosh'} volume={0.35} />
       ))}
       <Sfx at={fin - XF} name="ref_charge_swoosh" volume={0.35} />
-      <Audio src={staticFile(`winterfest/${musica}`)} volume={(fr) => interpolate(fr, [0, 6, total - 20, total], [0, 0.45, 0.45, 0], clamp)} />
+      {musica && <Audio src={staticFile(`winterfest/${musica}`)} volume={(fr) => interpolate(fr, [0, 6, total - 20, total], [0, 0.45, 0.45, 0], clamp)} />}
     </AbsoluteFill>
   );
 };
@@ -280,6 +280,47 @@ const ESC_FINAL: EscenaWF[] = [
 ];
 export const WF_FINAL_FRAMES = framesWF(ESC_FINAL);
 export const WFFinal: React.FC = () => <WFStory escenas={ESC_FINAL} musica="musica4.wav" />;
+
+// ---------------------------------------------------------------------------
+// REEL (9:16): resumen de todo el festival. Intro con el título y luego todas las tomas (+ fotos cuando lleguen).
+//   python3 sfx/generar_musica.py remotion/public/winterfest/musica_reel.wav 38.8 35.9 22.3 4.73
+// ---------------------------------------------------------------------------
+const INTRO_REEL = 150;
+const ESC_REEL: EscenaWF[] = [
+  {src: 'IMG_5622.mp4', desde: 0.4, dur: 110, pill: 'A FULL HOUSE!', texto: 'Everyone came|to *celebrate!*', color: AZUL_WF, arriba: true},
+  {src: 'IMG_5628.mp4', desde: 0.5, dur: 105, pill: 'SHOWTIME!', texto: 'Dancing into|the *holidays*', color: MORADO_WF, arriba: true},
+  {src: 'IMG_5623.mp4', desde: 0.5, dur: 90, pill: 'ON STAGE', texto: 'Our little|*stars* shined', color: AZUL_WF, arriba: true},
+  {src: 'IMG_5625.mp4', desde: 2.0, dur: 95, pill: 'IN COSTUME', texto: 'Every costume|told a *story*', color: MORADO_WF, arriba: true},
+  {src: 'vo1_video.mp4', desde: 6.0, dur: 90, pill: 'ALL EYES ON STAGE', texto: 'What a|*magical* day!', color: AZUL_WF, arriba: true},
+  {src: 'IMG_5632.mp4', desde: 0, dur: 95, pill: 'SO MUCH TALENT', texto: 'Costumes, smiles|and *holiday spirit*', color: MORADO_WF, arriba: true},
+  // (aquí entran las fotos de los chicos cuando lleguen como archivo)
+  {src: 'final_v2.mp4', desde: 0.3, dur: 110, pill: 'THE GRAND FINALE', texto: 'Everyone|on *stage!*', color: AZUL_WF, arriba: true},
+  {src: 'final_v1.mp4', desde: 1.0, dur: 120, pill: 'THANK YOU, STUDENTS!', texto: 'You were|*amazing!*', color: MORADO_WF, arriba: true},
+  {src: 'final_foto.jpg', foto: true, dur: 120, pill: 'THANK YOU!', texto: 'An unforgettable|*Winter Festival!*', color: AZUL_WF},
+];
+export const WF_REEL_FRAMES = INTRO_REEL + framesWF(ESC_REEL) - XF;
+export const WFReel: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{background: '#0B1F5C'}}>
+      <Sequence durationInFrames={INTRO_REEL}>
+        <FondoInvierno />
+        <CoposWF />
+        <TituloWF at={6} />
+        <Sticker texto="Here's how|it *went!*" at={92} hasta={INTRO_REEL} size={78} color={MORADO_WF} top={1210} paso={4} />
+      </Sequence>
+      <Sequence from={INTRO_REEL - XF}>
+        <WFStory escenas={ESC_REEL} musica={null} />
+      </Sequence>
+      {/* destello al pasar de la intro a las tomas */}
+      <AbsoluteFill style={{background: '#fff', opacity: interpolate(f, [INTRO_REEL - XF - 2, INTRO_REEL - XF + 2, INTRO_REEL + 8], [0, 0.85, 0], clamp), pointerEvents: 'none'}} />
+      <Sfx at={2} name="ref_charge_swoosh" volume={0.35} />
+      <Sfx at={46} name="ref_flash_flicker" volume={0.4} />
+      <Sfx at={INTRO_REEL - XF - 2} name="ref_flash_flicker" volume={0.45} />
+      <Audio src={staticFile('winterfest/musica_reel.wav')} volume={(fr) => interpolate(fr, [0, 6, WF_REEL_FRAMES - 24, WF_REEL_FRAMES], [0, 0.5, 0.5, 0], clamp)} />
+    </AbsoluteFill>
+  );
+};
 
 const Cierre: React.FC = () => {
   const f = useCurrentFrame();
