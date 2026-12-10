@@ -4,13 +4,13 @@ import {Sfx} from './shots';
 import {F, SAFE_X, ease, tw} from './theme';
 
 // ---------------------------------------------------------------------------
-// Historia (9:16, 37 s): Coordinación de Inclusión — cierre de cuatrimestre de Aprendizaje en Comunidad en
-// Dopamine Land. Textos tomados del copy que mandó la coordinación (luces, colores, sonidos; coordinación motriz,
+// Historia (9:16, 37 s): Coordinación de Inclusión — visita de Aprendizaje en Comunidad a Dopamine Land
+// (sin decir cuándo fue). Textos tomados del copy que mandó la coordinación (luces, colores, sonidos; coordinación motriz,
 // orientación espacial, conciencia corporal; guerrita de almohadas; aprendiendo en movimiento y riéndonos juntos).
 // Música original pop/house 120 BPM (1 compás = 60 cuadros), drop al terminar la intro y mini-break justo antes
 // de la guerrita de almohadas:
 //   python3 sfx/generar_musica.py remotion/public/dopamine/musica.wav 37.6 30 20 6
-//  1. Intro (3 compases): la entrada — "Así cerramos el cuatrimestre · APRENDIZAJE EN COMUNIDAD · en DOPAMINE LAND".
+//  1. Intro (3 compases): la entrada — "Así fue la visita de · APRENDIZAJE EN COMUNIDAD · a DOPAMINE LAND".
 //  2. Sentidos (4): "Despertamos la curiosidad con" + LUCES / COLORES / SONIDOS (una palabra por toma).
 //  3. Movimiento (4): "Aprendimos en movimiento" + ORIENTACIÓN ESPACIAL / CONCIENCIA CORPORAL / COORDINACIÓN MOTRIZ.
 //  4. Almohadas (4): "¡Y hasta una GUERRITA DE ALMOHADAS!" con golpes "¡PUM!".
@@ -217,11 +217,11 @@ const Pum: React.FC<{at: number; x: number; y: number; color: string; texto?: st
 const TextoIntro: React.FC = () => (
   <>
     <Bloque top={300}>
-      <Frase texto="Así cerramos el cuatrimestre" at={8} hasta={178} estilo={SERIF} paso={3} />
+      <Frase texto="Así fue la visita de" at={8} hasta={178} estilo={SERIF} paso={3} />
       <Frase texto="APRENDIZAJE EN COMUNIDAD" at={30} hasta={178} estilo={{...SANS_SM, marginTop: 12}} paso={5} />
     </Bloque>
     <Bloque top={1180}>
-      <Frase texto="en" at={70} hasta={178} estilo={SERIF} />
+      <Frase texto="a" at={70} hasta={178} estilo={SERIF} />
       <Grande texto="DOPAMINE|LAND" at={80} hasta={178} color={ROSA} max={180} parpadeo />
     </Bloque>
   </>
