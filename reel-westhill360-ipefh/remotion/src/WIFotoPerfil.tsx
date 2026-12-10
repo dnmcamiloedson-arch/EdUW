@@ -349,24 +349,19 @@ export const WIFotoPerfil: React.FC = () => {
       <Sfx at={T_ASTA_D + 2} name="cx_boing" volume={0.25} />
       <Sfx at={T_GARRA - 1} name="cx_zarpazo" volume={0.6} />
       <Sfx at={T_GARRA} name="impact" volume={0.3} />
-      <Sfx at={T_GORRO} name="cx_chime" volume={0.4} />
       <Sfx at={T_GORRO} name="pop" volume={0.45} />
       <Sfx at={T_GORRO + 8} name="cx_whoosh" volume={0.25} />
       <Sfx at={T_GORRO + 19} name="cx_whoosh" volume={0.22} />
       <Sfx at={T_GORRO + D_GORRO} name="cx_land" volume={0.55} />
-      <Sfx at={T_GORRO + D_GORRO + 1} name="ref_flicker_v3" volume={0.25} />
       <Sfx at={T_GORRO + D_GORRO + 2} name="cx_boing" volume={0.4} />
-      <Sfx at={T_NIEVE} name="ref_flicker_v3" volume={0.3} />
-      <Sfx at={T_NIEVE + 2} name="cx_chime" volume={0.25} />
+      <Sfx at={T_NIEVE} name="ref_tap_x4" volume={0.25} />
       <Sfx at={T_SALTO} name="cx_hop" volume={0.35} />
       <Sfx at={T_SALTO + 6} name="cx_hop" volume={0.35} />
       <Sfx at={T_SALTO + 12} name="cx_land" volume={0.45} />
       <Sfx at={T_SALTO + 18} name="cx_land" volume={0.45} />
-      <Sfx at={T_BRILLO} name="cx_chime" volume={0.45} />
+      <Sfx at={T_BRILLO} name="ding" volume={0.3} />
       <Sfx at={T_CIRC} name="ref_charge_swoosh" volume={0.45} />
       <Sfx at={T_LISTO} name="ref_shutter" volume={0.6} />
-      <Sfx at={T_LISTO + 1} name="ref_flash_flicker" volume={0.3} />
-      <Sfx at={T_LISTO + 26} name="cx_chime" volume={0.3} />
     </AbsoluteFill>
   );
 };
