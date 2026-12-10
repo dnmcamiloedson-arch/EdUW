@@ -29,6 +29,7 @@ import {DIAPOSITIVAS, WrappedPreview, WRAPPED_PREVIEW_FRAMES, WRAPPED_W, WRAPPED
 import {CortinillaInstitute, CORTINILLA_FRAMES} from './CortinillaInstitute';
 import {AjedrezInstitute, AJEDREZ_FRAMES} from './AjedrezInstitute';
 import {UW_PERFIL_FRAMES, UWFotoPerfil} from './UWFotoPerfil';
+import {CAR_FOTOS, CAR_VIDEOS, CH, CICLO, CW, WFSlide} from './WFCarrusel';
 import {WF_ANUNCIO_FRAMES, WF_ELENCO_FRAMES, WF_FINAL_FRAMES, WF_REEL_FRAMES, WF_SHOW_FRAMES, WFAnuncio, WFElenco, WFFinal, WFReel, WFShow} from './WinterFestival';
 import {CortinillaUniversidad, CORTINILLA_UW_FRAMES} from './CortinillaUniversidad';
 import {CenaInstitute, CENA_FRAMES} from './CenaInstitute';
@@ -87,6 +88,12 @@ export const Root: React.FC = () => (
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFFinal" component={WFFinal} durationInFrames={WF_FINAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFReel" component={WFReel} durationInFrames={WF_REEL_FRAMES} fps={FPS} width={1080} height={1920} />
+      {CAR_VIDEOS.map((v, i) => (
+        <Composition key={`v${i}`} id={`WFCarVideo${i + 1}`} component={WFSlide} durationInFrames={Math.round(v.seg * FPS)} fps={FPS} width={CW} height={CH} defaultProps={v} />
+      ))}
+      {CAR_FOTOS.map((v, i) => (
+        <Composition key={`f${i}`} id={`WFCarFoto${i + 1}`} component={WFSlide} durationInFrames={CICLO} fps={FPS} width={CW} height={CH} defaultProps={v} />
+      ))}
     <Composition id="CortinillaUniversidad" component={CortinillaUniversidad} durationInFrames={CORTINILLA_UW_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="WrappedTeaser" component={WrappedTeaser} durationInFrames={WTEASER_FRAMES} fps={FPS} width={WRAPPED_SP_W} height={TEASER_H} />
     <Composition id="WrappedSPPreview" component={WrappedSPPreview} durationInFrames={WRAPPED_SP_FRAMES} fps={FPS} width={WRAPPED_SP_W} height={WRAPPED_SP_H} />
