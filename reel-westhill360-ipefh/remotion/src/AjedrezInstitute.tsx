@@ -64,7 +64,7 @@ const hh = (n: number) => {
   return s - Math.floor(s);
 };
 /** salto con rebote (0 → 1 pasando un poco) */
-const rebote = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t / 5) * Math.cos(t / 3.2));
+export const rebote = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t / 5) * Math.cos(t / 3.2));
 
 // ---------------------------------------------------------------------------
 // Piezas visuales
@@ -156,7 +156,7 @@ const Flotantes: React.FC<{a?: number}> = ({a = 1}) => {
 };
 
 /** confeti de colores */
-const Confeti: React.FC<{at: number; n?: number}> = ({at, n = 60}) => {
+export const Confeti: React.FC<{at: number; n?: number}> = ({at, n = 60}) => {
   const f = useCurrentFrame() - at;
   if (f < 0 || f > 110) return null;
   return (
@@ -175,7 +175,7 @@ const Confeti: React.FC<{at: number; n?: number}> = ({at, n = 60}) => {
 
 /** texto estilo calcomanía: letras blancas gruesas con orilla de color y sombra 3D; cada palabra rebota.
  *  *palabra* = resaltada en amarillo. "|" = salto de línea */
-const Sticker: React.FC<{texto: string; at: number; hasta: number; size: number; color?: string; paso?: number; top: number}> = ({texto, at, hasta, size, color = AZUL, paso = 5, top}) => {
+export const Sticker: React.FC<{texto: string; at: number; hasta: number; size: number; color?: string; paso?: number; top: number}> = ({texto, at, hasta, size, color = AZUL, paso = 5, top}) => {
   const f = useCurrentFrame();
   const s = tw(f, [hasta - 8, hasta], [0, 1], ease.in);
   let k = 0;
@@ -206,13 +206,13 @@ const Sticker: React.FC<{texto: string; at: number; hasta: number; size: number;
 };
 
 /** destellos ✦ que titilan */
-const Destello: React.FC<{x: number; y: number; t: number; size?: number; color?: string}> = ({x, y, t, size = 40, color = '#fff'}) => {
+export const Destello: React.FC<{x: number; y: number; t: number; size?: number; color?: string}> = ({x, y, t, size = 40, color = '#fff'}) => {
   const k = Math.max(0, Math.sin(t / 5));
   return <div style={{position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, lineHeight: `${size}px`, textAlign: 'center', fontFamily: 'DejaVu Sans', fontSize: size, color, opacity: k, transform: `scale(${0.4 + 0.8 * k}) rotate(${t * 4}deg)`, textShadow: `0 0 12px ${color}`}}>✦</div>;
 };
 
 /** etiqueta tipo píldora: entra girando con rebote, letras que saltan una por una, flota, brillo que la cruza y destellos */
-const Pildora: React.FC<{texto: string; at: number; hasta: number; color: string; top: number; size?: number}> = ({texto, at, hasta, color, top, size = 44}) => {
+export const Pildora: React.FC<{texto: string; at: number; hasta: number; color: string; top: number; size?: number}> = ({texto, at, hasta, color, top, size = 44}) => {
   const f = useCurrentFrame();
   const l = f - at;
   if (l < 0 || f > hasta) return null;
