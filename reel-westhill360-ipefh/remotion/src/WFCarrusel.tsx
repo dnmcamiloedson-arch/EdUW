@@ -19,9 +19,10 @@ const hh = (n: number) => {
 };
 // ventana de la foto/video
 const VX = 48;
-const VY = 150;
+const VY = 194;
 const VW = CW - 2 * VX;
-const VH = 1066;
+const VH = 998;
+const ABAJO = VY + VH; // borde inferior de la ventana: el texto va debajo
 const R = 36;
 const FOCOS = [HIELO, MORADO_WF, ROSA_WF, ORO_WF, '#7CF0B0'];
 const GLIFO: React.CSSProperties = {position: 'absolute', textAlign: 'center', fontFamily: 'DejaVu Sans'};
@@ -78,8 +79,8 @@ const Logo: React.FC = () => {
   const f = useCurrentFrame();
   const brillo = 0.55 + 0.25 * Math.sin(T(f, 2));
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: VY + VH + 14, textAlign: 'center', zIndex: 6}}>
-      <Img src={staticFile('institute/logo_institute_blanco.png')} style={{width: 270, display: 'inline-block', filter: `drop-shadow(0 3px 0 rgba(11,31,92,0.75)) drop-shadow(0 0 ${10 + 8 * brillo}px rgba(191,230,255,${brillo}))`, transform: `translateY(${2.5 * Math.sin(T(f, 2))}px)`}} />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 8, textAlign: 'center', zIndex: 6}}>
+      <Img src={staticFile('institute/logo_institute_blanco.png')} style={{width: 370, display: 'inline-block', filter: `drop-shadow(0 3px 0 rgba(11,31,92,0.75)) drop-shadow(0 0 ${10 + 8 * brillo}px rgba(191,230,255,${brillo}))`, transform: `translateY(${2.5 * Math.sin(T(f, 2))}px)`}} />
     </div>
   );
 };
@@ -101,7 +102,7 @@ const Cabecera: React.FC<{tipo: Cabeza}> = ({tipo}) => {
   );
   if (tipo === 'pastilla')
     return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 26, textAlign: 'center', zIndex: 6}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: ABAJO + 40, textAlign: 'center', zIndex: 6}}>
         <div style={{position: 'relative', overflow: 'hidden', display: 'inline-block', padding: '12px 40px 14px', borderRadius: 40, background: `linear-gradient(135deg, ${AZUL_WF}, ${MORADO_WF})`, border: '5px solid #fff', boxShadow: '0 7px 0 rgba(11,31,92,0.85), 0 14px 26px rgba(0,0,0,0.35)', transform: `rotate(${-1.5 + 1.2 * Math.sin(T(f, 2))}deg) translateY(${3 * Math.sin(T(f, 3))}px)`}}>
           {txt}
           <Brillito f={f} />
@@ -112,7 +113,7 @@ const Cabecera: React.FC<{tipo: Cabeza}> = ({tipo}) => {
     // listón con puntas dobladas que ondula
     const ond = 3 * Math.sin(T(f, 2));
     return (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 30, textAlign: 'center', zIndex: 6, transform: `translateY(${ond}px)`}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: ABAJO + 38, textAlign: 'center', zIndex: 6, transform: `translateY(${ond}px)`}}>
         <div style={{position: 'relative', display: 'inline-block'}}>
           {[-1, 1].map((s) => (
             <div key={s} style={{position: 'absolute', top: 22, [s < 0 ? 'left' : 'right']: -58, width: 90, height: 66, background: '#B8337A', clipPath: s < 0 ? 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 26% 50%)' : 'polygon(0 0, 100% 0, 74% 50%, 100% 100%, 0 100%)', transform: `rotate(${s * (4 + 2 * Math.sin(T(f, 2) + s))}deg)`}} />
@@ -127,7 +128,7 @@ const Cabecera: React.FC<{tipo: Cabeza}> = ({tipo}) => {
   }
   // título suelto con contorno, como sticker
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 14, textAlign: 'center', zIndex: 6, transform: `rotate(${-1.5 + 1.5 * Math.sin(T(f, 2))}deg) scale(${1 + 0.015 * Math.sin(T(f, 4))})`}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: ABAJO + 22, textAlign: 'center', zIndex: 6, transform: `rotate(${-1.5 + 1.5 * Math.sin(T(f, 2))}deg) scale(${1 + 0.015 * Math.sin(T(f, 4))})`}}>
       <div style={{fontFamily: 'Figtree', fontWeight: 900, fontSize: 26, letterSpacing: 8, color: '#FFE29A', textShadow: '0 3px 0 rgba(11,31,92,0.8)'}}>❄ CARPATOS · 2026 ❄</div>
       <div style={{fontFamily: 'Figtree', fontWeight: 900, fontSize: 64, lineHeight: 1, color: '#fff', WebkitTextStroke: `10px ${MORADO_WF}`, paintOrder: 'stroke', textShadow: `0 7px 0 ${AZUL_WF}, 0 14px 22px rgba(0,0,0,0.4)`}}>WINTER FESTIVAL</div>
     </div>
@@ -308,6 +309,7 @@ const DecoEstrellas: React.FC = () => {
         else if (d < VW + VH) [x, y] = [VX + VW + 14, VY + d - VW];
         else if (d < 2 * VW + VH) [x, y] = [VX + VW - (d - VW - VH), VY + VH + 14];
         else [x, y] = [VX - 14, VY + VH - (d - 2 * VW - VH)];
+        if (y > ABAJO && x > 200 && x < CW - 200) return null;
         const k = Math.max(0, Math.sin(T(f, 2) + i * 0.9)) ** 2;
         const s = 30 + (i % 3) * 12;
         return <div key={i} style={{...GLIFO, left: x - s / 2, top: y - s / 2, width: s, height: s, lineHeight: `${s}px`, fontSize: s, color: i % 2 ? '#FFE29A' : '#fff', opacity: 0.35 + 0.65 * k, transform: `scale(${0.7 + 0.6 * k}) rotate(${(f / CICLO) * 360 * (i % 2 ? 1 : -1)}deg)`, textShadow: `0 0 ${8 + 14 * k}px ${ORO_WF}`}}>★</div>;
@@ -325,9 +327,9 @@ const DecoBosque: React.FC = () => {
         <ellipse cx={90} cy={CH + 40} rx={300} ry={150} fill="#F6FBFF" />
         <ellipse cx={CW - 90} cy={CH + 40} rx={300} ry={150} fill="#F6FBFF" />
         <Pino x={70} base={VY + VH + 30} h={330} tono="#1E5868" sombra="#143F4C" i={1} />
-        <Pino x={190} base={VY + VH + 40} h={220} tono="#2C6E7A" sombra="#1E5868" i={2} />
+        <Pino x={175} base={VY + VH + 40} h={200} tono="#2C6E7A" sombra="#1E5868" i={2} />
         <Pino x={CW - 70} base={VY + VH + 30} h={360} tono="#1E5868" sombra="#143F4C" i={3} />
-        <Pino x={CW - 195} base={VY + VH + 40} h={230} tono="#2C6E7A" sombra="#1E5868" i={4} />
+        <Pino x={CW - 175} base={VY + VH + 40} h={210} tono="#2C6E7A" sombra="#1E5868" i={4} />
       </svg>
       {[VX + 60, VX + 150, VX + VW - 60, VX + VW - 150].map((x, i) => {
         const l = [80, 140, 120, 70][i];
