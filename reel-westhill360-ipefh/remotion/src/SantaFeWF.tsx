@@ -194,16 +194,16 @@ const Titulo: React.FC<{at: number}> = ({at}) => {
 // ---------------------------------------------------------------------------
 // Escenas
 // ---------------------------------------------------------------------------
-type EscenaSF = {src: string; desde: number; dur: number; pill: string; texto: string; color: string; abajo?: boolean; c: [number, number]};
+type EscenaSF = {src: string; desde: number; dur: number; c: [number, number]};
 const XF = 10; // duración de la transición en círculo
 const INTRO = 120;
 const ESCENAS: EscenaSF[] = [
-  {src: 'IMG_5827.mp4', desde: 0.15, dur: 150, pill: "IT'S HAPPENING!", texto: 'The festival|is *on!*', color: MAGENTA, c: [540, 960]},
-  {src: 'IMG_5828.mp4', desde: 0.05, dur: 120, pill: 'A FULL HOUSE!', texto: 'Costumes on,|*smiles* ready', color: COSMO, c: [220, 700]},
-  {src: 'IMG_5837.mp4', desde: 0.1, dur: 120, pill: 'SHOWTIME!', texto: 'The stage|is *theirs!*', color: MAGENTA, c: [860, 1300]},
-  {src: 'humo_verde.mp4', desde: 0.4, dur: 165, pill: 'WOW MOMENT!', texto: 'Smoke, lights|and *big moves*', color: TEAL, abajo: true, c: [540, 600]},
-  {src: 'guardianes.mp4', desde: 0.6, dur: 165, pill: 'ON STAGE', texto: 'A *galaxy*|of talent!', color: COSMO, c: [200, 1500]},
-  {src: 'paneo_final.mp4', desde: 0, dur: 135, pill: 'THE FUN CONTINUES', texto: 'More magic|*on the way!*', color: MAGENTA, c: [880, 800]},
+  {src: 'IMG_5827.mp4', desde: 0.15, dur: 150, c: [540, 960]},
+  {src: 'IMG_5828.mp4', desde: 0.05, dur: 120, c: [220, 700]},
+  {src: 'IMG_5837.mp4', desde: 0.1, dur: 120, c: [860, 1300]},
+  {src: 'humo_verde.mp4', desde: 0.4, dur: 165, c: [540, 600]},
+  {src: 'guardianes.mp4', desde: 0.6, dur: 165, c: [200, 1500]},
+  {src: 'paneo_final.mp4', desde: 0, dur: 135, c: [880, 800]},
 ];
 const INICIOS = ESCENAS.reduce<number[]>((a, e, i) => [...a, i ? a[i - 1] + ESCENAS[i - 1].dur : INTRO], []);
 const T_CIERRE = INICIOS[ESCENAS.length - 1] + ESCENAS[ESCENAS.length - 1].dur;
@@ -285,12 +285,6 @@ export const SantaFeWF: React.FC = () => {
         <Serie y={-10} />
         <Letrero at={XF + 2} top={150} k={0.78} />
       </Sequence>
-      {ESCENAS.map((e, i) => (
-        <Sequence key={`t${i}`} from={INICIOS[i]} durationInFrames={e.dur}>
-          <Pildora texto={e.pill} at={6} hasta={e.dur - 2} color={e.color === TEAL ? MAGENTA : TEAL} top={e.abajo ? 1360 : 500} size={42} />
-          <Sticker texto={e.texto} at={12} hasta={e.dur - 2} size={96} color={e.color} top={e.abajo ? 1450 : 590} paso={4} />
-        </Sequence>
-      ))}
       {/* CIERRE */}
       <Sequence from={T_CIERRE - XF}>
         <Iris c={[540, 960]}>
