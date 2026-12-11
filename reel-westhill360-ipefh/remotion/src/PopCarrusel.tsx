@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {F} from './theme';
 
 // ---------------------------------------------------------------------------
@@ -266,10 +266,43 @@ const DecoRejilla: React.FC = () => {
 };
 
 // ----------------------------------------------------------------- lámina
-export type SlidePop = {src: string; foto?: boolean; desde?: number; z?: number; fx?: number; fy?: number; pos?: string; deco: DecoPop; cabeza: CabezaPop};
+export type ClipPop = {src: string; desde: number; seg: number; pos?: string};
+export type SlidePop = {src?: string; foto?: boolean; desde?: number; z?: number; fx?: number; fy?: number; pos?: string; clips?: ClipPop[]; deco: DecoPop; cabeza: CabezaPop};
 
-const Medio: React.FC<SlidePop> = ({src, foto, desde = 0, z = 1, fx = 0.5, fy = 0.5, pos = '50% 50%'}) => {
+// montaje dentro de la ventana: cada toma entra con un fundido suave + leve zoom (el marco no se mueve)
+const XF = 12;
+const durClips = (c: ClipPop[]) => c.reduce((a, k) => a + Math.round(k.seg * 30), 0) - XF * (c.length - 1);
+const Toma: React.FC<{c: ClipPop; entra: boolean; dur: number}> = ({c, entra, dur}) => {
   const f = useCurrentFrame();
+  const a = entra ? interpolate(f, [0, XF], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 1;
+  const z = 1.0 + 0.045 * (1 - a) + 0.025 * (f / dur);
+  return (
+    <AbsoluteFill style={{opacity: a, transform: `scale(${z})`}}>
+      <OffthreadVideo src={staticFile(`popfest/${c.src}`)} muted startFrom={Math.round(c.desde * 30)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: c.pos ?? '50% 50%'}} />
+    </AbsoluteFill>
+  );
+};
+const Montaje: React.FC<{clips: ClipPop[]}> = ({clips}) => {
+  let t = 0;
+  return (
+    <>
+      {clips.map((c, i) => {
+        const d = Math.round(c.seg * 30);
+        const from = t;
+        t += d - XF;
+        return (
+          <Sequence key={i} from={from} durationInFrames={d}>
+            <Toma c={c} entra={i > 0} dur={d} />
+          </Sequence>
+        );
+      })}
+    </>
+  );
+};
+
+const Medio: React.FC<SlidePop> = ({src = '', foto, desde = 0, z = 1, fx = 0.5, fy = 0.5, pos = '50% 50%', clips}) => {
+  const f = useCurrentFrame();
+  if (clips) return <Montaje clips={clips} />;
   const url = staticFile(`popfest/${src}`);
   if (!foto) return <OffthreadVideo src={url} muted startFrom={Math.round(desde * 30)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos}} />;
   // foto vertical 9:16: ancho = VW*z, centrada en el punto (fx, fy); respira suave en loop
@@ -307,13 +340,39 @@ export const PopSlide: React.FC<SlidePop> = (p) => {
 };
 
 // 01 video, 02 foto, 03 video, 04 foto, 05 video, 06 foto, 07 foto, 08 video
+// Los videos son montajes de 4 tomas de distinta duración, agrupadas por tema.
+const M = (clips: ClipPop[], deco: DecoPop, cabeza: CabezaPop) => ({clips, deco, cabeza, seg: durClips(clips) / 30});
 export const CARRUSEL_POP: (SlidePop & {seg: number})[] = [
-  {src: 'IMG_5955.mp4', desde: 0, seg: 8, pos: '50% 55%', deco: 'holo', cabeza: 'cromo'},
+  // 01 · los bailes grupales
+  M([
+    {src: 'IMG_5955.mp4', desde: 0, seg: 5, pos: '50% 55%'},
+    {src: 'IMG_5919.mp4', desde: 0, seg: 2.9, pos: '50% 62%'},
+    {src: 'IMG_5926.mp4', desde: 0, seg: 4, pos: '50% 55%'},
+    {src: 'IMG_5946.mp4', desde: 1, seg: 6, pos: '50% 60%'},
+  ], 'holo', 'cromo'),
   {src: 'foto_solo.jpg', foto: true, z: 1, fx: 0.5, fy: 0.36, seg: 8, deco: 'estrellas', cabeza: 'pastilla'},
-  {src: 'IMG_5983.mp4', desde: 0, seg: 4.5, pos: '50% 60%', deco: 'glitch', cabeza: 'sticker'},
+  // 03 · los pasos
+  M([
+    {src: 'IMG_5983.mp4', desde: 0, seg: 4.5, pos: '50% 60%'},
+    {src: 'IMG_5927.mp4', desde: 0, seg: 3.5, pos: '50% 45%'},
+    {src: 'IMG_5922.mp4', desde: 1, seg: 7, pos: '50% 66%'},
+    {src: 'IMG_5920.mp4', desde: 0.5, seg: 4, pos: '50% 55%'},
+  ], 'glitch', 'sticker'),
   {src: 'foto_guitarra.jpg', foto: true, z: 1, fx: 0.5, fy: 0.6, seg: 8, deco: 'burbujas', cabeza: 'cromo'},
-  {src: 'IMG_5936.mp4', desde: 0.3, seg: 6, pos: '50% 50%', deco: 'rayos', cabeza: 'pastilla'},
+  // 05 · las voces
+  M([
+    {src: 'IMG_5936.mp4', desde: 0.3, seg: 6, pos: '50% 50%'},
+    {src: 'IMG_5933.mp4', desde: 0, seg: 4, pos: '50% 55%'},
+    {src: 'IMG_5967.mp4', desde: 0, seg: 6, pos: '50% 55%'},
+    {src: 'IMG_5957.mp4', desde: 0, seg: 4, pos: '50% 60%'},
+  ], 'rayos', 'pastilla'),
   {src: 'foto_rojo.jpg', foto: true, z: 1.55, fx: 0.5, fy: 0.45, seg: 8, deco: 'confeti', cabeza: 'sticker'},
   {src: 'foto_grupo.jpg', foto: true, z: 1, fx: 0.5, fy: 0.5, seg: 8, deco: 'puntos', cabeza: 'cromo'},
-  {src: 'IMG_5992.mp4', desde: 0, seg: 5.6, pos: '50% 50%', deco: 'rejilla', cabeza: 'pastilla'},
+  // 08 · el público y el cierre
+  M([
+    {src: 'IMG_5954.mp4', desde: 0, seg: 4, pos: '50% 60%'},
+    {src: 'IMG_5986.mp4', desde: 3.5, seg: 6, pos: '50% 60%'},
+    {src: 'IMG_5987.mp4', desde: 5, seg: 5, pos: '50% 60%'},
+    {src: 'IMG_5992.mp4', desde: 0, seg: 5.6, pos: '50% 50%'},
+  ], 'rejilla', 'pastilla'),
 ];
