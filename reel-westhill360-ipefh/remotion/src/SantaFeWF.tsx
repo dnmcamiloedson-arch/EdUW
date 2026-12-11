@@ -196,6 +196,7 @@ const Titulo: React.FC<{at: number}> = ({at}) => {
 // ---------------------------------------------------------------------------
 // textos narrativos (cuentan cómo se vivió la inauguración, no describen lo que ya se ve)
 type EscenaSF = {src: string; desde: number; dur: number; c: [number, number]; pill: string; texto: string; color: string; abajo?: boolean};
+const CON_MUSICA = false;
 const XF = 10; // duración de la transición en círculo
 const INTRO = 120;
 const ESCENAS: EscenaSF[] = [
@@ -308,7 +309,8 @@ export const SantaFeWF: React.FC = () => {
         <Sfx key={`w${i}`} at={t - XF - 2} name={i % 2 ? 'ref_swoosh_x2' : 'ref_swoosh'} volume={0.35} />
       ))}
       <Sfx at={T_CIERRE + 26} name="ref_click_x2" volume={0.5} />
-      <Audio src={staticFile('winterfest_sf/musica.wav')} volume={(fr) => interpolate(fr, [0, 6, SF_FRAMES - 24, SF_FRAMES], [0, 0.5, 0.5, 0], clamp)} />
+      {/* sin música (la pone el equipo en Instagram); sólo efectos */}
+      {CON_MUSICA && <Audio src={staticFile('winterfest_sf/musica.wav')} volume={(fr) => interpolate(fr, [0, 6, SF_FRAMES - 24, SF_FRAMES], [0, 0.5, 0.5, 0], clamp)} />}
     </AbsoluteFill>
   );
 };
