@@ -119,37 +119,32 @@ const Rotulo: React.FC<{n: number; texto: string; dur: number}> = ({n, texto, du
   );
 };
 
-/** congelado: la imagen se detiene y se vuelve foto sobre la tela azul, con palabra burbuja */
+/** remate: el video sigue corriendo; azota una palabra burbuja con destello y estallido de chispas ✦ */
 const Congelado: React.FC<{t: Toma}> = ({t}) => {
   const f = useCurrentFrame();
-  const fz = t.dur - CONG;
-  const l = f - fz;
+  const l = f - (t.dur - CONG);
   if (l < 0) return null;
-  const p = tw(l, [0, 8], [0, 1], ease.out);
-  const q = spring({frame: l - 6, fps: 30, config: {damping: 8, stiffness: 220}});
-  const cw = 820;
-  const ch = 1120;
+  const q = spring({frame: l - 2, fps: 30, config: {damping: 8, stiffness: 220}});
+  const cx = W / 2;
+  const cy = 1430;
   return (
     <AbsoluteFill>
-      <Tela x={0} y={0} w={W} h={H} r={0} marco={false} />
-      <Nieve w={W} h={H} n={36} a={0.5} />
-      <Serie a={[60, 1560]} b={[1020, 1560]} caida={150} n={24} semilla={3} esferas escala={1.4} />
-      <BolaDisco x={150} y={1740 + 30 * (1 - p)} d={140} i={0} desde={1600} />
-      <BolaDisco x={W - 150} y={1740 + 30 * (1 - p)} d={140} i={1} desde={1600} />
-      <div style={{position: 'absolute', left: (W - cw) / 2, top: 250, width: cw, height: ch, transform: `rotate(${-4 * p}deg) scale(${1.22 - 0.22 * p})`, borderRadius: 30, padding: 20, background: '#fff', boxShadow: `0 0 0 9px ${CIELO}, 0 30px 60px rgba(5,12,45,0.55)`}}>
-        <div style={{position: 'relative', width: '100%', height: '100%', borderRadius: 16, overflow: 'hidden'}}>
-          <Freeze frame={fz}>
-            <div style={{position: 'absolute', left: -(W - (cw - 40)) / 2, top: -(H - (ch - 40)) / 2, width: W, height: H}}>
-              <Clip t={t} />
-            </div>
-          </Freeze>
-        </div>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 74%, rgba(23,47,134,0.55) 0%, rgba(23,47,134,0) 55%)', opacity: Math.min(1, l / 4)}} />
+      {Array.from({length: 22}).map((_, i) => {
+        const ang = (i / 22) * 2 * Math.PI + i * 0.37;
+        const vel = 260 + ((i * 53) % 7) * 70;
+        const k = tw(l, [2, 24], [0, 1], ease.out);
+        const s = 26 + ((i * 31) % 5) * 12;
+        return (
+          <div key={i} style={{position: 'absolute', left: cx + Math.cos(ang) * vel * k - s / 2, top: cy + Math.sin(ang) * vel * 0.8 * k - s / 2, width: s, height: s, lineHeight: `${s}px`, textAlign: 'center', fontFamily: 'DejaVu Sans', fontSize: s, color: i % 3 ? '#FFFFFF' : CIELO, opacity: l < 2 ? 0 : 1 - tw(l, [16, 30], [0, 1]), transform: `rotate(${l * 9 + i * 20}deg) scale(${1 - 0.4 * k})`, textShadow: `0 0 14px ${CIELO}`}}>
+            ✦
+          </div>
+        );
+      })}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1310, textAlign: 'center', opacity: Math.min(1, q * 2), transform: `scale(${0.3 + 0.7 * q}) rotate(-6deg)`}}>
+        <Burbuja size={210}>{t.congela ?? ''}</Burbuja>
       </div>
-      <Foquitos />
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1300, textAlign: 'center', opacity: Math.min(1, q * 2), transform: `scale(${0.3 + 0.7 * q}) rotate(-6deg)`}}>
-        <Burbuja size={200}>{t.congela ?? ''}</Burbuja>
-      </div>
-      <AbsoluteFill style={{background: '#fff', opacity: interpolate(l, [0, 1, 7], [0, 0.9, 0], clamp)}} />
+      <AbsoluteFill style={{background: '#fff', opacity: interpolate(l, [0, 1, 6], [0, 0.6, 0], clamp)}} />
     </AbsoluteFill>
   );
 };
@@ -277,6 +272,8 @@ export const PopReel: React.FC = () => {
       {/* telón que se cierra (sobre el último congelado detenido) y final */}
       <Sequence from={FIN} durationInFrames={TELON}>
         <Freeze frame={TOMAS[TOMAS.length - 1].dur - 1}>
+          <Clip t={TOMAS[TOMAS.length - 1]} />
+          <Capa />
           <Congelado t={TOMAS[TOMAS.length - 1]} />
         </Freeze>
       </Sequence>
@@ -317,9 +314,9 @@ export const PopReel: React.FC = () => {
       {TOMAS.map((t, i) =>
         t.congela ? (
           <React.Fragment key={`cs${i}`}>
-            <Sfx at={INI[i] + t.dur - CONG} name="ref_shutter" volume={0.5} />
-            <Sfx at={INI[i] + t.dur - CONG + 6} name="cx_slam" volume={0.42} />
-            <Sfx at={INI[i] + t.dur - CONG + 10} name="cx_chime" volume={0.22} />
+            <Sfx at={INI[i] + t.dur - CONG} name="ref_swoosh_short" volume={0.35} />
+            <Sfx at={INI[i] + t.dur - CONG + 3} name="cx_slam" volume={0.42} />
+            <Sfx at={INI[i] + t.dur - CONG + 5} name="cx_chime" volume={0.28} />
           </React.Fragment>
         ) : null,
       )}
