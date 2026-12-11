@@ -1,12 +1,13 @@
 import React from 'react';
-import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Freeze, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Sfx} from './shots';
 import {ease, F, tw} from './theme';
 
 // ---------------------------------------------------------------------------
 // Winter Pop Fest (90s – 2000s) — Westhill Institute, Middle & High School. Reel/historia 9:16, inglés.
-// Más maduro que los Winter Festival de primaria: estética Y2K (cromo, holográfico, CD girando, destellos ✦),
-// cada momento es un "TRACK" de un CD con barra de "now playing" y transiciones con glitch.
+// Más maduro que los Winter Festival de primaria: estética Y2K (cromo, holográfico, estrella cromada, destellos ✦),
+// cada momento es un "TRACK" con barra de "now playing", entradas con zoom + glitch y congelados tipo foto
+// con palabra cromada (ICONIC. / LEGEND. / OMG. / MIC DROP.).
 // Sin música (sólo efectos; sfx/generar_sfx_popfest.py hace pf_scratch, pf_glitch, pf_cd, pf_play).
 // Videos: public/popfest
 // ---------------------------------------------------------------------------
@@ -49,14 +50,21 @@ const Destellos: React.FC<{n?: number; a?: number}> = ({n = 16, a = 1}) => {
   );
 };
 
-/** CD holográfico girando */
-const CD: React.FC<{size: number; giro: number; style?: React.CSSProperties}> = ({size, giro, style}) => (
-  <div style={{position: 'absolute', width: size, height: size, borderRadius: '50%', background: 'conic-gradient(from 0deg, #E8ECF4, #FF9AD9, #C2A8FF, #8FF0FF, #D6FFE9, #FFE9A8, #E8ECF4, #FF9AD9, #C2A8FF, #8FF0FF, #E8ECF4)', boxShadow: `0 0 ${size * 0.15}px rgba(182,156,255,0.6), inset 0 0 ${size * 0.08}px rgba(255,255,255,0.8)`, transform: `rotate(${giro}deg)`, ...style}}>
-    <div style={{position: 'absolute', inset: size * 0.06, borderRadius: '50%', background: 'repeating-radial-gradient(circle, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 3px, rgba(255,255,255,0.12) 4px)'}} />
-    <div style={{position: 'absolute', left: size * 0.33, top: size * 0.33, width: size * 0.34, height: size * 0.34, borderRadius: '50%', background: 'rgba(230,234,242,0.85)', border: `${size * 0.01}px solid rgba(255,255,255,0.9)`}} />
-    <div style={{position: 'absolute', left: size * 0.44, top: size * 0.44, width: size * 0.12, height: size * 0.12, borderRadius: '50%', background: NEGRO}} />
-  </div>
-);
+/** estrella ✦ holográfica/cromada gigante que gira (sustituye al CD) */
+const Estrella: React.FC<{size: number; giro: number; style?: React.CSSProperties}> = ({size, giro, style}) => {
+  const pts = Array.from({length: 8})
+    .map((_, i) => {
+      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      const r = i % 2 === 0 ? 50 : 13;
+      return `${50 + r * Math.cos(a)}% ${50 + r * Math.sin(a)}%`;
+    })
+    .join(', ');
+  return (
+    <div style={{position: 'absolute', width: size, height: size, transform: `rotate(${giro}deg)`, filter: `drop-shadow(0 0 ${size * 0.06}px rgba(182,156,255,0.8))`, ...style}}>
+      <div style={{position: 'absolute', inset: 0, clipPath: `polygon(${pts})`, background: 'conic-gradient(from 0deg, #E8ECF4, #FF9AD9, #C2A8FF, #8FF0FF, #D6FFE9, #FFE9A8, #E8ECF4)'}} />
+    </div>
+  );
+};
 
 /** fondo oscuro con manchas holográficas y rejilla Y2K */
 const FondoY2K: React.FC = () => {
@@ -85,6 +93,7 @@ const Titulo: React.FC<{at: number; k?: number; top: number}> = ({at, k = 1, top
     <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center'}}>
       <div style={{fontFamily: F.display, fontSize: 250 * k, lineHeight: 0.92, letterSpacing: 6 * k, ...textoGrad(CROMO), WebkitTextStroke: `${4 * k}px #1C1A33`, paintOrder: 'stroke', filter: 'drop-shadow(0 8px 0 #1C1A33) drop-shadow(0 0 24px rgba(182,156,255,0.6))', opacity: p1, transform: `translateX(${(1 - p1) * -300}px) skewX(${(1 - p1) * 20}deg)`}}>WINTER</div>
       <div style={{fontFamily: F.sans, fontWeight: 900, fontStyle: 'italic', fontSize: 150 * k, lineHeight: 1, letterSpacing: -2 * k, display: 'inline-block', padding: `0 ${30 * k}px`, ...textoGrad(HOLO, brillo), WebkitTextStroke: `${3 * k}px #1C1A33`, paintOrder: 'stroke', filter: 'drop-shadow(0 6px 0 rgba(43,91,255,0.9))', opacity: p2, transform: `translateX(${(1 - p2) * 300}px) skewX(${(1 - p2) * -20}deg)`}}>POP FEST</div>
+      <div />
       <div style={{display: 'inline-block', marginTop: 22 * k, padding: `${8 * k}px ${34 * k}px`, borderRadius: 60, border: `${4 * k}px solid #E4E8F0`, fontFamily: F.sans, fontWeight: 800, fontSize: 46 * k, letterSpacing: 8 * k, color: '#fff', boxShadow: '0 0 20px rgba(127,231,255,0.5), inset 0 0 14px rgba(127,231,255,0.35)', opacity: p3, transform: `scale(${0.6 + 0.4 * p3})`}}>90s · 2000s</div>
     </div>
   );
@@ -93,7 +102,8 @@ const Titulo: React.FC<{at: number; k?: number; top: number}> = ({at, k = 1, top
 // ---------------------------------------------------------------------------
 // Escenas: cada "track" tiene título; las escenas sin título siguen el track anterior.
 // ---------------------------------------------------------------------------
-type Toma = {src: string; desde: number; dur: number; track?: string};
+type Toma = {src: string; desde: number; dur: number; track?: string; congela?: string}; // congela: palabra del congelado final (30 frames)
+const CONG = 32;
 const INTRO = 105;
 const CIERRE = 115;
 const GL = 7; // frames de glitch al entrar cada toma
@@ -103,13 +113,13 @@ const TOMAS: Toma[] = [
   {src: 'IMG_5919.mp4', desde: 0, dur: 75, track: 'The crowd went wild'},
   {src: 'IMG_5920.mp4', desde: 1.0, dur: 135},
   {src: 'IMG_5922.mp4', desde: 3.0, dur: 120, track: 'Pure 90s energy'},
-  {src: 'IMG_5926.mp4', desde: 0.3, dur: 110},
-  {src: 'IMG_5927.mp4', desde: 0, dur: 100, track: 'That solo, though'},
+  {src: 'IMG_5926.mp4', desde: 0.3, dur: 140, congela: 'ICONIC.'},
+  {src: 'IMG_5927.mp4', desde: 0, dur: 130, track: 'That solo, though', congela: 'LEGEND.'},
   {src: 'IMG_5928.mp4', desde: 0.2, dur: 150, track: 'Christmas, pop-star style'},
   {src: 'IMG_5929.mp4', desde: 1.3, dur: 120},
   {src: 'IMG_5930.mp4', desde: 0.5, dur: 130, track: 'Nobody saw this coming'},
-  {src: 'IMG_5931.mp4', desde: 0, dur: 120},
-  {src: 'IMG_5932.mp4', desde: 0, dur: 95, track: 'Mic drop.'},
+  {src: 'IMG_5931.mp4', desde: 0, dur: 150, congela: 'OMG.'},
+  {src: 'IMG_5932.mp4', desde: 0, dur: 125, track: 'Main character energy', congela: 'MIC DROP.'},
 ];
 const INI = TOMAS.reduce<number[]>((a, t, i) => [...a, i ? a[i - 1] + TOMAS[i - 1].dur : INTRO], []);
 const FIN_TOMAS = INI[TOMAS.length - 1] + TOMAS[TOMAS.length - 1].dur;
@@ -123,7 +133,7 @@ const finTrack = (i: number) => {
 /** video con entrada de glitch: franjas desplazadas con color corrido durante GL frames */
 const Clip: React.FC<{t: Toma}> = ({t}) => {
   const f = useCurrentFrame();
-  const z = 1.02 + 0.06 * (f / t.dur);
+  const z = 1.02 + 0.06 * (f / t.dur) + 0.14 * Math.exp(-f / 4);
   const src = staticFile(`popfest/${t.src}`);
   const vid = (extra?: React.CSSProperties) => <OffthreadVideo src={src} startFrom={Math.round(t.desde * 30)} muted style={{position: 'absolute', width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, filter: 'saturate(1.1) contrast(1.06)', ...extra}} />;
   if (f >= GL) return <AbsoluteFill style={{overflow: 'hidden'}}>{vid()}</AbsoluteFill>;
@@ -141,6 +151,39 @@ const Clip: React.FC<{t: Toma}> = ({t}) => {
         );
       })}
       <AbsoluteFill style={{background: HOLO, mixBlendMode: 'screen', opacity: 0.25 * k}} />
+    </AbsoluteFill>
+  );
+};
+
+/** congelado tipo foto: la imagen se detiene, se vuelve tarjeta inclinada con borde holo y azota una palabra cromada */
+const Congelado: React.FC<{t: Toma}> = ({t}) => {
+  const f = useCurrentFrame();
+  const fz = t.dur - CONG;
+  const l = f - fz;
+  if (l < 0) return null;
+  const p = tw(l, [0, 8], [0, 1], ease.out);
+  const q = tw(l, [4, 12], [0, 1], ease.out);
+  const sq = l > 12 ? 0.08 * Math.exp(-(l - 12) / 4) * Math.cos((l - 12) / 1.6) : 0;
+  return (
+    <AbsoluteFill>
+      <Freeze frame={fz}>
+        <AbsoluteFill style={{filter: 'blur(24px) brightness(0.45) saturate(1.3)', transform: 'scale(1.1)'}}>
+          <Clip t={t} />
+        </AbsoluteFill>
+      </Freeze>
+      <div style={{position: 'absolute', left: 90, top: 330, width: W - 180, height: 1180, transform: `rotate(${-4 * p}deg) scale(${1 - 0.1 * p})`, borderRadius: 26, padding: 12, background: HOLO, boxShadow: '0 30px 60px rgba(0,0,0,0.55)'}}>
+        <div style={{position: 'relative', width: '100%', height: '100%', borderRadius: 18, overflow: 'hidden'}}>
+          <Freeze frame={fz}>
+            <div style={{position: 'absolute', left: -(W - (W - 204)) / 2, top: -(H - 1156) / 2, width: W, height: H}}>
+              <Clip t={t} />
+            </div>
+          </Freeze>
+        </div>
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1240, textAlign: 'center', opacity: q, transform: `scale(${(2.2 - 1.2 * q) * (1 + sq)}) rotate(${-6}deg)`}}>
+        <span style={{display: 'inline-block', padding: '0 30px', fontFamily: F.display, fontSize: 210, letterSpacing: 4, lineHeight: 1, ...textoGrad(CROMO), WebkitTextStroke: '5px #1C1A33', paintOrder: 'stroke', filter: 'drop-shadow(0 10px 0 #FF3EA5) drop-shadow(0 0 30px rgba(127,231,255,0.7))'}}>{t.congela}</span>
+      </div>
+      <AbsoluteFill style={{background: '#fff', opacity: interpolate(l, [0, 1, 7], [0, 0.85, 0], clamp)}} />
     </AbsoluteFill>
   );
 };
@@ -168,7 +211,7 @@ const Etiqueta: React.FC = () => {
   );
 };
 
-/** barra "now playing" con CD, número de track, título y progreso */
+/** barra "now playing" con número de track, título y progreso */
 const AhoraSuena: React.FC<{n: number; titulo: string; dur: number}> = ({n, titulo, dur}) => {
   const f = useCurrentFrame();
   const p = tw(f, [0, 12], [0, 1], ease.out);
@@ -179,8 +222,7 @@ const AhoraSuena: React.FC<{n: number; titulo: string; dur: number}> = ({n, titu
   return (
     <div style={{position: 'absolute', left: 60, right: 60, top: 1500, height: 250, opacity: p * (1 - sale), transform: `translateY(${(1 - p) * 80 + sale * 40}px)`}}>
       <div style={{position: 'absolute', inset: 0, borderRadius: 34, background: 'linear-gradient(135deg, rgba(20,18,40,0.82), rgba(8,7,15,0.7))', border: '3px solid rgba(228,232,240,0.6)', boxShadow: '0 20px 40px rgba(0,0,0,0.45), 0 0 24px rgba(127,231,255,0.25)'}} />
-      <CD size={170} giro={f * 6} style={{left: 34, top: 40}} />
-      <div style={{position: 'absolute', left: 236, right: 36, top: 38}}>
+      <div style={{position: 'absolute', left: 44, right: 44, top: 38}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
           <span style={{fontFamily: F.sans, fontWeight: 800, fontSize: 28, letterSpacing: 6, ...textoGrad(HOLO)}}>TRACK {String(n).padStart(2, '0')}</span>
           {/* ecualizador */}
@@ -190,7 +232,7 @@ const AhoraSuena: React.FC<{n: number; titulo: string; dur: number}> = ({n, titu
             ))}
           </span>
         </div>
-        <div style={{fontFamily: F.sans, fontWeight: 900, fontStyle: 'italic', fontSize: titulo.length > 20 ? 50 : 60, color: '#fff', lineHeight: 1.05, marginTop: 8, whiteSpace: 'nowrap', textShadow: `3px 3px 0 ${AZUL}, -2px -2px 0 rgba(255,62,165,0.6)`}}>
+        <div style={{fontFamily: F.sans, fontWeight: 900, fontStyle: 'italic', fontSize: titulo.length > 18 ? 56 : 70, color: '#fff', lineHeight: 1.05, marginTop: 8, whiteSpace: 'nowrap', textShadow: `3px 3px 0 ${AZUL}, -2px -2px 0 rgba(255,62,165,0.6)`}}>
           {titulo.slice(0, letras)}
           {letras < titulo.length && <span style={{opacity: f % 6 < 3 ? 1 : 0}}>▍</span>}
         </div>
@@ -215,7 +257,7 @@ const Intro: React.FC = () => {
   return (
     <AbsoluteFill>
       <FondoY2K />
-      <CD size={760} giro={f * 3 + (1 - cdIn) * 400} style={{left: 160 + (1 - cdIn) * 900, top: 330, opacity: 0.4}} />
+      <Estrella size={900 * cdIn} giro={f * 0.8 + (1 - cdIn) * 90} style={{left: 540 - 450 * cdIn, top: 760 - 450 * cdIn, opacity: 0.35}} />
       <Titulo at={10} top={560} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 1150, textAlign: 'center', fontFamily: F.sans, fontWeight: 800, fontSize: 38, letterSpacing: 12, color: '#E4E8F0', opacity: tw(f, [36, 48], [0, 1])}}>MIDDLE & HIGH SCHOOL</div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1290, textAlign: 'center', opacity: boton}}>
@@ -231,7 +273,7 @@ const Cierre: React.FC = () => {
   return (
     <AbsoluteFill>
       <FondoY2K />
-      <CD size={560} giro={f * 3} style={{left: 260, top: 300, opacity: 0.4}} />
+      <Estrella size={720} giro={f * 0.8} style={{left: 180, top: 290, opacity: 0.32}} />
       <Titulo at={6} top={420} k={0.8} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 940, textAlign: 'center', fontFamily: F.sans, fontWeight: 800, fontSize: 34, letterSpacing: 12, color: '#E4E8F0', opacity: tw(f, [24, 36], [0, 1])}}>MIDDLE & HIGH SCHOOL</div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1130, textAlign: 'center', opacity: p}}>
@@ -253,6 +295,13 @@ export const WinterPopFest: React.FC = () => {
           <Clip t={t} />
         </Sequence>
       ))}
+      {TOMAS.map((t, i) =>
+        t.congela ? (
+          <Sequence key={`c${i}`} from={INI[i]} durationInFrames={t.dur}>
+            <Congelado t={t} />
+          </Sequence>
+        ) : null,
+      )}
       <Sequence from={INTRO} durationInFrames={FIN_TOMAS - INTRO}>
         <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(8,7,15,0.55) 0%, rgba(8,7,15,0) 18%, rgba(8,7,15,0) 70%, rgba(8,7,15,0.55) 100%)'}} />
         <Destellos n={8} a={0.8} />
@@ -271,7 +320,7 @@ export const WinterPopFest: React.FC = () => {
       <AbsoluteFill style={{background: '#fff', pointerEvents: 'none', opacity: [...INI, FIN_TOMAS].reduce((a, t) => a + interpolate(f, [t, t + 1, t + 5], [0, 0.35, 0], clamp), 0)}} />
       <AbsoluteFill style={{background: '#000', opacity: interpolate(f, [POP_FRAMES - 12, POP_FRAMES], [0, 1], clamp)}} />
       {/* efectos */}
-      <Sfx at={0} name="pf_cd" volume={0.45} />
+      <Sfx at={0} name="whoosh_largo" volume={0.45} />
       <Sfx at={10} name="ref_swoosh" volume={0.35} />
       <Sfx at={16} name="ref_swoosh_x2" volume={0.3} />
       <Sfx at={26} name="ref_flash_flicker" volume={0.3} />
@@ -282,6 +331,14 @@ export const WinterPopFest: React.FC = () => {
       {TRACKS.map((i) => (
         <Sfx key={`d${i}`} at={INI[i] + 8} name="ref_digital" volume={0.22} />
       ))}
+      {TOMAS.map((t, i) =>
+        t.congela ? (
+          <React.Fragment key={`cs${i}`}>
+            <Sfx at={INI[i] + t.dur - CONG} name="ref_shutter" volume={0.5} />
+            <Sfx at={INI[i] + t.dur - CONG + 6} name="cx_slam" volume={0.45} />
+          </React.Fragment>
+        ) : null,
+      )}
       <Sfx at={FIN_TOMAS} name="pf_scratch" volume={0.45} />
       <Sfx at={FIN_TOMAS + 30} name="ref_click_x2" volume={0.4} />
     </AbsoluteFill>
