@@ -143,7 +143,7 @@ const Letrero: React.FC<{at?: number; top?: number; k?: number}> = ({at = 4, top
       <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center'}}>
         <div style={{fontFamily: 'Figtree', fontWeight: 900, fontSize: 32 * k, letterSpacing: 8 * k, color: '#7FF5E6'}}>✦ SANTA FE ✦</div>
         <div style={{fontFamily: 'Figtree', fontWeight: 900, fontSize: 64 * k, color: '#fff', lineHeight: 1.02, textShadow: `0 ${4 * k}px 0 ${MAGENTA}`}}>WINTER FESTIVAL</div>
-        <div style={{fontFamily: 'Figtree', fontWeight: 900, fontSize: 36 * k, letterSpacing: 10 * k, color: ORO}}>2026</div>
+        <div style={{fontFamily: 'Figtree', fontWeight: 900, fontSize: 30 * k, letterSpacing: 4 * k, color: ORO}}>THE WINTER ODYSSEY</div>
       </div>
     </div>
   );
@@ -167,7 +167,7 @@ const Warp: React.FC<{hasta: number}> = ({hasta}) => {
   );
 };
 
-/** título de la intro: SANTA FE / WINTER / FESTIVAL / 2026 con un planeta-copo detrás */
+/** título de la intro: SANTA FE / WINTER / FESTIVAL (título) / THE WINTER ODYSSEY (subtítulo; temática Guardianes de la Galaxia) con un planeta-copo detrás */
 const Titulo: React.FC<{at: number}> = ({at}) => {
   const f = useCurrentFrame();
   const l = f - at;
@@ -184,7 +184,7 @@ const Titulo: React.FC<{at: number}> = ({at}) => {
       <Sticker texto="WINTER" at={at + 6} hasta={100000} size={190} color={MAGENTA} top={650} paso={3} />
       <Sticker texto="*FESTIVAL*" at={at + 14} hasta={100000} size={140} color={COSMO} top={850} paso={3} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 1030, textAlign: 'center', opacity: Math.min(1, sello * 1.5)}}>
-        <span style={{display: 'inline-block', padding: '10px 46px', borderRadius: 60, background: `linear-gradient(180deg, #7FF5E6, ${TEAL})`, border: '6px solid #fff', boxShadow: '0 8px 0 #0B6B61, 0 18px 30px rgba(0,0,0,0.3)', fontFamily: 'Figtree', fontWeight: 900, fontSize: 74, color: '#fff', letterSpacing: 6, textShadow: '0 4px 0 rgba(0,80,70,0.6)', transform: `scale(${sello}) rotate(${4 - 3 * Math.sin(l / 14)}deg)`}}>2026</span>
+        <span style={{display: 'inline-block', padding: '12px 44px', borderRadius: 60, background: `linear-gradient(180deg, #FFE9A8, ${ORO})`, border: '6px solid #fff', boxShadow: '0 8px 0 #9A6B00, 0 18px 30px rgba(0,0,0,0.3)', fontFamily: 'Figtree', fontWeight: 900, fontSize: 60, color: '#fff', letterSpacing: 3, textShadow: '0 4px 0 rgba(140,90,0,0.7)', transform: `scale(${sello}) rotate(${4 - 3 * Math.sin(l / 14)}deg)`}}>THE WINTER ODYSSEY</span>
       </div>
       {l >= 30 && [[220, 690], [860, 700], [200, 1010], [890, 1000], [540, 500]].map(([x, y], i) => <Destello key={i} x={x} y={y} t={l + i * 11} size={44 + (i % 2) * 18} color={i % 2 ? '#FFE29A' : '#7FF5E6'} />)}
     </>
