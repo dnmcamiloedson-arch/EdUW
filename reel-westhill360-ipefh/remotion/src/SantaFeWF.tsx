@@ -194,16 +194,17 @@ const Titulo: React.FC<{at: number}> = ({at}) => {
 // ---------------------------------------------------------------------------
 // Escenas
 // ---------------------------------------------------------------------------
-type EscenaSF = {src: string; desde: number; dur: number; c: [number, number]};
+// textos narrativos (cuentan cómo se vivió la inauguración, no describen lo que ya se ve)
+type EscenaSF = {src: string; desde: number; dur: number; c: [number, number]; pill: string; texto: string; color: string; abajo?: boolean};
 const XF = 10; // duración de la transición en círculo
 const INTRO = 120;
 const ESCENAS: EscenaSF[] = [
-  {src: 'IMG_5827.mp4', desde: 0.15, dur: 150, c: [540, 960]},
-  {src: 'IMG_5828.mp4', desde: 0.05, dur: 120, c: [220, 700]},
-  {src: 'IMG_5837.mp4', desde: 0.1, dur: 120, c: [860, 1300]},
-  {src: 'humo_verde.mp4', desde: 0.4, dur: 165, c: [540, 600]},
-  {src: 'guardianes.mp4', desde: 0.6, dur: 165, c: [200, 1500]},
-  {src: 'paneo_final.mp4', desde: 0, dur: 135, c: [880, 800]},
+  {src: 'IMG_5827.mp4', desde: 0.15, dur: 150, c: [540, 960], pill: "IT'S OFFICIAL!", texto: 'The *Winter Odyssey*|has begun', color: MAGENTA},
+  {src: 'IMG_5828.mp4', desde: 0.05, dur: 120, c: [220, 700], pill: 'FULL HOUSE!', texto: 'Everyone came|to *celebrate*', color: COSMO},
+  {src: 'IMG_5837.mp4', desde: 0.1, dur: 120, c: [860, 1300], pill: 'LIGHTS ON', texto: 'And then...|*the show began!*', color: MAGENTA},
+  {src: 'humo_verde.mp4', desde: 0.4, dur: 165, c: [540, 600], pill: 'THE ODYSSEY', texto: 'A trip|*across the galaxy*', color: TEAL, abajo: true},
+  {src: 'guardianes.mp4', desde: 0.6, dur: 165, c: [200, 1500], pill: 'SO PROUD!', texto: 'All their effort|on *one stage*', color: COSMO},
+  {src: 'paneo_final.mp4', desde: 0, dur: 135, c: [880, 800], pill: 'THE ODYSSEY CONTINUES', texto: 'Stay with us|for *more!*', color: MAGENTA},
 ];
 const INICIOS = ESCENAS.reduce<number[]>((a, e, i) => [...a, i ? a[i - 1] + ESCENAS[i - 1].dur : INTRO], []);
 const T_CIERRE = INICIOS[ESCENAS.length - 1] + ESCENAS[ESCENAS.length - 1].dur;
@@ -267,7 +268,7 @@ export const SantaFeWF: React.FC = () => {
         <AbsoluteFill style={{transformOrigin: `${W / 2}px 560px`, transform: `translateY(${-300 * sube}px) scale(${1 - 0.45 * sube})`}}>
           <Titulo at={14} />
         </AbsoluteFill>
-        <Sticker texto="The fun|has *begun!*" at={80} hasta={100000} size={150} color={MAGENTA} top={840} paso={4} />
+        <Sticker texto="This is how|*today's opening*|went!" at={80} hasta={100000} size={124} color={MAGENTA} top={800} paso={4} />
         <Confeti at={84} />
       </Sequence>
       {/* ESCENAS (cada una entra en círculo sobre la anterior) */}
@@ -285,6 +286,12 @@ export const SantaFeWF: React.FC = () => {
         <Serie y={-10} />
         <Letrero at={XF + 2} top={150} k={0.78} />
       </Sequence>
+      {ESCENAS.map((e, i) => (
+        <Sequence key={`t${i}`} from={INICIOS[i]} durationInFrames={e.dur}>
+          <Pildora texto={e.pill} at={6} hasta={e.dur - 2} color={e.color === TEAL ? MAGENTA : TEAL} top={e.abajo ? 1360 : 500} size={42} />
+          <Sticker texto={e.texto} at={12} hasta={e.dur - 2} size={96} color={e.color} top={e.abajo ? 1450 : 590} paso={4} />
+        </Sequence>
+      ))}
       {/* CIERRE */}
       <Sequence from={T_CIERRE - XF}>
         <Iris c={[540, 960]}>
