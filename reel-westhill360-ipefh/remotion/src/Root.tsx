@@ -32,6 +32,7 @@ import {UW_PERFIL_FRAMES, UWFotoPerfil} from './UWFotoPerfil';
 import {WI_PERFIL_FRAMES, WIFotoPerfil} from './WIFotoPerfil';
 import {ALIANZA_FRAMES, AlianzaWesthill} from './AlianzaWesthill';
 import {SF_FRAMES, SF_REEL_FRAMES, SF_SHOW_FRAMES, SantaFeReel, SantaFeShow, SantaFeWF} from './SantaFeWF';
+import {POP_FRAMES, WinterPopFest} from './WinterPopFest';
 import {CARRUSEL, CH, CW, WFSlide} from './WFCarrusel';
 import {WF_ANUNCIO_FRAMES, WF_ELENCO_FRAMES, WF_FINAL_FRAMES, WF_REEL_FRAMES, WF_SHOW_FRAMES, WFAnuncio, WFElenco, WFFinal, WFReel, WFShow} from './WinterFestival';
 import {CortinillaUniversidad, CORTINILLA_UW_FRAMES} from './CortinillaUniversidad';
@@ -91,6 +92,7 @@ export const Root: React.FC = () => (
     <Composition id="SantaFeWF" component={SantaFeWF} durationInFrames={SF_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="SantaFeShow" component={SantaFeShow} durationInFrames={SF_SHOW_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="SantaFeReel" component={SantaFeReel} durationInFrames={SF_REEL_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="WinterPopFest" component={WinterPopFest} durationInFrames={POP_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFAnuncio" component={WFAnuncio} durationInFrames={WF_ANUNCIO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFShow" component={WFShow} durationInFrames={WF_SHOW_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />
