@@ -34,6 +34,7 @@ import {ALIANZA_FRAMES, AlianzaWesthill} from './AlianzaWesthill';
 import {SF_FRAMES, SF_REEL_FRAMES, SF_SHOW_FRAMES, SantaFeReel, SantaFeShow, SantaFeWF} from './SantaFeWF';
 import {POP2_FRAMES, POP_FRAMES, WinterPopFest, WinterPopFest2} from './WinterPopFest';
 import {CARRUSEL, CH, CW, WFSlide} from './WFCarrusel';
+import {CARRUSEL_POP, PH, PopSlide, PW} from './PopCarrusel';
 import {WF_ANUNCIO_FRAMES, WF_ELENCO_FRAMES, WF_FINAL_FRAMES, WF_REEL_FRAMES, WF_SHOW_FRAMES, WFAnuncio, WFElenco, WFFinal, WFReel, WFShow} from './WinterFestival';
 import {CortinillaUniversidad, CORTINILLA_UW_FRAMES} from './CortinillaUniversidad';
 import {CenaInstitute, CENA_FRAMES} from './CenaInstitute';
@@ -99,6 +100,9 @@ export const Root: React.FC = () => (
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFFinal" component={WFFinal} durationInFrames={WF_FINAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFReel" component={WFReel} durationInFrames={WF_REEL_FRAMES} fps={FPS} width={1080} height={1920} />
+      {CARRUSEL_POP.map((v, i) => (
+        <Composition key={`pop${i}`} id={`PopCar0${i + 1}`} component={PopSlide} durationInFrames={Math.round(v.seg * FPS)} fps={FPS} width={PW} height={PH} defaultProps={v} />
+      ))}
       {CARRUSEL.map((v, i) => (
         <Composition key={`car${i}`} id={`WFCar0${i + 1}`} component={WFSlide} durationInFrames={Math.round(v.seg * FPS)} fps={FPS} width={CW} height={CH} defaultProps={v} />
       ))}
