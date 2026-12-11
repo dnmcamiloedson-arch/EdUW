@@ -214,16 +214,16 @@ const ESC_INAUGURACION: EscenaSF[] = [
 ];
 export const SF_FRAMES = framesSF(ESC_INAUGURACION);
 
-// Historia 2: el show (presentaciones). (dur + XF)/30 + desde no debe pasar la duración del clip.
+// Historia 2: el show (interpretaron a los Guardianes de la Galaxia con Thor y Thanos; sólo nombres, sin logos). (dur + XF)/30 + desde no debe pasar la duración del clip.
 const ESC_SHOW: EscenaSF[] = [
-  {src: 'IMG_5845.mp4', desde: 0.1, dur: 150, c: [540, 960], pill: 'ON WITH THE SHOW', texto: 'The whole galaxy|*took the stage*', color: MAGENTA},
+  {src: 'IMG_5845.mp4', desde: 0.1, dur: 150, c: [540, 960], pill: 'ON WITH THE SHOW', texto: 'The *Guardians*|took the stage', color: MAGENTA},
   {src: 'IMG_5851.mp4', desde: 0, dur: 62, c: [200, 1300]},
   {src: 'IMG_5852.mp4', desde: 0, dur: 78, c: [880, 700], pill: 'MIC CHECK', texto: 'Voices that|*rocked the stage*', color: COSMO},
-  {src: 'IMG_5862.mp4', desde: 0, dur: 92, c: [540, 1500], pill: 'SHOWTIME!', texto: 'Every move,|*out of this world*', color: MAGENTA},
+  {src: 'IMG_5862.mp4', desde: 0, dur: 92, c: [540, 1500], pill: 'SHOWTIME!', texto: 'Guardians|*on the move!*', color: MAGENTA},
   {src: 'IMG_5863.mp4', desde: 0, dur: 95, c: [180, 800]},
   {src: 'IMG_5864.mp4', desde: 0, dur: 92, c: [900, 1200]},
-  {src: 'IMG_5869.mp4', desde: 0, dur: 125, c: [540, 900], pill: 'OUR HEROES', texto: 'Galaxy heroes|*in action*', color: TEAL},
-  {src: 'IMG_5870.mp4', desde: 0, dur: 95, c: [300, 1400], pill: 'WHAT A SHOW!', texto: 'The odyssey|*continues...*', color: COSMO},
+  {src: 'IMG_5869.mp4', desde: 0, dur: 125, c: [540, 900], pill: 'OUR HEROES', texto: 'Gamora, Thor|*and the whole crew!*', color: TEAL},
+  {src: 'IMG_5870.mp4', desde: 0, dur: 95, c: [300, 1400], pill: 'PLOT TWIST!', texto: 'Even *Thanos*|showed up!', color: COSMO, abajo: true},
 ];
 export const SF_SHOW_FRAMES = framesSF(ESC_SHOW);
 
