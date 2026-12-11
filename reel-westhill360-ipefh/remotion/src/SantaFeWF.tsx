@@ -227,6 +227,27 @@ const ESC_SHOW: EscenaSF[] = [
 ];
 export const SF_SHOW_FRAMES = framesSF(ESC_SHOW);
 
+// REEL completo: inauguración + show + gran final (sin repetir tomas de más). Sin música, sólo efectos.
+const ESC_REEL: EscenaSF[] = [
+  {src: 'IMG_5827.mp4', desde: 0.15, dur: 120, c: [540, 960], pill: "IT'S OFFICIAL!", texto: 'The *Winter Odyssey*|has begun', color: MAGENTA},
+  {src: 'IMG_5828.mp4', desde: 0.05, dur: 90, c: [220, 700], pill: 'FULL HOUSE!', texto: 'Everyone came|to *celebrate*', color: COSMO},
+  {src: 'IMG_5845.mp4', desde: 0.1, dur: 120, c: [860, 1300], pill: 'ON WITH THE SHOW', texto: 'The *Guardians*|took the stage', color: MAGENTA},
+  {src: 'humo_verde.mp4', desde: 0.4, dur: 120, c: [540, 600], pill: 'THE ODYSSEY', texto: 'A trip|*across the galaxy*', color: TEAL, abajo: true},
+  {src: 'IMG_5852.mp4', desde: 0, dur: 75, c: [200, 1500], pill: 'MIC CHECK', texto: 'Voices that|*rocked the stage*', color: COSMO},
+  {src: 'IMG_5862.mp4', desde: 0, dur: 80, c: [880, 800], pill: 'SHOWTIME!', texto: 'Guardians|*on the move!*', color: MAGENTA},
+  {src: 'IMG_5863.mp4', desde: 0, dur: 80, c: [180, 1200]},
+  {src: 'guardianes.mp4', desde: 0.6, dur: 120, c: [540, 1500], pill: 'SO PROUD!', texto: 'All their effort|on *one stage*', color: COSMO},
+  {src: 'IMG_5869.mp4', desde: 0, dur: 110, c: [900, 900], pill: 'OUR HEROES', texto: 'Gamora, Thor|*and the whole crew!*', color: TEAL, abajo: true},
+  {src: 'IMG_5870.mp4', desde: 0, dur: 95, c: [300, 1400], pill: 'PLOT TWIST!', texto: 'Even *Thanos*|showed up!', color: COSMO, abajo: true},
+  {src: 'IMG_5882.mp4', desde: 1.8, dur: 120, c: [540, 900], pill: 'SURPRISE GUEST!', texto: 'Even the *tree*|came to party!', color: MAGENTA},
+  {src: 'IMG_5886.mp4', desde: 0, dur: 95, c: [860, 1400], pill: 'WHAT A CROWD!', texto: 'Cheers from|*every seat*', color: COSMO},
+  {src: 'IMG_5890.mp4', desde: 0, dur: 60, c: [200, 800], pill: 'THE PARTY GOES ON', texto: 'Nobody|*stopped dancing*', color: TEAL},
+  {src: 'IMG_5884.mp4', desde: 0, dur: 90, c: [540, 1300], pill: 'TAKE A BOW!', texto: 'Bravo,|*Guardians!*', color: MAGENTA},
+  {src: 'IMG_5893.mp4', desde: 0, dur: 150, c: [880, 700], pill: 'ALL TOGETHER', texto: 'One galaxy,|*one community*', color: COSMO},
+  {src: 'IMG_5898.mp4', desde: 0, dur: 95, c: [200, 1300], pill: 'THANK YOU!', texto: 'An odyssey|*to remember!*', color: MAGENTA},
+];
+export const SF_REEL_FRAMES = framesSF(ESC_REEL);
+
 /** contenido que entra con un círculo que se abre desde c, con aro dorado y destellos en la orilla */
 const Iris: React.FC<{c: [number, number]; children: React.ReactNode}> = ({c, children}) => {
   const f = useCurrentFrame();
@@ -346,3 +367,4 @@ const SFStory: React.FC<{escenas: EscenaSF[]; frase: string}> = ({escenas, frase
 
 export const SantaFeWF: React.FC = () => <SFStory escenas={ESC_INAUGURACION} frase={"This is how|*today's opening*|went!"} />;
 export const SantaFeShow: React.FC = () => <SFStory escenas={ESC_SHOW} frase={'Next stop:|*the show!*'} />;
+export const SantaFeReel: React.FC = () => <SFStory escenas={ESC_REEL} frase={'This is how|*the Winter Odyssey*|went!'} />;
