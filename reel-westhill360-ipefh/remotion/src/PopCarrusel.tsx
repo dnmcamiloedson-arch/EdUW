@@ -22,10 +22,10 @@ const ROSA = '#FF3EA5';
 const CIAN = '#5FF2FF';
 const HOLO = 'linear-gradient(100deg, #FF8AD8 0%, #B69CFF 25%, #7FE7FF 50%, #C9FFE5 70%, #FF8AD8 100%)';
 const CROMO = 'linear-gradient(180deg, #FFFFFF 0%, #E4E8F0 38%, #7D8597 50%, #F4F6FA 62%, #B4BCCB 100%)';
-const VX = 48;
-const VY = 194;
-const VW = PW - 2 * VX;
-const VH = 998;
+export const VX = 48;
+export const VY = 194;
+export const VW = PW - 2 * VX;
+export const VH = 998;
 const ABAJO = VY + VH;
 const R = 34;
 const textoGrad = (bg: string, pos = '0% 50%'): React.CSSProperties => ({background: bg, backgroundSize: '200% 100%', backgroundPosition: pos, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'});
@@ -300,7 +300,7 @@ const Montaje: React.FC<{clips: ClipPop[]}> = ({clips}) => {
   );
 };
 
-const Medio: React.FC<SlidePop> = ({src = '', foto, desde = 0, z = 1, fx = 0.5, fy = 0.5, pos = '50% 50%', clips}) => {
+export const Medio: React.FC<SlidePop> = ({src = '', foto, desde = 0, z = 1, fx = 0.5, fy = 0.5, pos = '50% 50%', clips}) => {
   const f = useCurrentFrame();
   if (clips) return <Montaje clips={clips} />;
   const url = staticFile(`popfest/${src}`);
