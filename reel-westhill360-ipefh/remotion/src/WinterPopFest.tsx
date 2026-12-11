@@ -107,7 +107,7 @@ const CONG = 32;
 const INTRO = 105;
 const CIERRE = 115;
 const GL = 7; // frames de glitch al entrar cada toma
-const TOMAS: Toma[] = [
+const TOMAS_VOL1: Toma[] = [
   {src: 'IMG_5914.mp4', desde: 0.3, dur: 105, track: 'Let the show begin'},
   {src: 'IMG_5916.mp4', desde: 0.2, dur: 115, track: 'Back to the 2000s'},
   {src: 'IMG_5919.mp4', desde: 0, dur: 75, track: 'The crowd went wild'},
@@ -121,14 +121,25 @@ const TOMAS: Toma[] = [
   {src: 'IMG_5931.mp4', desde: 0, dur: 150, congela: 'OMG.'},
   {src: 'IMG_5932.mp4', desde: 0, dur: 125, track: 'Main character energy', congela: 'MIC DROP.'},
 ];
-const INI = TOMAS.reduce<number[]>((a, t, i) => [...a, i ? a[i - 1] + TOMAS[i - 1].dur : INTRO], []);
-const FIN_TOMAS = INI[TOMAS.length - 1] + TOMAS[TOMAS.length - 1].dur;
-export const POP_FRAMES = FIN_TOMAS + CIERRE;
-const TRACKS = TOMAS.map((t, i) => i).filter((i) => TOMAS[i].track);
-const finTrack = (i: number) => {
-  const sig = TRACKS.find((j) => j > i);
-  return sig === undefined ? FIN_TOMAS : INI[sig];
-};
+// Vol. 2 (segunda parte del show); los tracks siguen la numeración (09, 10, ...)
+const TOMAS_VOL2: Toma[] = [
+  {src: 'IMG_5933.mp4', desde: 0, dur: 120, track: 'A true showstopper'},
+  {src: 'IMG_5936.mp4', desde: 0.3, dur: 165, congela: 'ROCKSTAR.'},
+  {src: 'IMG_5939.mp4', desde: 0, dur: 85, track: 'Pop girl era'},
+  {src: 'IMG_5940.mp4', desde: 0, dur: 95, congela: 'SLAY.'},
+  {src: 'IMG_5946.mp4', desde: 0.5, dur: 150, track: 'Boy band season', congela: 'IN SYNC.'},
+  {src: 'IMG_5947.mp4', desde: 0, dur: 110},
+  {src: 'IMG_5950.mp4', desde: 0.5, dur: 150, track: 'Goosebumps.'},
+  {src: 'IMG_5960.mp4', desde: 0.5, dur: 140, track: 'Unplugged'},
+  {src: 'IMG_5967.mp4', desde: 1.0, dur: 150, track: 'Turn it up'},
+  {src: 'IMG_5954.mp4', desde: 0.3, dur: 120, track: 'What a crowd'},
+  {src: 'IMG_5957.mp4', desde: 0, dur: 130, track: 'All together now'},
+  {src: 'IMG_5955.mp4', desde: 0, dur: 150, congela: 'ENCORE!'},
+];
+const inicios = (tomas: Toma[]) => tomas.reduce<number[]>((a, t, i) => [...a, i ? a[i - 1] + tomas[i - 1].dur : INTRO], []);
+const finTomas = (tomas: Toma[]) => INTRO + tomas.reduce((a, t) => a + t.dur, 0);
+export const POP_FRAMES = finTomas(TOMAS_VOL1) + CIERRE;
+export const POP2_FRAMES = finTomas(TOMAS_VOL2) + CIERRE;
 
 /** video con entrada de glitch: franjas desplazadas con color corrido durante GL frames */
 const Clip: React.FC<{t: Toma}> = ({t}) => {
@@ -249,7 +260,7 @@ const AhoraSuena: React.FC<{n: number; titulo: string; dur: number}> = ({n, titu
   );
 };
 
-const Intro: React.FC = () => {
+const Intro: React.FC<{vol?: string}> = ({vol}) => {
   const f = useCurrentFrame();
   const cdIn = tw(f, [0, 22], [0, 1], ease.out);
   const boton = Math.max(0, tw(f, [64, 74], [0, 1], ease.out));
@@ -260,6 +271,11 @@ const Intro: React.FC = () => {
       <Estrella size={900 * cdIn} giro={f * 0.8 + (1 - cdIn) * 90} style={{left: 540 - 450 * cdIn, top: 760 - 450 * cdIn, opacity: 0.35}} />
       <Titulo at={10} top={560} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 1150, textAlign: 'center', fontFamily: F.sans, fontWeight: 800, fontSize: 38, letterSpacing: 12, color: '#E4E8F0', opacity: tw(f, [36, 48], [0, 1])}}>MIDDLE & HIGH SCHOOL</div>
+      {vol && (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 440, textAlign: 'center', opacity: tw(f, [4, 14], [0, 1])}}>
+          <span style={{display: 'inline-block', padding: '8px 30px', borderRadius: 40, background: HOLO, fontFamily: F.sans, fontWeight: 900, fontSize: 40, letterSpacing: 8, color: NEGRO, transform: `rotate(-4deg) scale(${0.7 + 0.3 * tw(f, [4, 14], [0, 1], ease.out)})`}}>{vol}</span>
+        </div>
+      )}
       <div style={{position: 'absolute', left: 0, right: 0, top: 1290, textAlign: 'center', opacity: boton}}>
         <span style={{display: 'inline-flex', alignItems: 'center', gap: 18, padding: '20px 54px', borderRadius: 80, background: HOLO, fontFamily: F.sans, fontWeight: 900, fontSize: 48, letterSpacing: 6, color: NEGRO, boxShadow: '0 0 40px rgba(182,156,255,0.7)', transform: `scale(${(0.6 + 0.4 * boton) * pulsa})`}}>▶ PRESS PLAY</span>
       </div>
@@ -283,12 +299,21 @@ const Cierre: React.FC = () => {
   );
 };
 
-export const WinterPopFest: React.FC = () => {
+const PopStory: React.FC<{tomas: Toma[]; primer: number; vol?: string}> = ({tomas, primer, vol}) => {
   const f = useCurrentFrame();
+  const TOMAS = tomas;
+  const INI = inicios(tomas);
+  const FIN_TOMAS = finTomas(tomas);
+  const POP_FRAMES = FIN_TOMAS + CIERRE;
+  const TRACKS = TOMAS.map((t, i) => i).filter((i) => TOMAS[i].track);
+  const finTrack = (i: number) => {
+    const sig = TRACKS.find((j) => j > i);
+    return sig === undefined ? FIN_TOMAS : INI[sig];
+  };
   return (
     <AbsoluteFill style={{background: NEGRO}}>
       <Sequence durationInFrames={INTRO}>
-        <Intro />
+        <Intro vol={vol} />
       </Sequence>
       {TOMAS.map((t, i) => (
         <Sequence key={i} from={INI[i]} durationInFrames={t.dur}>
@@ -310,7 +335,7 @@ export const WinterPopFest: React.FC = () => {
       </Sequence>
       {TRACKS.map((i, n) => (
         <Sequence key={`t${i}`} from={INI[i]} durationInFrames={finTrack(i) - INI[i]}>
-          <AhoraSuena n={n + 1} titulo={TOMAS[i].track ?? ''} dur={finTrack(i) - INI[i]} />
+          <AhoraSuena n={n + primer} titulo={TOMAS[i].track ?? ''} dur={finTrack(i) - INI[i]} />
         </Sequence>
       ))}
       <Sequence from={FIN_TOMAS}>
@@ -344,3 +369,6 @@ export const WinterPopFest: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+export const WinterPopFest: React.FC = () => <PopStory tomas={TOMAS_VOL1} primer={1} />;
+export const WinterPopFest2: React.FC = () => <PopStory tomas={TOMAS_VOL2} primer={9} vol="VOL. 2" />;
