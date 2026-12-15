@@ -36,6 +36,7 @@ import {POP2_FRAMES, POP_FRAMES, WinterPopFest, WinterPopFest2} from './WinterPo
 import {CARRUSEL, CH, CW, WFSlide} from './WFCarrusel';
 import {POPREEL_FRAMES, PopReel} from './PopReel';
 import {CARRUSEL_CARTEL, PopSlideCartel} from './PopCarruselCartel';
+import {MEDICINA_FRAMES, MedicinaBeca} from './MedicinaBeca';
 import {BannerProps, BH, BW, PopBanner} from './PopBanner';
 import {CARRUSEL_POP, PH, PopSlide, PW} from './PopCarrusel';
 import {WF_ANUNCIO_FRAMES, WF_ELENCO_FRAMES, WF_FINAL_FRAMES, WF_REEL_FRAMES, WF_SHOW_FRAMES, WFAnuncio, WFElenco, WFFinal, WFReel, WFShow} from './WinterFestival';
@@ -103,6 +104,7 @@ export const Root: React.FC = () => (
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFFinal" component={WFFinal} durationInFrames={WF_FINAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFReel" component={WFReel} durationInFrames={WF_REEL_FRAMES} fps={FPS} width={1080} height={1920} />
+      <Composition id="MedicinaBeca" component={MedicinaBeca} durationInFrames={MEDICINA_FRAMES} fps={FPS} width={1080} height={1920} />
       <Composition id="PopReel" component={PopReel} durationInFrames={POPREEL_FRAMES} fps={FPS} width={1080} height={1920} />
       <Composition id="PopBanner" component={PopBanner} durationInFrames={90} fps={FPS} width={BW} height={BH} defaultProps={{fuente: 'chewy', tela: true} as BannerProps} />
       {CARRUSEL_CARTEL.map((v, i) => (<Composition key={`cartel${i}`} id={`PopCartel0${i + 1}`} component={PopSlideCartel} durationInFrames={Math.round(v.seg * FPS)} fps={FPS} width={PW} height={PH} defaultProps={v} />))}

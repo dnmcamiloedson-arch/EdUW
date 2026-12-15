@@ -1,0 +1,189 @@
+import React from 'react';
+import {AbsoluteFill, Freeze, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {Sfx} from './shots';
+import {ease, F, tw} from './theme';
+
+// ---------------------------------------------------------------------------
+// Anuncio Meta · Beca Medicina (Universidad Westhill), 9:16. Réplica del diseño de la referencia
+// (anuncio tipo "Educación Continua"): barridos de bloques, degradado azul sobre la imagen, textos que entran
+// con barrido horizontal desenfocado, panel blanco con curvas grises suaves y botón CTA tipo pastilla.
+// Colores de la marca Westhill (azul del logo #1B5B8F). La voz es la del Director (audio de sus clips).
+// Clips en public/medicina (no se suben a git).
+// ---------------------------------------------------------------------------
+const W = 1080;
+const H = 1920;
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const AZUL = '#1B5B8F';
+const AZUL_CLARO = '#2F86D6';
+const AZUL_OSC = '#173E7A';
+const GRAD = `linear-gradient(180deg, ${AZUL_CLARO} 0%, ${AZUL} 45%, ${AZUL_OSC} 100%)`;
+const GRIS = '#5E6672';
+const hh = (n: number) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+// duraciones (frames a 30 fps)
+const A_DUR = 118; // Director: "Tenemos una beca especial..."
+const MID_DUR = 360; // (pendiente) prácticas + Director "Como médico..." / "Y me encantaría..."
+const D_DUR = 140; // Director: "Escríbenos y haz válida tu beca" + CTA
+const A0 = 0;
+const M0 = A_DUR;
+const D0 = A_DUR + MID_DUR;
+export const MEDICINA_FRAMES = D0 + D_DUR;
+
+/** texto que entra con barrido horizontal desenfocado (como la referencia) */
+const Linea: React.FC<{at: number; children: React.ReactNode; style?: React.CSSProperties; desde?: number}> = ({at, children, style, desde = -60}) => {
+  const f = useCurrentFrame();
+  const p = tw(f, [at, at + 12], [0, 1], ease.out);
+  return (
+    <div style={{opacity: Math.min(1, p * 1.6), transform: `translateX(${(1 - p) * desde}px) scaleX(${1 + 0.18 * (1 - p)})`, filter: `blur(${(1 - p) * 10}px)`, transformOrigin: '0% 50%', ...style}}>
+      {children}
+    </div>
+  );
+};
+
+/** barrido de bloques azules: cubren la pantalla en `mitad` frames y se retiran después */
+const Bloques: React.FC<{at: number; dur?: number; semilla?: number}> = ({at, dur = 14, semilla = 1}) => {
+  const f = useCurrentFrame() - at;
+  if (f < 0 || f > dur + 2) return null;
+  const cols = 6;
+  const filas = 9;
+  const mitad = dur / 2;
+  const tonos = [AZUL, AZUL_CLARO, '#2470B4', AZUL_OSC];
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      {Array.from({length: cols * filas}).map((_, i) => {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const entra = hh(i + semilla * 31) * (mitad - 2);
+        const sale = mitad + hh(i * 7 + semilla) * (mitad - 1);
+        const v = f >= entra && f <= sale + 1;
+        if (!v) return null;
+        const a = interpolate(f, [entra, entra + 1.5, sale, sale + 1], [0, 1, 1, 0], clamp);
+        return <div key={i} style={{position: 'absolute', left: (c * W) / cols, top: (r * H) / filas, width: W / cols + 1, height: H / filas + 1, background: tonos[Math.floor(hh(i + 3 + semilla) * tonos.length)], opacity: a}} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+const Logo: React.FC<{at: number; top?: number; ancho?: number}> = ({at, top = 120, ancho = 420}) => {
+  const f = useCurrentFrame();
+  const p = tw(f, [at, at + 12], [0, 1], ease.out);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * -16}px)`}}>
+      <Img src={staticFile('logos/logo_westhill_blanco_total.png')} style={{width: ancho}} />
+    </div>
+  );
+};
+
+/** clip del Director con leve acercamiento */
+const Director: React.FC<{src: string; desde: number; dur: number; congelaDespues?: number}> = ({src, desde, dur, congelaDespues}) => {
+  const f = useCurrentFrame();
+  const z = 1.0 + 0.05 * (f / dur);
+  const vid = <OffthreadVideo src={staticFile(`medicina/${src}`)} startFrom={Math.round(desde * 30)} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`}} />;
+  if (congelaDespues !== undefined && f > congelaDespues) return <Freeze frame={congelaDespues}>{vid}</Freeze>;
+  return vid;
+};
+
+// ----------------------------------------------------------------- A · apertura con la beca
+const Badge: React.FC<{at: number; pct: string; txt: string}> = ({at, pct, txt}) => {
+  const f = useCurrentFrame();
+  const p = tw(f, [at, at + 14], [0, 1], ease.out);
+  return (
+    <div style={{width: 430, padding: '26px 30px 28px', borderRadius: 28, background: '#FFFFFF', boxShadow: '0 18px 40px rgba(8,30,70,0.35)', opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * 60}px) scale(${0.92 + 0.08 * p})`, filter: `blur(${(1 - p) * 6}px)`}}>
+      <div style={{fontFamily: F.wrap, fontWeight: 900, fontSize: 128, lineHeight: 1, color: AZUL, letterSpacing: -2}}>{pct}</div>
+      <div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 36, color: GRIS, marginTop: 8}}>{txt}</div>
+    </div>
+  );
+};
+
+const Apertura: React.FC = () => (
+  <AbsoluteFill>
+    <Director src="director_inicio.mp4" desde={0.75} dur={A_DUR} />
+    <AbsoluteFill style={{background: `linear-gradient(180deg, ${AZUL_CLARO}F2 0%, ${AZUL}D9 22%, ${AZUL}00 42%, ${AZUL}00 58%, ${AZUL_OSC}CC 78%, ${AZUL_OSC}F2 100%)`}} />
+    <Logo at={6} />
+    <div style={{position: 'absolute', left: 80, right: 80, top: 300, textAlign: 'center', fontFamily: F.wrap, fontWeight: 800, fontSize: 84, lineHeight: 1.08, color: '#fff', letterSpacing: -1}}>
+      <Linea at={10}>Beca especial</Linea>
+      <Linea at={15}>para estudiar Medicina</Linea>
+    </div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1390, display: 'flex', justifyContent: 'center', gap: 40}}>
+      <Badge at={44} pct="25%" txt="en inscripción" />
+      <Badge at={54} pct="20%" txt="en colegiatura" />
+    </div>
+  </AbsoluteFill>
+);
+
+// ----------------------------------------------------------------- D · cierre con CTA
+const Boton: React.FC<{at: number}> = ({at}) => {
+  const f = useCurrentFrame();
+  const p = tw(f, [at, at + 12], [0, 1], ease.out);
+  const late = f > at + 14 ? 1 + 0.03 * Math.sin((f - at) / 5) : 1;
+  return (
+    <div style={{display: 'inline-flex', alignItems: 'center', gap: 18, padding: '26px 46px', borderRadius: 80, background: '#FFFFFF', color: AZUL, fontFamily: F.wrap, fontWeight: 800, fontSize: 46, boxShadow: '0 16px 36px rgba(5,20,55,0.45)', opacity: p, transform: `scale(${(0.85 + 0.15 * p) * late})`, filter: `blur(${(1 - p) * 6}px)`}}>
+      {/* globo de chat */}
+      <svg width="50" height="50" viewBox="0 0 24 24">
+        <path d="M12 2.5C6.8 2.5 2.6 6.3 2.6 11c0 2.1.8 4 2.2 5.5L4 21.5l5.1-1.7c.9.3 1.9.4 2.9.4 5.2 0 9.4-3.8 9.4-8.6S17.2 2.5 12 2.5z" fill={AZUL} />
+        <circle cx="8" cy="11.2" r="1.3" fill="#fff" />
+        <circle cx="12" cy="11.2" r="1.3" fill="#fff" />
+        <circle cx="16" cy="11.2" r="1.3" fill="#fff" />
+      </svg>
+      Escríbenos por WhatsApp
+      <span style={{fontSize: 44}}>↓</span>
+    </div>
+  );
+};
+
+const Cierre: React.FC = () => {
+  const f = useCurrentFrame();
+  const cubre = tw(f, [62, 76], [0, 1], ease.inOut); // al terminar de hablar, el degradado cubre todo
+  return (
+    <AbsoluteFill>
+      <Director src="director_final.mp4" desde={1.0} dur={D_DUR} congelaDespues={98} />
+      <AbsoluteFill style={{background: `linear-gradient(180deg, ${AZUL_CLARO}E6 0%, ${AZUL}99 16%, ${AZUL}00 34%, ${AZUL}00 46%, ${AZUL}E0 64%, ${AZUL_OSC}FA 100%)`}} />
+      <AbsoluteFill style={{background: GRAD, opacity: 0.88 * cubre}} />
+      <Logo at={4} />
+      <div style={{position: 'absolute', left: 60, right: 60, top: 1390 - 770 * cubre, textAlign: 'center', color: '#fff'}}>
+        <Linea at={10} style={{fontFamily: F.sans, fontWeight: 500, fontSize: 50}}>
+          Estudia la Licenciatura en
+        </Linea>
+        <Linea at={15} style={{fontFamily: F.wrap, fontWeight: 900, fontSize: 132, lineHeight: 1.05, letterSpacing: -2}}>
+          Medicina
+        </Linea>
+        <Linea at={22} style={{fontFamily: F.sans, fontWeight: 500, fontSize: 44, marginTop: 14}}>
+          Ingreso <b style={{fontWeight: 800}}>febrero 2027</b>
+        </Linea>
+        <div style={{marginTop: 56}}>
+          <Boton at={34} />
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ----------------------------------------------------------------- medio (pendiente del video)
+const MedioPendiente: React.FC = () => (
+  <AbsoluteFill style={{background: '#F7F8FA', alignItems: 'center', justifyContent: 'center', fontFamily: F.sans, fontSize: 40, color: GRIS}}>Parte media (pendiente)</AbsoluteFill>
+);
+
+export const MedicinaBeca: React.FC = () => (
+  <AbsoluteFill style={{background: AZUL_OSC}}>
+    <Sequence from={A0} durationInFrames={A_DUR}>
+      <Apertura />
+    </Sequence>
+    <Sequence from={M0} durationInFrames={MID_DUR}>
+      <MedioPendiente />
+    </Sequence>
+    <Sequence from={D0} durationInFrames={D_DUR}>
+      <Cierre />
+    </Sequence>
+    {/* barridos de bloques en cada cambio */}
+    <Bloques at={-6} dur={14} semilla={1} />
+    <Bloques at={M0 - 7} dur={14} semilla={2} />
+    <Bloques at={D0 - 7} dur={14} semilla={3} />
+    <Sfx at={0} name="ref_swoosh_short" volume={0.25} />
+    <Sfx at={M0 - 6} name="ref_swoosh_short" volume={0.25} />
+    <Sfx at={D0 - 6} name="ref_swoosh_short" volume={0.25} />
+    <Sfx at={D0 + 34} name="ref_tap" volume={0.3} />
+  </AbsoluteFill>
+);
