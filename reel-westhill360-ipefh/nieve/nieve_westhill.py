@@ -67,7 +67,7 @@ for k in range(1, nlab + 1):
         taper *= 0.55
     eh[orden] = taper
 ruido = 0.72 + 0.18 * np.sin(ex * 0.23 + 1.3) + 0.1 * np.sin(ex * 0.61 + ey * 0.1)
-HMAX = np.where(ey < 1250, 13.0, 11.0)
+HMAX = np.where(ey < 1250, 13.0, 5.0)  # la pregunta sólo lleva una capita ligera
 eh = eh * ruido * HMAX
 # por columna, superficies (para que los copos se posen)
 sup_col = [[] for _ in range(W)]
@@ -117,7 +117,7 @@ xs_ = np.arange(W)
 
 
 def banco_h(t):
-    base_h = 95 + 95 * (1 - math.exp(-t / 6)) / (1 - math.exp(-SEG / 6))
+    base_h = 48 + 42 * (1 - math.exp(-t / 6)) / (1 - math.exp(-SEG / 6))
     k = base_h / 95
     return base_h + k * (20 * np.sin(xs_ / 95 + 1.1) + 11 * np.sin(xs_ / 41 + 2.3) + 5 * np.sin(xs_ / 17 + 0.4)) + 26 * np.exp(-((xs_ - 860) / 150) ** 2) * k + 18 * np.exp(-((xs_ - 170) / 120) ** 2) * k
 
