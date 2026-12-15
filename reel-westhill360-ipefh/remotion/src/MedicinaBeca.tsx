@@ -25,7 +25,7 @@ const hh = (n: number) => {
 
 // duraciones (frames a 30 fps)
 const A_DUR = 118; // Director: "Tenemos una beca especial..."
-const MID_DUR = 360; // (pendiente) prácticas + Director "Como médico..." / "Y me encantaría..."
+const MID_DUR = 280; // Director: "Como médico..." (panel blanco) / "Y me encantaría..." (acercamiento)
 const D_DUR = 140; // Director: "Escríbenos y haz válida tu beca" + CTA
 const A0 = 0;
 const M0 = A_DUR;
@@ -78,10 +78,10 @@ const Logo: React.FC<{at: number; top?: number; ancho?: number}> = ({at, top = 1
 };
 
 /** clip del Director con leve acercamiento */
-const Director: React.FC<{src: string; desde: number; dur: number; congelaDespues?: number}> = ({src, desde, dur, congelaDespues}) => {
+const Director: React.FC<{src: string; desde: number; dur: number; congelaDespues?: number; vol?: number}> = ({src, desde, dur, congelaDespues, vol = 1}) => {
   const f = useCurrentFrame();
   const z = 1.0 + 0.05 * (f / dur);
-  const vid = <OffthreadVideo src={staticFile(`medicina/${src}`)} startFrom={Math.round(desde * 30)} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`}} />;
+  const vid = <OffthreadVideo src={staticFile(`medicina/${src}`)} startFrom={Math.round(desde * 30)} volume={vol} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`}} />;
   if (congelaDespues !== undefined && f > congelaDespues) return <Freeze frame={congelaDespues}>{vid}</Freeze>;
   return vid;
 };
@@ -139,7 +139,7 @@ const Cierre: React.FC = () => {
   const cubre = tw(f, [62, 76], [0, 1], ease.inOut); // al terminar de hablar, el degradado cubre todo
   return (
     <AbsoluteFill>
-      <Director src="director_final.mp4" desde={1.0} dur={D_DUR} congelaDespues={98} />
+      <Director src="director_final.mp4" desde={1.0} dur={D_DUR} congelaDespues={98} vol={0.72} />
       <AbsoluteFill style={{background: `linear-gradient(180deg, ${AZUL_CLARO}E6 0%, ${AZUL}99 16%, ${AZUL}00 34%, ${AZUL}00 46%, ${AZUL}E0 64%, ${AZUL_OSC}FA 100%)`}} />
       <AbsoluteFill style={{background: GRAD, opacity: 0.88 * cubre}} />
       <Logo at={4} />
@@ -161,10 +161,80 @@ const Cierre: React.FC = () => {
   );
 };
 
-// ----------------------------------------------------------------- medio (pendiente del video)
-const MedioPendiente: React.FC = () => (
-  <AbsoluteFill style={{background: '#F7F8FA', alignItems: 'center', justifyContent: 'center', fontFamily: F.sans, fontSize: 40, color: GRIS}}>Parte media (pendiente)</AbsoluteFill>
-);
+// ----------------------------------------------------------------- M · medio: panel blanco + acercamiento
+// clip director_medio.mp4 (desde 0.6 s): habla 0.82–6.22 s ("Como médico...") y 6.94–9.58 s ("Y me encantaría...").
+// El Director está encuadrado a la derecha (x ≈ 540–980), así que el panel blanco vive a la izquierda.
+const M_DESDE = 0.6;
+const M_CAMBIO = 170; // pausa entre las dos frases → el panel sale y la cámara se acerca
+
+const Panel: React.FC = () => {
+  const f = useCurrentFrame();
+  const abre = tw(f, [4, 22], [0, 1], ease.out); // entra cubriendo todo y se retira a la izquierda
+  const sale = tw(f, [M_CAMBIO, M_CAMBIO + 18], [0, 1], ease.inOut);
+  const dx = 640 * (1 - abre) - 620 * sale;
+  const borde = `M0,0 L${500 + dx},0 C${430 + dx},640 ${560 + dx},1240 ${470 + dx},1920 L0,1920 Z`;
+  // curvas grises suaves dentro del panel (como la referencia)
+  const g = f / 30;
+  return (
+    <AbsoluteFill>
+      <svg width={W} height={H} style={{position: 'absolute', inset: 0, filter: 'drop-shadow(18px 0 40px rgba(20,40,80,0.22))'}}>
+        <defs>
+          <clipPath id="panelMed">
+            <path d={borde} />
+          </clipPath>
+          <linearGradient id="panelGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="1" stopColor="#EEF1F5" />
+          </linearGradient>
+        </defs>
+        <path d={borde} fill="url(#panelGrad)" />
+        <g clipPath="url(#panelMed)" fill="none">
+          <ellipse cx={-120 + dx + 30 * Math.sin(g * 0.5)} cy={420} rx={620} ry={900} stroke="#E3E7ED" strokeWidth={70} opacity={0.55} />
+          <ellipse cx={-260 + dx} cy={1500 + 40 * Math.sin(g * 0.4)} rx={700} ry={620} stroke="#E8ECF1" strokeWidth={110} opacity={0.6} />
+          <ellipse cx={180 + dx + 20 * Math.cos(g * 0.6)} cy={2150} rx={520} ry={520} stroke="#E1E5EB" strokeWidth={60} opacity={0.45} />
+        </g>
+      </svg>
+      <div style={{position: 'absolute', left: 56 + dx, width: 420, top: 560, opacity: 1 - sale}}>
+        <div style={{fontFamily: F.wrap, fontWeight: 900, fontSize: 70, lineHeight: 1.04, color: AZUL, letterSpacing: -1.5}}>
+          <Linea at={14}>Elige bien</Linea>
+          <Linea at={19}>dónde das</Linea>
+          <Linea at={24}>tus primeros</Linea>
+          <Linea at={29}>pasos</Linea>
+        </div>
+        <Linea at={108} style={{fontFamily: F.sans, fontWeight: 500, fontSize: 50, lineHeight: 1.15, color: GRIS, marginTop: 16}}>
+          en la Medicina.
+        </Linea>
+        <div style={{marginTop: 46, width: 120 * tw(f, [36, 56], [0, 1], ease.out), height: 10, borderRadius: 6, background: AZUL_CLARO}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Medio: React.FC = () => {
+  const f = useCurrentFrame();
+  const acerca = tw(f, [M_CAMBIO, M_CAMBIO + 24], [0, 1], ease.inOut);
+  const z = 1.02 + 0.03 * (f / MID_DUR) + 0.3 * acerca; // acercamiento al Director en la segunda frase
+  const tx = -118 * acerca; // acerca al Director hacia el centro sin descubrir el borde derecho
+  const fin = tw(f, [M_CAMBIO + 6, M_CAMBIO + 30], [0, 1], ease.out);
+  return (
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <AbsoluteFill style={{transform: `translateX(${tx}px) scale(${z})`, transformOrigin: '730px 1000px'}}>
+        <OffthreadVideo src={staticFile('medicina/director_medio.mp4')} startFrom={Math.round(M_DESDE * 30)} style={{width: W, height: H, objectFit: 'cover'}} />
+      </AbsoluteFill>
+      {/* degradado azul abajo para la segunda frase */}
+      <AbsoluteFill style={{background: `linear-gradient(180deg, ${AZUL}00 52%, ${AZUL}C0 72%, ${AZUL_OSC}F5 100%)`, opacity: 0.6 + 0.4 * fin}} />
+      <Panel />
+      <div style={{position: 'absolute', left: 60, right: 60, top: 1400, textAlign: 'center', color: '#fff'}}>
+        <Linea at={M_CAMBIO + 22} style={{fontFamily: F.wrap, fontWeight: 900, fontSize: 84, lineHeight: 1.05, letterSpacing: -1.5}}>
+          Da tus primeros pasos
+        </Linea>
+        <Linea at={M_CAMBIO + 40} style={{fontFamily: F.sans, fontWeight: 500, fontSize: 54, marginTop: 10}}>
+          con nosotros.
+        </Linea>
+      </div>
+    </AbsoluteFill>
+  );
+};
 
 export const MedicinaBeca: React.FC = () => (
   <AbsoluteFill style={{background: AZUL_OSC}}>
@@ -172,7 +242,7 @@ export const MedicinaBeca: React.FC = () => (
       <Apertura />
     </Sequence>
     <Sequence from={M0} durationInFrames={MID_DUR}>
-      <MedioPendiente />
+      <Medio />
     </Sequence>
     <Sequence from={D0} durationInFrames={D_DUR}>
       <Cierre />
