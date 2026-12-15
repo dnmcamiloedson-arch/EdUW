@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Freeze, Img, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Freeze, Img, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Sfx} from './shots';
 import {ease, F, tw} from './theme';
 
@@ -254,6 +254,16 @@ export const MedicinaBeca: React.FC = () => (
     <Barrido at={-11} />
     <Barrido at={M0 - 11} />
     <Barrido at={D0 - 11} />
+    {/* canción (de la grabación de pantalla del usuario): cama baja bajo la voz, sube en la tarjeta final */}
+    <Audio src={staticFile('medicina/cancion.m4a')} volume={(f) => {
+      const t = f / 30;
+      const bajo = 0.112; // ≈ -19 dB bajo la voz
+      const alto = 0.56; // ≈ -5 dB en el cierre sin voz
+      const sube = interpolate(t, [15.45, 15.95], [bajo, alto], clamp);
+      const entra = interpolate(t, [0, 0.15], [0, 1], clamp);
+      const sale = interpolate(t, [MEDICINA_FRAMES / 30 - 0.8, MEDICINA_FRAMES / 30], [1, 0], clamp);
+      return sube * entra * sale;
+    }} />
     <Sfx at={0} name="ref_swoosh_short" volume={0.25} />
     <Sfx at={M0 - 6} name="ref_swoosh_short" volume={0.25} />
     <Sfx at={D0 - 6} name="ref_swoosh_short" volume={0.25} />
