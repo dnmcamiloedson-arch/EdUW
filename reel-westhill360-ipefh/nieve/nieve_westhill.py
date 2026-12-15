@@ -180,54 +180,68 @@ def banco(t, f):
     return capa, sup
 
 
-# ------------------------------------------------------------------ foquitos entre las filas
+# ------------------------------------------------------------------ serie de foquitos en espiral (como en un árbol real)
+# La serie le da vueltas al "árbol" de letras: por delante baja en diagonal pasando ENCIMA de las letras y por
+# detrás regresa pasando DETRÁS de ellas (más chica y tenue). Entre "ramas" el cable se cuelga un poquito.
 COLS = [(255, 59, 59), (255, 176, 32), (255, 225, 77), (65, 211, 107), (63, 169, 255), (182, 107, 255), (255, 111, 181)]
+CX = 540
+Y0, Y1 = 488, 1236
+VUELTAS = 4.25
+FASE = 2.356  # elegida para que las pasadas de enfrente caigan lo más posible entre renglones
 
 
-def bezier(p0, p1, p2, n):
-    t = np.linspace(0, 1, n)[:, None]
-    return (1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(p1) + t ** 2 * np.array(p2)
+def medio_ancho(y):
+    return 40 + (y - 547) * 0.263 + 24
 
 
-tramos = []
-lado = 0
-for i in range(len(filas) - 1):
-    a0, a1, l0, r0 = filas[i]
-    b0, b1, l1, r1 = filas[i + 1]
-    yg = (a1 + b0) / 2 - 3
-    L = min(l0, l1) - 26
-    R = max(r0, r1) + 26
-    izq, der = (L, yg - 5), (R, yg + 5)
-    if lado:
-        izq, der = (L, yg + 5), (R, yg - 5)
-    p = (izq, ((L + R) / 2, yg + 12), der) if lado == 0 else (der, ((L + R) / 2, yg + 12), izq)
-    tramos.append(p)
-    lado ^= 1
-# conectar tramos por el borde del árbol (zigzag continuo)
-cable = []
+th = np.linspace(-np.pi / 2 + FASE, -np.pi / 2 + FASE + VUELTAS * 2 * np.pi, 6000)
+yy_ = Y0 + (th - th[0]) / (th[-1] - th[0]) * (Y1 - Y0)
+ww_ = medio_ancho(yy_)
+xs_h = CX + ww_ * np.sin(th)
+prof_h = np.cos(th)  # >0 = por delante
+ys_h = yy_ + 0.26 * ww_ * prof_h  # vista un poco desde arriba: por delante se curva hacia abajo
+# largo de arco en pantalla y "colgado" entre ramas
+seg = np.hypot(np.diff(xs_h), np.diff(ys_h))
+arco = np.concatenate([[0], np.cumsum(seg)])
+RAMA = 62
+ys_h = ys_h + (7 + 3 * np.sin(arco / 97)) * np.sin(np.pi * ((arco / RAMA) % 1)) ** 1.5 * (0.55 + 0.45 * np.clip(prof_h, 0, 1))
+xs_h = xs_h + 2.5 * np.sin(arco / 41)
+
+# capas del cable (atrás / adelante), dibujadas al doble y reducidas para suavizar
+def _cable(delante):
+    c2 = Image.new('RGBA', (W * 2, H * 2), (0, 0, 0, 0))
+    d2 = ImageDraw.Draw(c2)
+    sel = prof_h > 0 if delante else prof_h <= 0
+    i = 0
+    while i < len(th):
+        if not sel[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(th) and sel[j]:
+            j += 1
+        pts = [(float(xs_h[k]) * 2, float(ys_h[k]) * 2) for k in range(max(0, i - 1), min(len(th), j + 1))]
+        if len(pts) > 1:
+            d2.line(pts, fill=(30, 64, 36, 240) if delante else (24, 46, 30, 150), width=5 if delante else 4, joint='curve')
+        i = j
+    return c2.resize((W, H), Image.LANCZOS)
+
+
+CABLE_ATRAS = _cable(False)
+CABLE_FRENTE = _cable(True)
+
 focos = []
-for i, (p0, p1, p2) in enumerate(tramos):
-    pts = bezier(p0, p1, p2, 80)
-    cable.append(pts)
-    largo = abs(p2[0] - p0[0])
-    n = max(4, int(largo / 34))
-    for j in range(n):
-        t = (j + 0.5) / n
-        q = bezier(p0, p1, p2, 2)  # dummy para forma
-        x, y = ((1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(p1) + t ** 2 * np.array(p2))
-        focos.append((x, y, COLS[(i * 3 + j) % len(COLS)], rng.uniform(0, 1)))
-    if i + 1 < len(tramos):
-        q0 = p2
-        q2 = tramos[i + 1][0]
-        sx = 1 if q0[0] > W / 2 else -1
-        cable.append(bezier(q0, (q0[0] + sx * 14, (q0[1] + q2[1]) / 2), q2, 30))
-
-# capa del cable (estática, dibujada al doble y reducida para suavizar)
-c2 = Image.new('RGBA', (W * 2, H * 2), (0, 0, 0, 0))
-d2 = ImageDraw.Draw(c2)
-for pts in cable:
-    d2.line([(float(x) * 2, float(y) * 2) for x, y in pts], fill=(28, 60, 34, 235), width=5, joint='curve')
-CABLE = c2.resize((W, H), Image.LANCZOS)
+ult = -1
+for k_ in range(int(arco[-1] // 30)):
+    s_ = 15 + k_ * 30
+    i = int(np.searchsorted(arco, s_))
+    if i >= len(th):
+        break
+    c = int(rng.integers(len(COLS)))
+    while c == ult:
+        c = int(rng.integers(len(COLS)))
+    ult = c
+    focos.append((float(xs_h[i]), float(ys_h[i]), COLS[c], float(rng.uniform(0, 1)), float(prof_h[i])))
 
 
 def sprite_foco(col, on):
@@ -248,9 +262,25 @@ def sprite_foco(col, on):
 
 
 SPR = {}
+SPR_ATRAS = {}
 for col in COLS:
     for k in range(6):
         SPR[(col, k)] = sprite_foco(col, k / 5)
+        sp = sprite_foco(col, k / 5 * 0.6).resize((46, 46), Image.LANCZOS)
+        sp.putalpha(sp.getchannel('A').point(lambda v: int(v * 0.75)))
+        SPR_ATRAS[(col, k)] = sp
+
+
+def poner_focos(im, f, delante):
+    for x, y, col, ph, pr in focos:
+        if (pr > 0) != delante:
+            continue
+        on = 0.5 + 0.5 * math.sin(2 * math.pi * (f / 36 + ph))
+        k = int(round(on * 5))
+        if delante:
+            im.alpha_composite(SPR[(col, k)], (int(x - 32), int(y - 27)))
+        else:
+            im.alpha_composite(SPR_ATRAS[(col, k)], (int(x - 23), int(y - 19)))
 
 
 # ------------------------------------------------------------------ estrella (brillo)
@@ -340,16 +370,16 @@ for f in range(N):
 def render(f):
     t = f / FPS
     im = base.convert('RGBA')
-    # foquitos detrás de las letras
-    im = Image.alpha_composite(im, CABLE)
-    for x, y, col, ph in focos:
-        on = 0.5 + 0.5 * math.sin(2 * math.pi * (f / 36 + ph))
-        sp = SPR[(col, int(round(on * 5)))]
-        im.alpha_composite(sp, (int(x - 32), int(y - 27)))
+    # parte de la serie que va por detrás del árbol (detrás de las letras)
+    im = Image.alpha_composite(im, CABLE_ATRAS)
+    poner_focos(im, f, False)
     im = Image.alpha_composite(im, LETRAS)
     som, cap = capas_letras(t)
     im = Image.alpha_composite(im, som)
     im = Image.alpha_composite(im, cap)
+    # parte que va por delante (encima de las letras)
+    im = Image.alpha_composite(im, CABLE_FRENTE)
+    poner_focos(im, f, True)
     d = destello(f)
     im.alpha_composite(d, (STAR[0] - 130, STAR[1] - 130))
     # copos lejanos y medios
