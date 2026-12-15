@@ -180,107 +180,179 @@ def banco(t, f):
     return capa, sup
 
 
-# ------------------------------------------------------------------ serie de foquitos en espiral (como en un árbol real)
-# La serie le da vueltas al "árbol" de letras: por delante baja en diagonal pasando ENCIMA de las letras y por
-# detrás regresa pasando DETRÁS de ellas (más chica y tenue). Entre "ramas" el cable se cuelga un poquito.
-COLS = [(255, 59, 59), (255, 176, 32), (255, 225, 77), (65, 211, 107), (63, 169, 255), (182, 107, 255), (255, 111, 181)]
+# ------------------------------------------------------------------ serie de foquitos (como en un árbol de verdad)
+# La serie le da vueltas al árbol de letras por "pisos": por DELANTE va casi horizontal en el espacio entre dos
+# renglones (con una curvita natural, vista un poco desde arriba) y por DETRÁS baja un renglón pasando detrás
+# de las letras (sólo se asoma entre ellas, más chica y tenue). Pegada a las letras, con un margen chico.
+# Foquitos tipo mini incandescente (socket verde, vidrio con filamento y brillo), colgando del cable con
+# ángulos naturales, en el orden repetido de una serie real; su luz se derrama sobre las letras.
+COLS = [(232, 36, 40), (255, 196, 46), (36, 176, 84), (255, 128, 24), (48, 120, 255)]
 CX = 540
-Y0, Y1 = 488, 1236
-VUELTAS = 4.25
-FASE = 2.356  # elegida para que las pasadas de enfrente caigan lo más posible entre renglones
+MARGEN = 12
+centros = [((r0 + r1) / 2, (rx - lx) / 2) for r0, r1, lx, rx in filas]
 
 
 def medio_ancho(y):
-    return 40 + (y - 547) * 0.263 + 24
+    ys = [c[0] for c in centros]
+    ws = [c[1] for c in centros]
+    return float(np.interp(y, ys, ws, left=ws[0] * (1 + (y - ys[0]) / 400), right=ws[-1] + (y - ys[-1]) * 0.25)) + MARGEN
 
 
-th = np.linspace(-np.pi / 2 + FASE, -np.pi / 2 + FASE + VUELTAS * 2 * np.pi, 6000)
-yy_ = Y0 + (th - th[0]) / (th[-1] - th[0]) * (Y1 - Y0)
-ww_ = medio_ancho(yy_)
-xs_h = CX + ww_ * np.sin(th)
-prof_h = np.cos(th)  # >0 = por delante
-ys_h = yy_ + 0.26 * ww_ * prof_h  # vista un poco desde arriba: por delante se curva hacia abajo
-# largo de arco en pantalla y "colgado" entre ramas
-seg = np.hypot(np.diff(xs_h), np.diff(ys_h))
-arco = np.concatenate([[0], np.cumsum(seg)])
-RAMA = 62
-ys_h = ys_h + (7 + 3 * np.sin(arco / 97)) * np.sin(np.pi * ((arco / RAMA) % 1)) ** 1.5 * (0.55 + 0.45 * np.clip(prof_h, 0, 1))
-xs_h = xs_h + 2.5 * np.sin(arco / 41)
+# "pisos": arriba (bajo la estrella), entre cada par de renglones y abajo de WESTHILL
+pisos = [filas[0][0] - 14]
+for i in range(len(filas) - 1):
+    pisos.append(filas[i][1] + 5)
+pisos.append(filas[-1][1] + 7)
 
-# capas del cable (atrás / adelante), dibujadas al doble y reducidas para suavizar
+pts_x, pts_y, pts_z = [], [], []
+
+
+def tramo(y0, y1, delante, n=160):
+    u = np.linspace(0, 1, n)
+    yy = y0 + (y1 - y0) * u
+    w = np.array([medio_ancho(v) for v in yy])
+    if delante:  # izquierda -> derecha, se curva hacia abajo al centro
+        x = CX - w * np.cos(np.pi * u)
+        y = yy + 7 * np.sin(np.pi * u)
+        z = np.sin(np.pi * u)
+    else:  # derecha -> izquierda por detrás, baja un renglón y se curva hacia arriba
+        x = CX + w * np.cos(np.pi * u)
+        y = yy - 9 * np.sin(np.pi * u)
+        z = -np.sin(np.pi * u)
+    return x, y, z
+
+
+segs = []
+for i in range(len(pisos) - 1):
+    # detrás: de la derecha del piso i a la izquierda del piso i+1 ; delante: recorre el piso i+1
+    segs.append(tramo(pisos[i], pisos[i + 1], False))
+    segs.append(tramo(pisos[i + 1], pisos[i + 1] + 3, True))
+xs_h = np.concatenate([s_[0] for s_ in segs])
+ys_h = np.concatenate([s_[1] for s_ in segs])
+prof_h = np.concatenate([s_[2] for s_ in segs])
+# el primer tramo arranca a la derecha bajo la estrella; colgadito suave entre "ramas"
+seg_ = np.hypot(np.diff(xs_h), np.diff(ys_h))
+arco = np.concatenate([[0], np.cumsum(seg_)])
+RAMA = 46
+ys_h = ys_h + 2.6 * np.sin(np.pi * ((arco / RAMA) % 1)) ** 2 * (prof_h > 0)
+
+
 def _cable(delante):
-    c2 = Image.new('RGBA', (W * 2, H * 2), (0, 0, 0, 0))
-    d2 = ImageDraw.Draw(c2)
+    k = 3
+    c = Image.new('RGBA', (W * k, H * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
     sel = prof_h > 0 if delante else prof_h <= 0
     i = 0
-    while i < len(th):
+    n = len(xs_h)
+    while i < n:
         if not sel[i]:
             i += 1
             continue
         j = i
-        while j < len(th) and sel[j]:
+        while j < n and sel[j]:
             j += 1
-        pts = [(float(xs_h[k]) * 2, float(ys_h[k]) * 2) for k in range(max(0, i - 1), min(len(th), j + 1))]
+        pts = [(float(xs_h[q]) * k, float(ys_h[q]) * k) for q in range(max(0, i - 1), min(n, j + 1))]
         if len(pts) > 1:
-            d2.line(pts, fill=(30, 64, 36, 240) if delante else (24, 46, 30, 150), width=5 if delante else 4, joint='curve')
+            d.line(pts, fill=(14, 40, 20, 255 if delante else 170), width=int(2.2 * k) if delante else int(1.7 * k), joint='curve')
+            d.line([(x_, y_ - k * 0.6) for x_, y_ in pts], fill=(70, 110, 72, 120 if delante else 60), width=max(1, int(0.6 * k)))
         i = j
-    return c2.resize((W, H), Image.LANCZOS)
+    return c.resize((W, H), Image.LANCZOS)
 
 
 CABLE_ATRAS = _cable(False)
 CABLE_FRENTE = _cable(True)
 
+# foquitos: espaciado parejo "en 3D" (se amontonan en las orillas por la perspectiva)
 focos = []
-ult = -1
-for k_ in range(int(arco[-1] // 30)):
-    s_ = 15 + k_ * 30
-    i = int(np.searchsorted(arco, s_))
-    if i >= len(th):
-        break
-    c = int(rng.integers(len(COLS)))
-    while c == ult:
-        c = int(rng.integers(len(COLS)))
-    ult = c
-    focos.append((float(xs_h[i]), float(ys_h[i]), COLS[c], float(rng.uniform(0, 1)), float(prof_h[i])))
+orden = 0
+for sx, sy, sz in segs:
+    largo = np.pi * np.mean([medio_ancho(v) for v in sy]) * 0.5
+    nb = max(3, int(round(largo / 19)))
+    for j in range(nb):
+        t_ = (j + 0.5) / nb
+        u_ = 0.45 * t_ + 0.55 * math.acos(1 - 2 * t_) / math.pi  # mezcla: parejo en pantalla / en 3D
+        q = int(u_ * (len(sx) - 1))
+        x, y, z = float(sx[q]), float(sy[q]), float(sz[q])
+        if z > 0:
+            # recalcular y con el colgadito
+            y += 2.6 * math.sin(math.pi * ((arco[min(len(arco) - 1, int(np.argmin(np.abs(xs_h - x) + np.abs(ys_h - y))))] / RAMA) % 1)) ** 2
+        q2 = min(len(sx) - 1, q + 1)
+        q1 = max(0, q - 1)
+        tang = math.degrees(math.atan2(sy[q2] - sy[q1], sx[q2] - sx[q1]))
+        # cuelga hacia abajo, ladeado según el cable y con un poco de azar
+        ang = 0.45 * (tang if abs(tang) < 90 else tang - math.copysign(180, tang)) + rng.uniform(-22, 22)
+        focos.append((x, y, COLS[orden % len(COLS)], float(rng.uniform(0, 1)), z, ang))
+        orden += 1
 
 
-def sprite_foco(col, on):
-    S = 64
-    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    g = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    dg = ImageDraw.Draw(g)
-    dg.ellipse([S / 2 - 12, S / 2 - 10, S / 2 + 12, S / 2 + 14], fill=col + (int(200 * on),))
-    g = g.filter(ImageFilter.GaussianBlur(9))
-    im = Image.alpha_composite(im, g)
+def sprite_foco(col, nivel, ang, esc):
+    k = 6
+    w, h = 12 * k, 20 * k
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rectangle([S / 2 - 3, S / 2 - 9, S / 2 + 3, S / 2 - 4], fill=(45, 60, 45, 255))
-    br = tuple(int(c * (0.55 + 0.45 * on) + 255 * 0.25 * on) for c in col)
-    br = tuple(min(255, v) for v in br)
-    d.ellipse([S / 2 - 5, S / 2 - 5, S / 2 + 5, S / 2 + 9], fill=br + (255,))
-    d.ellipse([S / 2 - 3, S / 2 - 3, S / 2, S / 2 + 1], fill=(255, 255, 255, int(150 + 100 * on)))
-    return im
+    # socket
+    d.rounded_rectangle([w / 2 - 2.6 * k, 0, w / 2 + 2.6 * k, 5.2 * k], radius=1.2 * k, fill=(22, 70, 34, 255))
+    d.rectangle([w / 2 - 2.6 * k, 4.4 * k, w / 2 + 2.6 * k, 5.4 * k], fill=(12, 44, 20, 255))
+    # vidrio (gota), color más claro al centro según encendido
+    claro = tuple(min(255, int(c * (0.7 + 0.3 * nivel) + 255 * 0.35 * nivel)) for c in col)
+    osc = tuple(int(c * (0.45 + 0.35 * nivel)) for c in col)
+    for r in range(10, 0, -1):
+        t = r / 10
+        cc = tuple(int(osc[i_] * t + claro[i_] * (1 - t)) for i_ in range(3))
+        d.ellipse([w / 2 - 4.2 * k * t, 5 * k + (1 - t) * 3 * k, w / 2 + 4.2 * k * t, 5 * k + 12.5 * k * t + (1 - t) * 3 * k], fill=cc + (255,))
+    # punta
+    d.polygon([(w / 2 - 2.2 * k, 14.5 * k), (w / 2 + 2.2 * k, 14.5 * k), (w / 2, 19 * k)], fill=osc + (255,))
+    # filamento y reflejo
+    d.ellipse([w / 2 - 1.3 * k, 8.5 * k, w / 2 + 1.3 * k, 12 * k], fill=(255, 250, 225, int(120 + 135 * nivel)))
+    d.ellipse([w / 2 - 3 * k, 6.5 * k, w / 2 - 1.6 * k, 10 * k], fill=(255, 255, 255, 170))
+    im = im.resize((max(4, int(12 * esc)), max(6, int(20 * esc))), Image.LANCZOS)
+    return im.rotate(-ang, resample=Image.BICUBIC, expand=True, center=(im.width / 2, 0))
 
 
+ANGS = list(range(-60, 61, 10))
 SPR = {}
 SPR_ATRAS = {}
 for col in COLS:
-    for k in range(6):
-        SPR[(col, k)] = sprite_foco(col, k / 5)
-        sp = sprite_foco(col, k / 5 * 0.6).resize((46, 46), Image.LANCZOS)
-        sp.putalpha(sp.getchannel('A').point(lambda v: int(v * 0.75)))
-        SPR_ATRAS[(col, k)] = sp
+    for nv in range(4):
+        for a_ in ANGS:
+            SPR[(col, nv, a_)] = sprite_foco(col, 0.4 + 0.2 * nv, a_, 1.0)
+            sp = sprite_foco(col, 0.3 + 0.15 * nv, a_, 0.78)
+            sp.putalpha(sp.getchannel('A').point(lambda v: int(v * 0.8)))
+            SPR_ATRAS[(col, nv, a_)] = sp
+
+
+def _nivel(f, ph):
+    return 0.78 + 0.22 * math.sin(2 * math.pi * (f / 75 + ph))
 
 
 def poner_focos(im, f, delante):
-    for x, y, col, ph, pr in focos:
-        if (pr > 0) != delante:
+    for x, y, col, ph, z, ang in focos:
+        if (z > 0) != delante:
             continue
-        on = 0.5 + 0.5 * math.sin(2 * math.pi * (f / 36 + ph))
-        k = int(round(on * 5))
-        if delante:
-            im.alpha_composite(SPR[(col, k)], (int(x - 32), int(y - 27)))
-        else:
-            im.alpha_composite(SPR_ATRAS[(col, k)], (int(x - 23), int(y - 19)))
+        on = _nivel(f, ph)
+        nv = min(3, int((on - 0.56) / 0.11))
+        a_ = int(max(-60, min(60, round(ang / 10) * 10)))
+        sp = (SPR if delante else SPR_ATRAS)[(col, nv, a_)]
+        # el socket queda en el cable: el centro de rotación es la parte de arriba del sprite
+        im.alpha_composite(sp, (int(x - sp.width / 2), int(y - sp.height / 2 + (sp.height / 2 - 2) * math.cos(math.radians(ang)) * 0.85)))
+
+
+# halo de luz (se suma en modo "pantalla" encima de todo: tiñe las letras cercanas)
+_g = np.arange(-28, 29)
+HALO = np.exp(-(_g[None, :] ** 2 + _g[:, None] ** 2) / (2 * 9.5 ** 2)).astype(np.float32)
+
+
+def capa_luz(f):
+    L = np.zeros((H, W, 3), np.float32)
+    for x, y, col, ph, z, ang in focos:
+        fuerza = (0.36 if z > 0 else 0.2) * _nivel(f, ph)
+        cx_ = int(x + 9 * math.sin(math.radians(-ang)) * 0.0)
+        cy_ = int(y + 9)
+        x0, y0 = cx_ - 28, cy_ - 28
+        if x0 < 0 or y0 < 0 or x0 + 57 > W or y0 + 57 > H:
+            continue
+        L[y0:y0 + 57, x0:x0 + 57] += HALO[..., None] * (np.array(col, np.float32) * fuerza)
+    return np.clip(L, 0, 255)
 
 
 # ------------------------------------------------------------------ estrella (brillo)
@@ -380,6 +452,11 @@ def render(f):
     # parte que va por delante (encima de las letras)
     im = Image.alpha_composite(im, CABLE_FRENTE)
     poner_focos(im, f, True)
+    # luz de los foquitos sobre todo lo de alrededor (modo pantalla)
+    luz = capa_luz(f)
+    arr = np.asarray(im).astype(np.float32)
+    arr[..., :3] = 255 - (255 - arr[..., :3]) * (255 - luz) / 255
+    im = Image.fromarray(arr.astype(np.uint8), 'RGBA')
     d = destello(f)
     im.alpha_composite(d, (STAR[0] - 130, STAR[1] - 130))
     # copos lejanos y medios
