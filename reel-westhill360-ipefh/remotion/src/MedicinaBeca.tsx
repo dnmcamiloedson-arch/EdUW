@@ -229,10 +229,10 @@ const Medio: React.FC = () => {
       <Panel />
       <div style={{position: 'absolute', left: 60, right: 60, top: 1400, textAlign: 'center', color: '#fff'}}>
         <Linea at={M_CAMBIO + 22} style={{fontFamily: F.wrap, fontWeight: 900, fontSize: 84, lineHeight: 1.05, letterSpacing: -1.5}}>
-          Te esperamos
+          Tu lugar es aquí
         </Linea>
         <Linea at={M_CAMBIO + 40} style={{fontFamily: F.sans, fontWeight: 500, fontSize: 54, marginTop: 10}}>
-          en Universidad Westhill.
+          Medicina en Westhill.
         </Linea>
       </div>
     </AbsoluteFill>
