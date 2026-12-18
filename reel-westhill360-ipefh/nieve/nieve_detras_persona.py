@@ -77,7 +77,14 @@ def lector():
 
 if __name__ == '__main__':
     out = sys.stdout.buffer
+    LOTE = 8  # lotes pequeños: no leer más frames de los que se procesan (memoria acotada en 4K)
     with Pool(4) as p:
-        for k, r in enumerate(p.imap(trabajo, lector(), chunksize=2)):
-            out.write(r)
-            if k % 120 == 0: print(k, file=sys.stderr, flush=True)
+        lote, k = [], 0
+        for item in lector():
+            lote.append(item)
+            if len(lote) == LOTE:
+                for r in p.map(trabajo, lote): out.write(r)
+                k += len(lote); lote = []
+                if k % 120 == 0: print(k, file=sys.stderr, flush=True)
+        if lote:
+            for r in p.map(trabajo, lote): out.write(r)
