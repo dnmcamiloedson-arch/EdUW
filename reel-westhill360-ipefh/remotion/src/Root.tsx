@@ -112,6 +112,7 @@ export const Root: React.FC = () => (
       <Composition id="IntroMarcoAlfa" component={IntroMarco} durationInFrames={MARCO_FRAMES} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{alfa: true}} />
       <Composition id="CarruselNavidad" component={CarruselNavidad} durationInFrames={1} fps={24} width={CARRUSEL_W} height={CARRUSEL_H} />
       <Composition id="CarruselNavidadVertical" component={CarruselNavidad} durationInFrames={1} fps={24} width={1080} height={1920} defaultProps={{w: 1080, h: 1920}} />
+      <Composition id="CarruselNavidadHorizontal" component={CarruselNavidad} durationInFrames={1} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{w: MARCO_W, h: MARCO_H}} />
       <Composition id="IntroNavidadFuego" component={IntroNavidad} durationInFrames={INTRONAV_FRAMES} fps={FPS} width={INTRONAV_W} height={INTRONAV_H} defaultProps={{variante: 'fuego' as const}} />
       <Composition id="IntroNavidadLuces" component={IntroNavidad} durationInFrames={INTRONAV_FRAMES} fps={FPS} width={INTRONAV_W} height={INTRONAV_H} defaultProps={{variante: 'luces' as const}} />
       <Composition id="MedicinaBeca" component={MedicinaBeca} durationInFrames={MEDICINA_FRAMES} fps={FPS} width={1080} height={1920} />
