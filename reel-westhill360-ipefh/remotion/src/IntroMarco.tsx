@@ -1,5 +1,6 @@
 import React, {useLayoutEffect, useRef} from 'react';
-import {AbsoluteFill, Img, interpolate, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {Sfx} from './shots';
 import {ease, F, tw} from './theme';
 
 // ---------------------------------------------------------------------------
@@ -9,7 +10,8 @@ import {ease, F, tw} from './theme';
 // ---------------------------------------------------------------------------
 export const MARCO_W = 1920;
 export const MARCO_H = 1080;
-export const MARCO_FRAMES = 150;
+export const MARCO_FRAMES = 129; // a 24 fps (igual que el video): termina cuando el barrido descubre el video (video en 1.0 s)
+const ESC = 2; // resolución interna de los lienzos (nítido al renderizar a 4K con --scale=2)
 const W = MARCO_W;
 const H = MARCO_H;
 const CX = 960;
@@ -20,7 +22,7 @@ const LOGO_AR = 639 / 1591;
 const T_LOGO = 16;
 const T_TEXTO = 46;
 export const T_BARRIDO = 104; // empieza el barrido
-const D_BARRIDO = 30;
+const D_BARRIDO = 24;
 const hh = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -183,7 +185,9 @@ const Marco: React.FC = () => {
   useLayoutEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W * ESC, H * ESC);
+    ctx.setTransform(ESC, 0, 0, ESC, 0, 0);
     // las cuatro guirnaldas entran desde fuera del cuadro
     const p = tw(f, [0, 22], [0, 1], ease.out);
     const m = 26; // margen del marco
@@ -207,7 +211,7 @@ const Marco: React.FC = () => {
       acebo(ctx, W - 70, H - 70, -2.35, ap);
     }
   }, [f]);
-  return <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0}} />;
+  return <canvas ref={ref} width={W * ESC} height={H * ESC} style={{position: 'absolute', inset: 0, width: W, height: H}} />;
 };
 
 /** fondo: rojo terciopelo con bokeh y nieve */
@@ -217,7 +221,9 @@ const Fondo: React.FC = () => {
   useLayoutEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W * ESC, H * ESC);
+    ctx.setTransform(ESC, 0, 0, ESC, 0, 0);
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 24; i++) {
       const r = 30 + hh(i * 3.1) * 100;
@@ -244,7 +250,7 @@ const Fondo: React.FC = () => {
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 70% at 50% 46%, #C8102E 0%, #A10C22 38%, #6B0716 74%, #3E030C 100%)'}}>
       <AbsoluteFill style={{background: 'linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,190,190,0.07) 48%, rgba(255,255,255,0) 66%)'}} />
-      <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0}} />
+      <canvas ref={ref} width={W * ESC} height={H * ESC} style={{position: 'absolute', inset: 0, width: W, height: H}} />
     </AbsoluteFill>
   );
 };
@@ -287,7 +293,9 @@ const BordeBarrido: React.FC<{x: number}> = ({x}) => {
   useLayoutEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W * ESC, H * ESC);
+    ctx.setTransform(ESC, 0, 0, ESC, 0, 0);
     const pts: Pt[] = [];
     for (let k = 0; k <= 12; k++) {
       const y = -60 + (k / 12) * (H + 120);
@@ -298,17 +306,23 @@ const BordeBarrido: React.FC<{x: number}> = ({x}) => {
     acebo(ctx, x, 150, 1.57, 1);
     acebo(ctx, x, H - 170, -1.57, 1);
   }, [f, x]);
-  return <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0}} />;
+  return <canvas ref={ref} width={W * ESC} height={H * ESC} style={{position: 'absolute', inset: 0, width: W, height: H}} />;
 };
 
-export const IntroMarco: React.FC<{video?: string; imagen?: string; texto?: boolean}> = ({video, imagen = 'navidad/mensaje_f0.jpg', texto = true}) => {
+export const IntroMarco: React.FC<{video?: string; imagen?: string; texto?: boolean}> = ({video = 'navidad/mensaje_nieve_4k.mp4', imagen = 'navidad/mensaje_f0.jpg', texto = true}) => {
   const f = useCurrentFrame();
   const b = tw(f, [T_BARRIDO, T_BARRIDO + D_BARRIDO], [0, 1], ease.inOut);
   const bx = W + 120 - b * (W + 300); // posición del borde
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {/* debajo: el video (o su primer cuadro en las pruebas) */}
-      {f >= T_BARRIDO - 2 && (video ? <OffthreadVideo src={staticFile(video)} startFrom={0} style={{width: W, height: H}} /> : <Img src={staticFile(imagen)} style={{width: W, height: H}} />)}
+      {video ? (
+        <Sequence from={T_BARRIDO}>
+          <OffthreadVideo src={staticFile(video)} style={{width: W, height: H}} />
+        </Sequence>
+      ) : (
+        f >= T_BARRIDO - 2 && <Img src={staticFile(imagen)} style={{width: W, height: H}} />
+      )}
       {/* intro recortada a la izquierda del borde */}
       <AbsoluteFill style={{clipPath: `inset(0 ${Math.max(0, W - bx)}px 0 0)`}}>
         <Fondo />
@@ -317,6 +331,8 @@ export const IntroMarco: React.FC<{video?: string; imagen?: string; texto?: bool
         <Marco />
       </AbsoluteFill>
       {f >= T_BARRIDO && f <= T_BARRIDO + D_BARRIDO + 2 && <BordeBarrido x={bx} />}
+      <Sfx at={T_LOGO - 2} name="cx_chime" volume={0.35} />
+      <Sfx at={T_BARRIDO - 4} name="ref_swoosh" volume={0.4} />
     </AbsoluteFill>
   );
 };

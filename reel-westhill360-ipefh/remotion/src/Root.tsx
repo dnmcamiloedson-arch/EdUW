@@ -106,7 +106,7 @@ export const Root: React.FC = () => (
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFFinal" component={WFFinal} durationInFrames={WF_FINAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFReel" component={WFReel} durationInFrames={WF_REEL_FRAMES} fps={FPS} width={1080} height={1920} />
-      <Composition id="IntroMarco" component={IntroMarco} durationInFrames={MARCO_FRAMES} fps={FPS} width={MARCO_W} height={MARCO_H} />
+      <Composition id="IntroMarco" component={IntroMarco} durationInFrames={MARCO_FRAMES} fps={24} width={MARCO_W} height={MARCO_H} />
       <Composition id="IntroNavidadFuego" component={IntroNavidad} durationInFrames={INTRONAV_FRAMES} fps={FPS} width={INTRONAV_W} height={INTRONAV_H} defaultProps={{variante: 'fuego' as const}} />
       <Composition id="IntroNavidadLuces" component={IntroNavidad} durationInFrames={INTRONAV_FRAMES} fps={FPS} width={INTRONAV_W} height={INTRONAV_H} defaultProps={{variante: 'luces' as const}} />
       <Composition id="MedicinaBeca" component={MedicinaBeca} durationInFrames={MEDICINA_FRAMES} fps={FPS} width={1080} height={1920} />
