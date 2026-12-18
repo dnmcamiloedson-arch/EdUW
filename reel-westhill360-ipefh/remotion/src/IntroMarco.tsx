@@ -179,7 +179,7 @@ const adornos = (ctx: CanvasRenderingContext2D, g: ReturnType<typeof pino>, semi
   }
 };
 
-const Marco: React.FC<{listo?: boolean}> = ({listo = false}) => {
+const Marco: React.FC<{listo?: boolean; w?: number; h?: number}> = ({listo = false, w: W = MARCO_W, h: H = MARCO_H}) => {
   const f = useCurrentFrame();
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
@@ -210,12 +210,12 @@ const Marco: React.FC<{listo?: boolean}> = ({listo = false}) => {
       acebo(ctx, 70, H - 70, -0.8, ap);
       acebo(ctx, W - 70, H - 70, -2.35, ap);
     }
-  }, [f, listo]);
+  }, [f, listo, W, H]);
   return <canvas ref={ref} width={W * ESC} height={H * ESC} style={{position: 'absolute', inset: 0, width: W, height: H}} />;
 };
 
 /** fondo: rojo terciopelo con bokeh y nieve */
-const Fondo: React.FC = () => {
+const Fondo: React.FC<{w?: number; h?: number}> = ({w: W = MARCO_W, h: H = MARCO_H}) => {
   const f = useCurrentFrame();
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
@@ -246,7 +246,7 @@ const Fondo: React.FC = () => {
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [f]);
+  }, [f, W, H]);
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 70% at 50% 46%, #C8102E 0%, #A10C22 38%, #6B0716 74%, #3E030C 100%)'}}>
       <AbsoluteFill style={{background: 'linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,190,190,0.07) 48%, rgba(255,255,255,0) 66%)'}} />
@@ -255,13 +255,13 @@ const Fondo: React.FC = () => {
   );
 };
 
-const Logo: React.FC<{t0?: number; cy?: number}> = ({t0 = T_LOGO, cy = CY}) => {
+const Logo: React.FC<{t0?: number; cy?: number; cx?: number; ancho?: number}> = ({t0 = T_LOGO, cy = CY, cx = CX, ancho = LOGO_W}) => {
   const f = useCurrentFrame();
   const p = tw(f, [t0, t0 + 22], [0, 1], ease.out);
   const brillo = interpolate(f, [t0 + 26, t0 + 56], [-0.3, 1.3], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const lh = LOGO_W * LOGO_AR;
+  const lh = ancho * LOGO_AR;
   return (
-    <div style={{position: 'absolute', left: CX - LOGO_W / 2, top: cy - lh / 2, width: LOGO_W, height: lh, opacity: p, transform: `scale(${0.88 + 0.12 * p})`, filter: `blur(${(1 - p) * 16}px) drop-shadow(0 0 26px rgba(255,210,140,0.5))`}}>
+    <div style={{position: 'absolute', left: cx - ancho / 2, top: cy - lh / 2, width: ancho, height: lh, opacity: p, transform: `scale(${0.88 + 0.12 * p})`, filter: `blur(${(1 - p) * 16}px) drop-shadow(0 0 26px rgba(255,210,140,0.5))`}}>
       <Img src={staticFile(LOGO)} style={{width: '100%'}} />
       <div
         style={{
@@ -276,12 +276,12 @@ const Logo: React.FC<{t0?: number; cy?: number}> = ({t0 = T_LOGO, cy = CY}) => {
   );
 };
 
-const Texto: React.FC<{t0?: number; top?: number}> = ({t0 = T_TEXTO, top = 735}) => {
+const Texto: React.FC<{t0?: number; top?: number; size?: number}> = ({t0 = T_TEXTO, top = 735, size = 112}) => {
   const f = useCurrentFrame();
   const p = tw(f, [t0, t0 + 20], [0, 1], ease.out);
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * 24}px)`, filter: `blur(${(1 - p) * 8}px)`}}>
-      <span style={{fontFamily: F.script, fontSize: 112, color: '#FFE2A8', textShadow: '0 0 24px rgba(255,200,120,0.55), 0 4px 10px rgba(60,0,0,0.5)'}}>Happy Holidays</span>
+      <span style={{fontFamily: F.script, fontSize: size, color: '#FFE2A8', textShadow: '0 0 24px rgba(255,200,120,0.55), 0 4px 10px rgba(60,0,0,0.5)'}}>Happy Holidays</span>
     </div>
   );
 };
@@ -369,3 +369,19 @@ export const OutroMarco: React.FC<{video?: string; videoDesde?: number; alfa?: b
     </AbsoluteFill>
   );
 };
+
+
+// ---------------------------------------------------------------------------
+// Imagen fija para el carrusel de IG (4:5, 1080×1350): mismo fondo rojo, marco de guirnalda,
+// logo de Westhill Institute y «Happy Holidays». Se exporta con `remotion still` (frame 0).
+// ---------------------------------------------------------------------------
+export const CARRUSEL_W = 1080;
+export const CARRUSEL_H = 1350;
+export const CarruselNavidad: React.FC = () => (
+  <AbsoluteFill style={{background: '#000'}}>
+    <Fondo w={CARRUSEL_W} h={CARRUSEL_H} />
+    <Logo t0={-200} cx={CARRUSEL_W / 2} cy={560} ancho={760} />
+    <Texto t0={-200} top={790} size={124} />
+    <Marco listo w={CARRUSEL_W} h={CARRUSEL_H} />
+  </AbsoluteFill>
+);
