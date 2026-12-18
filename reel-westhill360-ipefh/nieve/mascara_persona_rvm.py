@@ -1,6 +1,7 @@
 # RVM: lee frames 1280x720 rgb24 de stdin, escribe alfa uint8 a stdout
 import sys, numpy as np, onnxruntime as ort
-W, H = 1280, 720
+import os
+W, H = int(os.environ.get("MW", 1280)), int(os.environ.get("MH", 720))
 so = ort.SessionOptions(); so.intra_op_num_threads = 4
 s = ort.InferenceSession(sys.argv[1], so, providers=['CPUExecutionProvider'])
 rec = [np.zeros([1, 1, 1, 1], np.float32)] * 4

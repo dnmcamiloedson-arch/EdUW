@@ -5,12 +5,12 @@ from multiprocessing import Pool
 import os
 W, H = int(os.environ.get('NW', 1920)), int(os.environ.get('NH', 1080))
 K = W / 1920  # escala de tamaños/velocidades
-AW, AH = 1280, 720
+AW, AH = int(os.environ.get('AW', 1280)), int(os.environ.get('AH', 720))  # tamaño del alfa
 FPS = 24
 alpha_path, NF = sys.argv[1], int(sys.argv[2])
 
 # máscara fija (coords 1280x720): escritorio, laptop, hoja grande y orquídeas a la izquierda
-fija = np.zeros((AH, AW), np.uint8)
+fija = np.zeros((720, 1280), np.uint8)  # polígonos en coords 1280x720
 polys = [
     [(150, 720), (440, 684), (640, 657), (1040, 602), (1280, 574), (1280, 720)],  # escritorio
     [(628, 668), (648, 640), (1012, 630), (1042, 658), (1040, 700), (640, 700)],  # laptop
@@ -62,7 +62,9 @@ COLOR = np.array([255, 255, 255], np.float32)
 def trabajo(args):
     i, buf = args
     fr = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32)
-    a = cv2.resize(AL[min(i, len(AL) - 1)], (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255
+    a = AL[min(i, len(AL) - 1)]
+    if a.shape != (H, W): a = cv2.resize(a, (W, H), interpolation=cv2.INTER_LINEAR)
+    a = a.astype(np.float32) / 255
     a = cv2.GaussianBlur(a, (0, 0), 1.2 * K)
     vis = (1 - np.maximum(a, fija))
     s = (nieve(i) * vis)[..., None]

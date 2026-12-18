@@ -1,6 +1,6 @@
 # Video cinematográfico con nieve detrás de la persona
 
-1. Máscara de la persona (RobustVideoMatting, ONNX: `rvm_mobilenetv3_fp32.onnx` de los releases de GitHub):
+1. Máscara de la persona (para 4K: MW=3840 MH=2160 y downsample 0.125; usar el ORIGINAL, no el que comprime la app) (RobustVideoMatting, ONNX: `rvm_mobilenetv3_fp32.onnx` de los releases de GitHub):
    `ffmpeg -noautorotate -i in.mp4 -vf fps=24 -f rawvideo -pix_fmt rgb24 - | python3 mascara_persona_rvm.py rvm_mobilenetv3_fp32.onnx 0.4 > alpha.raw`
    (el clip A001_..._C004 trae mal la rotación: usar `-noautorotate`, el video real es horizontal 1280x720)
 2. Nieve + máscara fija (escritorio, laptop, hoja, orquídeas; polígonos en `nieve_detras_persona.py`):
