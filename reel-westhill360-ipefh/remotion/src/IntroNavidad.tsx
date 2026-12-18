@@ -3,7 +3,7 @@ import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remot
 import {ease, F, tw} from './theme';
 
 // ---------------------------------------------------------------------------
-// Intro navideña (16:9) para el mensaje con nieve: fondo rojo, logo Westhill.
+// Intro navideña (16:9) para el mensaje con nieve: fondo rojo, logo Westhill Institute.
 // Dos propuestas: 'fuego' (cohete + fuego artificial dorado que revela el logo, como en graduados)
 //                 'luces' (aro de lucecitas que se encienden una a una alrededor del logo)
 // ---------------------------------------------------------------------------
@@ -14,7 +14,9 @@ const W = INTRO_W;
 const H = INTRO_H;
 const CX = 960;
 const CY = 500;
-const LOGO_W = 820;
+const LOGO_W = 860;
+const LOGO = 'logos/logo_westhill_institute_blanco.png'; // Westhill Institute (blanco, transparente)
+const LOGO_AR = 639 / 1591;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const hh = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -214,16 +216,16 @@ const Logo: React.FC<{v: Variante}> = ({v}) => {
   const t0 = T[v].logo;
   const p = tw(f, [t0, t0 + 22], [0, 1], ease.out);
   const brillo = interpolate(f, [t0 + 24, t0 + 54], [-0.3, 1.3], clamp);
-  const lh = (LOGO_W * 312) / 779;
+  const lh = LOGO_W * LOGO_AR;
   return (
     <div style={{position: 'absolute', left: CX - LOGO_W / 2, top: CY - lh / 2, width: LOGO_W, height: lh, opacity: p, transform: `scale(${0.86 + 0.14 * p})`, filter: `blur(${(1 - p) * 18}px) drop-shadow(0 0 ${26 + 20 * (1 - p)}px rgba(255,210,140,0.55))`}}>
-      <Img src={staticFile('logos/logo_westhill_blanco_total.png')} style={{width: '100%'}} />
+      <Img src={staticFile(LOGO)} style={{width: '100%'}} />
       {/* barrido de brillo sobre el logo */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          WebkitMaskImage: `url(${staticFile('logos/logo_westhill_blanco_total.png')})`,
+          WebkitMaskImage: `url(${staticFile(LOGO)})`,
           WebkitMaskSize: '100% 100%',
           background: `linear-gradient(110deg, transparent ${brillo * 100 - 18}%, rgba(255,226,160,0.95) ${brillo * 100}%, transparent ${brillo * 100 + 18}%)`,
         }}
