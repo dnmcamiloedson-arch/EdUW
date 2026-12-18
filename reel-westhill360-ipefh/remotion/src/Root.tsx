@@ -37,6 +37,7 @@ import {CARRUSEL, CH, CW, WFSlide} from './WFCarrusel';
 import {POPREEL_FRAMES, PopReel} from './PopReel';
 import {CARRUSEL_CARTEL, PopSlideCartel} from './PopCarruselCartel';
 import {MEDICINA_FRAMES, MedicinaBeca} from './MedicinaBeca';
+import {IntroMarco, MARCO_FRAMES, MARCO_H, MARCO_W} from './IntroMarco';
 import {INTRO_FRAMES as INTRONAV_FRAMES, INTRO_H as INTRONAV_H, INTRO_W as INTRONAV_W, IntroNavidad} from './IntroNavidad';
 import {BannerProps, BH, BW, PopBanner} from './PopBanner';
 import {CARRUSEL_POP, PH, PopSlide, PW} from './PopCarrusel';
@@ -105,6 +106,7 @@ export const Root: React.FC = () => (
     <Composition id="WFElenco" component={WFElenco} durationInFrames={WF_ELENCO_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFFinal" component={WFFinal} durationInFrames={WF_FINAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="WFReel" component={WFReel} durationInFrames={WF_REEL_FRAMES} fps={FPS} width={1080} height={1920} />
+      <Composition id="IntroMarco" component={IntroMarco} durationInFrames={MARCO_FRAMES} fps={FPS} width={MARCO_W} height={MARCO_H} />
       <Composition id="IntroNavidadFuego" component={IntroNavidad} durationInFrames={INTRONAV_FRAMES} fps={FPS} width={INTRONAV_W} height={INTRONAV_H} defaultProps={{variante: 'fuego' as const}} />
       <Composition id="IntroNavidadLuces" component={IntroNavidad} durationInFrames={INTRONAV_FRAMES} fps={FPS} width={INTRONAV_W} height={INTRONAV_H} defaultProps={{variante: 'luces' as const}} />
       <Composition id="MedicinaBeca" component={MedicinaBeca} durationInFrames={MEDICINA_FRAMES} fps={FPS} width={1080} height={1920} />

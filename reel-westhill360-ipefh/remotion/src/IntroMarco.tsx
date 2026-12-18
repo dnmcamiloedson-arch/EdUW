@@ -1,0 +1,322 @@
+import React, {useLayoutEffect, useRef} from 'react';
+import {AbsoluteFill, Img, interpolate, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {ease, F, tw} from './theme';
+
+// ---------------------------------------------------------------------------
+// Intro navideña "marco + barrido" (16:9) para el mensaje de Westhill Institute:
+// fondo rojo con guirnalda de pino (esferas, foquitos, acebo) en el marco, logo al centro,
+// y un barrido: una guirnalda vertical cruza la pantalla de derecha a izquierda y descubre el video.
+// ---------------------------------------------------------------------------
+export const MARCO_W = 1920;
+export const MARCO_H = 1080;
+export const MARCO_FRAMES = 150;
+const W = MARCO_W;
+const H = MARCO_H;
+const CX = 960;
+const CY = 470;
+const LOGO = 'logos/logo_westhill_institute_blanco.png';
+const LOGO_W = 820;
+const LOGO_AR = 639 / 1591;
+const T_LOGO = 16;
+const T_TEXTO = 46;
+export const T_BARRIDO = 104; // empieza el barrido
+const D_BARRIDO = 30;
+const hh = (n: number) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+const VERDES = ['#0C3520', '#124A2B', '#1A5E37', '#246F42', '#2F8150'];
+const ESFERAS = [
+  ['#F4D27A', '#B8861F'], // dorada
+  ['#F2F4F7', '#9AA3AE'], // plateada
+  ['#3E8A5C', '#14432A'], // verde
+  ['#FFFFFF', '#C9CED6'], // blanca
+];
+
+type Pt = [number, number];
+
+/** guirnalda de pino a lo largo de una polilínea (agujas en capas, deterministas por semilla) */
+const pino = (ctx: CanvasRenderingContext2D, pts: Pt[], grosor: number, semilla: number, f: number) => {
+  // longitud acumulada
+  const seg: {a: Pt; b: Pt; L: number}[] = [];
+  let tot = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    seg.push({a: pts[i], b: pts[i + 1], L});
+    tot += L;
+  }
+  const punto = (d: number): [number, number, number] => {
+    for (const s of seg) {
+      if (d <= s.L) {
+        const k = d / s.L;
+        return [s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k, Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0])];
+      }
+      d -= s.L;
+    }
+    const s = seg[seg.length - 1];
+    return [s.b[0], s.b[1], Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0])];
+  };
+  ctx.lineCap = 'round';
+  for (let capa = 0; capa < 3; capa++) {
+    const paso = 5;
+    for (let d = 0, k = 0; d < tot; d += paso, k++) {
+      const [x, y, ang] = punto(d);
+      const n = 4;
+      for (let j = 0; j < n; j++) {
+        const s = semilla * 977 + k * 13 + j * 3 + capa * 7919;
+        const off = (hh(s) - 0.5) * grosor * (1 - capa * 0.22);
+        const px = x - Math.sin(ang) * off;
+        const py = y + Math.cos(ang) * off;
+        const dir = ang + (hh(s * 1.7) - 0.5) * 2.6 + (hh(s * 2.3) < 0.5 ? 0 : Math.PI);
+        const len = (14 + hh(s * 3.1) * 22) * (1 - capa * 0.15);
+        const vaiven = 0.04 * Math.sin(f / 18 + k * 0.3);
+        ctx.strokeStyle = VERDES[Math.min(VERDES.length - 1, capa + Math.floor(hh(s * 5.3) * 3))];
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = 2.4 - capa * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(dir + vaiven) * len, py + Math.sin(dir + vaiven) * len);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  return {tot, punto};
+};
+
+const esfera = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, col: string[]) => {
+  ctx.fillStyle = 'rgba(30,0,0,0.35)';
+  ctx.beginPath();
+  ctx.arc(x + r * 0.18, y + r * 0.25, r, 0, Math.PI * 2);
+  ctx.fill();
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, col[0]);
+  g.addColorStop(1, col[1]);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.13, -0.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#C9A04A';
+  ctx.fillRect(x - r * 0.28, y - r - r * 0.22, r * 0.56, r * 0.3);
+};
+
+const foco = (ctx: CanvasRenderingContext2D, x: number, y: number, a: number) => {
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, 0, x, y, 30);
+  g.addColorStop(0, `rgba(255,248,225,${a})`);
+  g.addColorStop(0.18, `rgba(255,214,140,${0.75 * a})`);
+  g.addColorStop(1, 'rgba(255,190,110,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - 30, y - 30, 60, 60);
+  ctx.globalCompositeOperation = 'source-over';
+};
+
+const acebo = (ctx: CanvasRenderingContext2D, x: number, y: number, rot: number, esc: number) => {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(esc, esc);
+  [-1, 1].forEach((sd) => {
+    ctx.save();
+    ctx.rotate(sd * 0.55);
+    ctx.fillStyle = sd < 0 ? '#1F6B3C' : '#185A32';
+    ctx.beginPath();
+    // hoja de acebo con picos
+    ctx.moveTo(0, 0);
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6;
+      ctx.lineTo(sd * 70 * t, -14 * Math.sin(Math.PI * t) - (i % 2 ? 8 : 0));
+    }
+    for (let i = 6; i >= 0; i--) {
+      const t = i / 6;
+      ctx.lineTo(sd * 70 * t, 14 * Math.sin(Math.PI * t) + (i % 2 ? 8 : 0));
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(160,220,170,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(sd * 66, 0);
+    ctx.stroke();
+    ctx.restore();
+  });
+  [[-9, -6], [8, -8], [0, 7]].forEach(([bx, by]) => {
+    const g = ctx.createRadialGradient(bx - 3, by - 3, 1, bx, by, 11);
+    g.addColorStop(0, '#FF6B6B');
+    g.addColorStop(1, '#8E0A12');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(bx, by, 10, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+};
+
+/** decora una guirnalda: esferas colgando y foquitos */
+const adornos = (ctx: CanvasRenderingContext2D, g: ReturnType<typeof pino>, semilla: number, f: number, cada: number, haciaDentro: Pt | null) => {
+  for (let d = cada / 2, i = 0; d < g.tot; d += cada, i++) {
+    const [x, y] = g.punto(d);
+    const s = semilla * 31 + i;
+    let ox = (hh(s) - 0.5) * 20;
+    let oy = (hh(s * 1.3) - 0.5) * 20;
+    if (haciaDentro) {
+      ox += haciaDentro[0] * 14;
+      oy += haciaDentro[1] * 14;
+    }
+    esfera(ctx, x + ox, y + oy, 13 + hh(s * 2.1) * 9, ESFERAS[Math.floor(hh(s * 4.7) * ESFERAS.length)]);
+  }
+  for (let d = 18, i = 0; d < g.tot; d += 46, i++) {
+    const [x, y] = g.punto(d);
+    const s = semilla * 53 + i;
+    foco(ctx, x + (hh(s) - 0.5) * 28, y + (hh(s * 1.9) - 0.5) * 28, 0.7 + 0.3 * Math.sin(f * 0.2 + i * 1.9));
+  }
+};
+
+const Marco: React.FC = () => {
+  const f = useCurrentFrame();
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    // las cuatro guirnaldas entran desde fuera del cuadro
+    const p = tw(f, [0, 22], [0, 1], ease.out);
+    const m = 26; // margen del marco
+    const fuera = (1 - p) * 140;
+    const lados: {pts: Pt[]; dentro: Pt}[] = [
+      {pts: [[-60, m - fuera], [W + 60, m - fuera]], dentro: [0, 1]},
+      {pts: [[-60, H - m + fuera], [W + 60, H - m + fuera]], dentro: [0, -1]},
+      {pts: [[m - fuera, -60], [m - fuera, H + 60]], dentro: [1, 0]},
+      {pts: [[W - m + fuera, -60], [W - m + fuera, H + 60]], dentro: [-1, 0]},
+    ];
+    lados.forEach((l, i) => {
+      const g = pino(ctx, l.pts, 54, i + 1, f);
+      adornos(ctx, g, i + 1, f, 150, l.dentro);
+    });
+    // acebo en las esquinas
+    const ap = tw(f, [10, 28], [0, 1], ease.back);
+    if (ap > 0) {
+      acebo(ctx, 70, 70, 0.8, ap);
+      acebo(ctx, W - 70, 70, 2.35, ap);
+      acebo(ctx, 70, H - 70, -0.8, ap);
+      acebo(ctx, W - 70, H - 70, -2.35, ap);
+    }
+  }, [f]);
+  return <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0}} />;
+};
+
+/** fondo: rojo terciopelo con bokeh y nieve */
+const Fondo: React.FC = () => {
+  const f = useCurrentFrame();
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 24; i++) {
+      const r = 30 + hh(i * 3.1) * 100;
+      const x = hh(i * 1.7) * W;
+      const y = ((hh(i * 2.3) * (H + 300) - f * (0.4 + hh(i) * 0.8)) % (H + 300) + H + 300) % (H + 300) - 150;
+      const a = 0.05 + hh(i * 5.5) * 0.09;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(255,214,150,${a})`);
+      g.addColorStop(1, 'rgba(255,214,150,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 90; i++) {
+      const r = 1.6 + hh(i * 9.1) * 3.2;
+      const y = ((hh(i * 2.2) * (H + 40) + ((40 + r * 18) * f) / 30) % (H + 40)) - 20;
+      const x = (hh(i * 4.4) * W + 22 * Math.sin((f / 30) * (0.6 + hh(i)) + i)) % W;
+      ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * hh(i * 3.7)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }, [f]);
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 70% at 50% 46%, #C8102E 0%, #A10C22 38%, #6B0716 74%, #3E030C 100%)'}}>
+      <AbsoluteFill style={{background: 'linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,190,190,0.07) 48%, rgba(255,255,255,0) 66%)'}} />
+      <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0}} />
+    </AbsoluteFill>
+  );
+};
+
+const Logo: React.FC = () => {
+  const f = useCurrentFrame();
+  const p = tw(f, [T_LOGO, T_LOGO + 22], [0, 1], ease.out);
+  const brillo = interpolate(f, [T_LOGO + 26, T_LOGO + 56], [-0.3, 1.3], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const lh = LOGO_W * LOGO_AR;
+  return (
+    <div style={{position: 'absolute', left: CX - LOGO_W / 2, top: CY - lh / 2, width: LOGO_W, height: lh, opacity: p, transform: `scale(${0.88 + 0.12 * p})`, filter: `blur(${(1 - p) * 16}px) drop-shadow(0 0 26px rgba(255,210,140,0.5))`}}>
+      <Img src={staticFile(LOGO)} style={{width: '100%'}} />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          WebkitMaskImage: `url(${staticFile(LOGO)})`,
+          WebkitMaskSize: '100% 100%',
+          background: `linear-gradient(110deg, transparent ${brillo * 100 - 18}%, rgba(255,226,160,0.95) ${brillo * 100}%, transparent ${brillo * 100 + 18}%)`,
+        }}
+      />
+    </div>
+  );
+};
+
+const Texto: React.FC = () => {
+  const f = useCurrentFrame();
+  const p = tw(f, [T_TEXTO, T_TEXTO + 20], [0, 1], ease.out);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 735, textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * 24}px)`, filter: `blur(${(1 - p) * 8}px)`}}>
+      <span style={{fontFamily: F.script, fontSize: 112, color: '#FFE2A8', textShadow: '0 0 24px rgba(255,200,120,0.55), 0 4px 10px rgba(60,0,0,0.5)'}}>Felices fiestas</span>
+    </div>
+  );
+};
+
+/** guirnalda vertical que hace el barrido (borde que avanza de derecha a izquierda) */
+const BordeBarrido: React.FC<{x: number}> = ({x}) => {
+  const f = useCurrentFrame();
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    const pts: Pt[] = [];
+    for (let k = 0; k <= 12; k++) {
+      const y = -60 + (k / 12) * (H + 120);
+      pts.push([x + 16 * Math.sin(k * 0.9 + f * 0.15), y]);
+    }
+    const g = pino(ctx, pts, 76, 9, f);
+    adornos(ctx, g, 9, f, 120, null);
+    acebo(ctx, x, 150, 1.57, 1);
+    acebo(ctx, x, H - 170, -1.57, 1);
+  }, [f, x]);
+  return <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0}} />;
+};
+
+export const IntroMarco: React.FC<{video?: string; imagen?: string; texto?: boolean}> = ({video, imagen = 'navidad/mensaje_f0.jpg', texto = true}) => {
+  const f = useCurrentFrame();
+  const b = tw(f, [T_BARRIDO, T_BARRIDO + D_BARRIDO], [0, 1], ease.inOut);
+  const bx = W + 120 - b * (W + 300); // posición del borde
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      {/* debajo: el video (o su primer cuadro en las pruebas) */}
+      {f >= T_BARRIDO - 2 && (video ? <OffthreadVideo src={staticFile(video)} startFrom={0} style={{width: W, height: H}} /> : <Img src={staticFile(imagen)} style={{width: W, height: H}} />)}
+      {/* intro recortada a la izquierda del borde */}
+      <AbsoluteFill style={{clipPath: `inset(0 ${Math.max(0, W - bx)}px 0 0)`}}>
+        <Fondo />
+        <Logo />
+        {texto && <Texto />}
+        <Marco />
+      </AbsoluteFill>
+      {f >= T_BARRIDO && f <= T_BARRIDO + D_BARRIDO + 2 && <BordeBarrido x={bx} />}
+    </AbsoluteFill>
+  );
+};
