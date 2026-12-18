@@ -9,3 +9,6 @@
    franjas 2.2:1 (104 px arriba/abajo) con la imagen bajada 30 px para no cortar el cabello.
    Audio: highpass 80 + afftdn + volumen (+23.5 dB) → ≈ -15 LUFS.
 4. 4K: variables NW=3840 NH=2160 (la nieve escala sola); franjas 208 px, imagen bajada 60 px.
+
+## Look "vivo" (aprobado tras feedback: el primero se veía apagado)
+`eq=contrast=1.08:saturation=1.10:brightness=0.005,curves=all='0/0 0.25/0.225 0.75/0.775 1/1',colorbalance=rs=-0.02:bs=0.025:rm=-0.012:bm=0.006,vignette=angle=PI/7` + `noise=alls=2:allf=t`
