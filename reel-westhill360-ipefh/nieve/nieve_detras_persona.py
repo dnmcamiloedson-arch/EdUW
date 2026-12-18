@@ -2,7 +2,9 @@
 # uso: nieve.py alpha.raw nframes  (frames 1920x1080 rgb24 por stdin → stdout)
 import sys, numpy as np, cv2
 from multiprocessing import Pool
-W, H = 1920, 1080
+import os
+W, H = int(os.environ.get('NW', 1920)), int(os.environ.get('NH', 1080))
+K = W / 1920  # escala de tamaños/velocidades
 AW, AH = 1280, 720
 FPS = 24
 alpha_path, NF = sys.argv[1], int(sys.argv[2])
@@ -17,16 +19,16 @@ polys = [
 ]
 for p in polys:
     cv2.fillPoly(fija, [np.array(p, np.int32)], 255)
-fija = cv2.GaussianBlur(cv2.resize(fija, (W, H), interpolation=cv2.INTER_LINEAR), (0, 0), 4).astype(np.float32) / 255
+fija = cv2.GaussianBlur(cv2.resize(fija, (W, H), interpolation=cv2.INTER_LINEAR), (0, 0), 4 * K).astype(np.float32) / 255
 
 rng = np.random.default_rng(7)
 capas = []  # (n, rmin, rmax, vmin, vmax, omin, omax)
 for n, r0, r1, v0, v1, o0, o1 in [(110, 2.2, 3.2, 50, 75, 0.6, 0.85), (60, 3.6, 5.0, 85, 120, 0.8, 1.0), (16, 6.0, 7.5, 130, 160, 0.7, 0.9)]:
     capas.append(dict(
-        x0=rng.uniform(0, W, n), y0=rng.uniform(0, H + 60, n), r=rng.uniform(r0, r1, n), v=rng.uniform(v0, v1, n),
-        o=rng.uniform(o0, o1, n), A=rng.uniform(8, 34, n), f=rng.uniform(0.12, 0.4, n), ph=rng.uniform(0, 6.28, n),
+        x0=rng.uniform(0, W, n), y0=rng.uniform(0, H + 60 * K, n), r=rng.uniform(r0, r1, n) * K, v=rng.uniform(v0, v1, n) * K,
+        o=rng.uniform(o0, o1, n), A=rng.uniform(8, 34, n) * K, f=rng.uniform(0.12, 0.4, n), ph=rng.uniform(0, 6.28, n),
     ))
-VIENTO = 9.0
+VIENTO = 9.0 * K
 SPR = {}
 def sprite(r):
     k = round(r * 4) / 4
@@ -41,7 +43,7 @@ def nieve(i):
     t = i / FPS
     capa = np.zeros((H, W), np.float32)
     for c in capas:
-        y = (c['y0'] + c['v'] * t) % (H + 60) - 30
+        y = (c['y0'] + c['v'] * t) % (H + 60 * K) - 30 * K
         x = (c['x0'] + VIENTO * t + c['A'] * np.sin(6.283 * c['f'] * t + c['ph'])) % W
         for xi, yi, ri, oi in zip(x, y, c['r'], c['o']):
             s = sprite(ri); R = s.shape[0] // 2
@@ -61,7 +63,7 @@ def trabajo(args):
     i, buf = args
     fr = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32)
     a = cv2.resize(AL[min(i, len(AL) - 1)], (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255
-    a = cv2.GaussianBlur(a, (0, 0), 1.2)
+    a = cv2.GaussianBlur(a, (0, 0), 1.2 * K)
     vis = (1 - np.maximum(a, fija))
     s = (nieve(i) * vis)[..., None]
     return (fr * (1 - s) + COLOR * s).clip(0, 255).astype(np.uint8).tobytes()
