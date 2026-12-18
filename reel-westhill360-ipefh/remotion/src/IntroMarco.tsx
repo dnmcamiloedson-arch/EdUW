@@ -275,7 +275,7 @@ const Texto: React.FC = () => {
   const p = tw(f, [T_TEXTO, T_TEXTO + 20], [0, 1], ease.out);
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 735, textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * 24}px)`, filter: `blur(${(1 - p) * 8}px)`}}>
-      <span style={{fontFamily: F.script, fontSize: 112, color: '#FFE2A8', textShadow: '0 0 24px rgba(255,200,120,0.55), 0 4px 10px rgba(60,0,0,0.5)'}}>Felices fiestas</span>
+      <span style={{fontFamily: F.script, fontSize: 112, color: '#FFE2A8', textShadow: '0 0 24px rgba(255,200,120,0.55), 0 4px 10px rgba(60,0,0,0.5)'}}>Happy Holidays</span>
     </div>
   );
 };
