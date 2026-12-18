@@ -179,7 +179,7 @@ const adornos = (ctx: CanvasRenderingContext2D, g: ReturnType<typeof pino>, semi
   }
 };
 
-const Marco: React.FC = () => {
+const Marco: React.FC<{listo?: boolean}> = ({listo = false}) => {
   const f = useCurrentFrame();
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
@@ -189,7 +189,7 @@ const Marco: React.FC = () => {
     ctx.clearRect(0, 0, W * ESC, H * ESC);
     ctx.setTransform(ESC, 0, 0, ESC, 0, 0);
     // las cuatro guirnaldas entran desde fuera del cuadro
-    const p = tw(f, [0, 22], [0, 1], ease.out);
+    const p = listo ? 1 : tw(f, [0, 22], [0, 1], ease.out);
     const m = 26; // margen del marco
     const fuera = (1 - p) * 140;
     const lados: {pts: Pt[]; dentro: Pt}[] = [
@@ -203,14 +203,14 @@ const Marco: React.FC = () => {
       adornos(ctx, g, i + 1, f, 150, l.dentro);
     });
     // acebo en las esquinas
-    const ap = tw(f, [10, 28], [0, 1], ease.back);
+    const ap = listo ? 1 : tw(f, [10, 28], [0, 1], ease.back);
     if (ap > 0) {
       acebo(ctx, 70, 70, 0.8, ap);
       acebo(ctx, W - 70, 70, 2.35, ap);
       acebo(ctx, 70, H - 70, -0.8, ap);
       acebo(ctx, W - 70, H - 70, -2.35, ap);
     }
-  }, [f]);
+  }, [f, listo]);
   return <canvas ref={ref} width={W * ESC} height={H * ESC} style={{position: 'absolute', inset: 0, width: W, height: H}} />;
 };
 
@@ -255,13 +255,13 @@ const Fondo: React.FC = () => {
   );
 };
 
-const Logo: React.FC = () => {
+const Logo: React.FC<{t0?: number; cy?: number}> = ({t0 = T_LOGO, cy = CY}) => {
   const f = useCurrentFrame();
-  const p = tw(f, [T_LOGO, T_LOGO + 22], [0, 1], ease.out);
-  const brillo = interpolate(f, [T_LOGO + 26, T_LOGO + 56], [-0.3, 1.3], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const p = tw(f, [t0, t0 + 22], [0, 1], ease.out);
+  const brillo = interpolate(f, [t0 + 26, t0 + 56], [-0.3, 1.3], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const lh = LOGO_W * LOGO_AR;
   return (
-    <div style={{position: 'absolute', left: CX - LOGO_W / 2, top: CY - lh / 2, width: LOGO_W, height: lh, opacity: p, transform: `scale(${0.88 + 0.12 * p})`, filter: `blur(${(1 - p) * 16}px) drop-shadow(0 0 26px rgba(255,210,140,0.5))`}}>
+    <div style={{position: 'absolute', left: CX - LOGO_W / 2, top: cy - lh / 2, width: LOGO_W, height: lh, opacity: p, transform: `scale(${0.88 + 0.12 * p})`, filter: `blur(${(1 - p) * 16}px) drop-shadow(0 0 26px rgba(255,210,140,0.5))`}}>
       <Img src={staticFile(LOGO)} style={{width: '100%'}} />
       <div
         style={{
@@ -276,11 +276,11 @@ const Logo: React.FC = () => {
   );
 };
 
-const Texto: React.FC = () => {
+const Texto: React.FC<{t0?: number; top?: number}> = ({t0 = T_TEXTO, top = 735}) => {
   const f = useCurrentFrame();
-  const p = tw(f, [T_TEXTO, T_TEXTO + 20], [0, 1], ease.out);
+  const p = tw(f, [t0, t0 + 20], [0, 1], ease.out);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 735, textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * 24}px)`, filter: `blur(${(1 - p) * 8}px)`}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * 24}px)`, filter: `blur(${(1 - p) * 8}px)`}}>
       <span style={{fontFamily: F.script, fontSize: 112, color: '#FFE2A8', textShadow: '0 0 24px rgba(255,200,120,0.55), 0 4px 10px rgba(60,0,0,0.5)'}}>Happy Holidays</span>
     </div>
   );
@@ -334,6 +334,38 @@ export const IntroMarco: React.FC<{video?: string; imagen?: string; texto?: bool
       {f >= T_BARRIDO && f <= T_BARRIDO + D_BARRIDO + 2 && <BordeBarrido x={bx} />}
       <Sfx at={T_LOGO - 2} name="cx_chime" volume={0.35} />
       <Sfx at={T_BARRIDO - 4} name="ref_swoosh" volume={0.4} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// OUTRO: la guirnalda barre de izquierda a derecha sobre el final del video y deja el marco rojo
+// solo con el logo (sin texto); termina en negro.
+// alfa=true → transparente a la derecha del barrido (encimar en Premiere sobre el último segundo del video).
+// ---------------------------------------------------------------------------
+export const OUTRO_FRAMES = 150; // 24 fps
+const O_BARRIDO = 24;
+const O_LOGO = 20;
+const O_NEGRO = 124;
+
+export const OutroMarco: React.FC<{video?: string; videoDesde?: number; alfa?: boolean}> = ({video, videoDesde = 0, alfa = false}) => {
+  const f = useCurrentFrame();
+  const b = tw(f, [0, O_BARRIDO], [0, 1], ease.inOut);
+  const bx = -180 + b * (W + 300); // el borde avanza de izquierda a derecha
+  const negro = tw(f, [O_NEGRO, OUTRO_FRAMES - 1], [0, 1], ease.inOut);
+  return (
+    <AbsoluteFill style={{background: alfa ? 'transparent' : '#000'}}>
+      {!alfa && video && f <= O_BARRIDO + 2 && <OffthreadVideo src={staticFile(video)} startFrom={videoDesde} style={{width: W, height: H}} />}
+      {/* outro recortada a la izquierda del borde */}
+      <AbsoluteFill style={{clipPath: `inset(0 ${Math.max(0, W - bx)}px 0 0)`}}>
+        <Fondo />
+        <Logo t0={O_LOGO} cy={H / 2} />
+        <Marco listo />
+      </AbsoluteFill>
+      {f <= O_BARRIDO + 2 && <BordeBarrido x={bx} />}
+      <AbsoluteFill style={{background: '#000', opacity: negro}} />
+      <Sfx at={0} name="ref_swoosh" volume={0.4} />
+      <Sfx at={O_LOGO - 2} name="cx_chime" volume={0.35} />
     </AbsoluteFill>
   );
 };
