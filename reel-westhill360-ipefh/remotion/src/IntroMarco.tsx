@@ -309,14 +309,15 @@ const BordeBarrido: React.FC<{x: number}> = ({x}) => {
   return <canvas ref={ref} width={W * ESC} height={H * ESC} style={{position: 'absolute', inset: 0, width: W, height: H}} />;
 };
 
-export const IntroMarco: React.FC<{video?: string; imagen?: string; texto?: boolean}> = ({video = 'navidad/mensaje_nieve_4k.mp4', imagen = 'navidad/mensaje_f0.jpg', texto = true}) => {
+/** alfa=true: sin video debajo y con fondo transparente (ProRes 4444) para encimarla en Premiere sobre el inicio del video */
+export const IntroMarco: React.FC<{video?: string; imagen?: string; texto?: boolean; alfa?: boolean}> = ({video = 'navidad/mensaje_nieve_4k.mp4', imagen = 'navidad/mensaje_f0.jpg', texto = true, alfa = false}) => {
   const f = useCurrentFrame();
   const b = tw(f, [T_BARRIDO, T_BARRIDO + D_BARRIDO], [0, 1], ease.inOut);
   const bx = W + 120 - b * (W + 300); // posición del borde
   return (
-    <AbsoluteFill style={{background: '#000'}}>
+    <AbsoluteFill style={{background: alfa ? 'transparent' : '#000'}}>
       {/* debajo: el video (o su primer cuadro en las pruebas) */}
-      {video ? (
+      {alfa ? null : video ? (
         <Sequence from={T_BARRIDO}>
           <OffthreadVideo src={staticFile(video)} style={{width: W, height: H}} />
         </Sequence>
