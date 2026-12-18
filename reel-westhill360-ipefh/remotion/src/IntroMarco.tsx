@@ -377,11 +377,15 @@ export const OutroMarco: React.FC<{video?: string; videoDesde?: number; alfa?: b
 // ---------------------------------------------------------------------------
 export const CARRUSEL_W = 1080;
 export const CARRUSEL_H = 1350;
-export const CarruselNavidad: React.FC = () => (
-  <AbsoluteFill style={{background: '#000'}}>
-    <Fondo w={CARRUSEL_W} h={CARRUSEL_H} />
-    <Logo t0={-200} cx={CARRUSEL_W / 2} cy={560} ancho={760} />
-    <Texto t0={-200} top={790} size={124} />
-    <Marco listo w={CARRUSEL_W} h={CARRUSEL_H} />
-  </AbsoluteFill>
-);
+export const CarruselNavidad: React.FC<{w?: number; h?: number}> = ({w = CARRUSEL_W, h = CARRUSEL_H}) => {
+  const k = h / CARRUSEL_H; // reacomoda logo y texto según el alto (4:5 o 9:16)
+  const cy = h / 2 - 115 * Math.min(1.25, k);
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <Fondo w={w} h={h} />
+      <Logo t0={-200} cx={w / 2} cy={cy} ancho={760} />
+      <Texto t0={-200} top={cy + 230} size={124} />
+      <Marco listo w={w} h={h} />
+    </AbsoluteFill>
+  );
+};
