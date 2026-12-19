@@ -122,13 +122,14 @@ export const HISTORIAS: Record<string, Section[]> = {
     {
       name: 'masterclass',
       shade: true,
-      overlay: <SectionLabel name="Master Class" sub="Biól. Armando Ávila" />,
+      overlay: <SectionLabel name="Master Class" sub="Dr. Armando Ávila" info="Director Técnico de la FMUW" />,
       items: [
         S(d('6323'), 0.5, 2.8, 'card'),
         S(d('C002'), 0.4, 2.6, 'whipL'),
         S(d('6318'), 0.6, 2.4, 'zoom'),
         S(d('7697'), 2.0, 2.6, 'whipR'),
-        S(d('C002'), 3.4, 2.6, 'zoom'),
+        S(d('C002'), 3.4, 2.4, 'zoom'),
+        S(d('6329'), 0.3, 2.6, 'whipL'), // lámina «¡Tu futuro comienza aquí!» con el QR
       ],
     },
   ],

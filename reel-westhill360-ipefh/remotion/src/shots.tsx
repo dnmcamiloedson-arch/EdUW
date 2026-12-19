@@ -138,7 +138,7 @@ export const Shade: React.FC<{from?: number; strength?: number}> = ({from = 45, 
 );
 
 /** Etiqueta de sección: número outline gigante + cinta con nombre + subtítulo */
-export const SectionLabel: React.FC<{num?: string; name: string; sub?: string; top?: number}> = ({num, name, sub, top = 1120}) => {
+export const SectionLabel: React.FC<{num?: string; name: string; sub?: string; info?: string; top?: number}> = ({num, name, sub, info, top = 1120}) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
@@ -185,6 +185,12 @@ export const SectionLabel: React.FC<{num?: string; name: string; sub?: string; t
       {sub && (
         <div style={{position: 'absolute', left: SAFE_X - 10, top: top + 315}}>
           <ScriptWord text={sub} start={14} size={sub.length > 16 ? 70 : 84} neon tilt={-5} />
+        </div>
+      )}
+      {/* línea de crédito opcional (cargo) debajo del subtítulo */}
+      {info && (
+        <div style={{position: 'absolute', left: SAFE_X, right: SAFE_X, top: top + 432, fontFamily: F.sans, fontWeight: 700, fontSize: 36, letterSpacing: 0.5, color: C.blanco, textShadow: '0 3px 14px rgba(0,0,0,0.7)', opacity: tw(f, [26, 38], [0, 1]), transform: `translateY(${tw(f, [26, 38], [14, 0])}px)`}}>
+          {info}
         </div>
       )}
       <Sfx at={4} name="click" volume={0.6} />
