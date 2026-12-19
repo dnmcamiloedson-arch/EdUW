@@ -118,6 +118,20 @@ export const HISTORIAS: Record<string, Section[]> = {
       items: [S(d('6315'), 0.4 + INTRO_HIST_F / 30, 2.4, 'none'), S(d('6313'), 1.0, 2.4, 'whipL'), S(d('6316'), 1.5, 2.4, 'zoom'), S(d('6317'), 0.6, 2.8, 'whipR')],
     },
   ],
+  'dic-masterclass': [
+    {
+      name: 'masterclass',
+      shade: true,
+      overlay: <SectionLabel name="Master Class" sub="Biól. Armando Ávila" />,
+      items: [
+        S(d('6323'), 0.5, 2.8, 'card'),
+        S(d('C002'), 0.4, 2.6, 'whipL'),
+        S(d('6318'), 0.6, 2.4, 'zoom'),
+        S(d('7697'), 2.0, 2.6, 'whipR'),
+        S(d('C002'), 3.4, 2.6, 'zoom'),
+      ],
+    },
+  ],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
   cierre: [
     {
