@@ -101,3 +101,77 @@ export const IntroHistoria: React.FC<{izq: Franja; centro: Franja; der: Franja; 
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------------------
+// Separador "¡Comienza el recorrido!" (5 s), historia sola entre la Master Class y las paradas del recorrido.
+// Fondo azul con calles de mapa que se desplazan, una ruta punteada que se dibuja hasta un pin que cae y rebota,
+// y el título con "Recorrido" en manuscrita neón.
+// ---------------------------------------------------------------------------
+export const RECORRIDO_F = 150;
+const RUTA = 'M -40 1960 C 160 1840, 120 1700, 330 1700 S 520 1700, 540 1520';
+const RUTA_LEN = 900; // aproximada (dasharray)
+const PIN_X = 540;
+const PIN_Y = 1500; // punta del pin (abajo; el título va arriba para que la ruta no lo cruce)
+
+export const InicioRecorrido: React.FC<{titulo?: string; script?: string; pie?: string}> = ({titulo = '¡Comienza el', script = 'Recorrido!', pie = 'ACOMPÁÑANOS'}) => {
+  const f = useCurrentFrame();
+  const fondo = tw(f, [0, 10], [0, 1]);
+  const ruta = interpolate(f, [4, 40], [0, 1], {...clamp, easing: ease.inOut});
+  const pinT = tw(f, [34, 52], [0, 1], ease.back);
+  const onda = (k: number) => tw(f, [50 + k * 7, 86 + k * 7], [0, 1], ease.out);
+  const t1 = tw(f, [50, 64], [0, 1], ease.out);
+  const pie_ = tw(f, [82, 96], [0, 1], ease.out);
+  const sale = tw(f, [RECORRIDO_F - 14, RECORRIDO_F], [0, 1], ease.in);
+  const flota = Math.sin(f / 10) * 6 * pinT;
+  return (
+    <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 38%, ${C.azulClaro} 0%, ${C.azul} 45%, ${C.marino} 100%)`, opacity: fondo, overflow: 'hidden'}}>
+      {/* calles del mapa */}
+      <svg width={W} height={H} style={{position: 'absolute', inset: 0, opacity: 0.16, transform: `translateY(${f * 0.8}px) rotate(-8deg) scale(1.3)`}}>
+        {Array.from({length: 16}).map((_, i) => (
+          <line key={`h${i}`} x1={-200} x2={W + 200} y1={i * 150 - 200} y2={i * 150 - 200 + (i % 3) * 30} stroke="#fff" strokeWidth={i % 4 === 0 ? 10 : 3} />
+        ))}
+        {Array.from({length: 10}).map((_, i) => (
+          <line key={`v${i}`} y1={-300} y2={H + 300} x1={i * 140 - 100} x2={i * 140 - 100 + (i % 2) * 60} stroke="#fff" strokeWidth={i % 3 === 0 ? 10 : 3} />
+        ))}
+      </svg>
+      {/* ruta punteada (máscara que la va descubriendo) */}
+      <svg width={W} height={H} style={{position: 'absolute', inset: 0, opacity: 1 - sale}}>
+        <defs>
+          <mask id="rutaMask">
+            <path d={RUTA} fill="none" stroke="#fff" strokeWidth={30} strokeDasharray={RUTA_LEN} strokeDashoffset={RUTA_LEN * (1 - ruta)} />
+          </mask>
+        </defs>
+        <path d={RUTA} fill="none" stroke={AMARILLO_R} strokeWidth={12} strokeLinecap="round" strokeDasharray="2 34" mask="url(#rutaMask)" style={{filter: `drop-shadow(0 0 10px ${AMARILLO_R})`}} />
+      </svg>
+      {/* ondas del pin */}
+      {[0, 1].map((k) => (
+        <div key={k} style={{position: 'absolute', left: PIN_X - 200 * onda(k), top: PIN_Y - 40 * onda(k), width: 400 * onda(k), height: 80 * onda(k), borderRadius: '50%', border: `4px solid ${AMARILLO_R}`, opacity: (1 - onda(k)) * (f > 50 + k * 7 ? 0.8 : 0)}} />
+      ))}
+      {/* pin */}
+      <svg width={180} height={240} viewBox="0 0 24 32" style={{position: 'absolute', left: PIN_X - 90, top: PIN_Y - 240 + flota - (1 - pinT) * 500, opacity: Math.min(1, pinT * 3) * (1 - sale), filter: 'drop-shadow(0 14px 20px rgba(0,0,0,0.4))'}}>
+        <path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 32 12 32s12-11.6 12-20.3C24 5.2 18.6 0 12 0z" fill="#fff" />
+        <circle cx={12} cy={11.5} r={6.2} fill={C.azul} />
+        <circle cx={12} cy={11.5} r={2.6} fill={AMARILLO_R} />
+      </svg>
+      {/* título */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center', opacity: 1 - sale, transform: `scale(${1 + sale * 0.1})`, filter: `blur(${sale * 10}px)`}}>
+        <div style={{display: 'inline-block', fontFamily: F.sans, fontWeight: 800, fontSize: 30, letterSpacing: 8, color: CIAN_R, padding: '8px 26px', border: `3px solid ${CIAN_R}`, borderRadius: 40, opacity: t1, transform: `translateY(${(1 - t1) * 20}px)`}}>
+          EXPERIENCIA WESTHILL
+        </div>
+        <div style={{marginTop: 34, fontFamily: F.sans, fontWeight: 900, fontSize: 104, lineHeight: 1, color: '#fff', textShadow: '0 8px 26px rgba(0,0,0,0.35)', clipPath: `inset(-20% ${(1 - tw(f, [56, 70], [0, 1], ease.out)) * 100}% -20% 0)`}}>{titulo}</div>
+        <div style={{marginTop: -6}}>
+          <ScriptWord text={script} start={66} size={210} neon tilt={-5} dur={14} color={AMARILLO_R} />
+        </div>
+        <div style={{marginTop: 22, fontFamily: F.sans, fontWeight: 700, fontSize: 38, letterSpacing: 12, color: 'rgba(255,255,255,0.92)', opacity: pie_, transform: `translateY(${(1 - pie_) * 18}px)`}}>{pie}</div>
+      </div>
+      <Sfx at={4} name="whoosh" volume={0.45} />
+      <Sfx at={42} name="pop" volume={0.6} />
+      <Sfx at={56} name="swipe" volume={0.4} />
+      <Sfx at={66} name="flicker" volume={0.45} />
+      <Sfx at={84} name="click" volume={0.35} />
+      <Sfx at={RECORRIDO_F - 14} name="whoosh_largo" volume={0.4} />
+    </AbsoluteFill>
+  );
+};
+const AMARILLO_R = '#F2C94C';
+const CIAN_R = '#9FDcFF';

@@ -4,7 +4,7 @@ import {Grain} from './components';
 import {CTA_F, Cta} from './ExpWesthillReel';
 import {LlegadaText, S, Section, sectionDur, SectionsPlayer, TitleCard} from './Reel';
 import {Banner, SectionLabel, Sfx} from './shots';
-import {INTRO_HIST_F, IntroHistoria} from './IntroHistoria';
+import {INTRO_HIST_F, IntroHistoria, InicioRecorrido, RECORRIDO_F} from './IntroHistoria';
 
 // ---------------------------------------------------------------------------
 // Experiencia Westhill (visita sin actividades: conferencia + recorrido): historias "en tiempo real".
@@ -133,6 +133,8 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  // separador entre la Master Class y las paradas del recorrido
+  'dic-recorrido': [{name: 'recorrido', items: [{dur: RECORRIDO_F, el: <InicioRecorrido />}]}],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
   cierre: [
     {
