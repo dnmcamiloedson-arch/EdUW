@@ -168,6 +168,52 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  'dic-hospital': [
+    {
+      name: 'hospital',
+      shade: true,
+      overlay: <SectionLabel name="Hospital Westhill" sub="de simulación" />,
+      items: [
+        S(d('6352'), 0.2, 2.2, 'card'), // letrero WESTHILL HOSPITAL
+        S(d('7719'), 8.0, 2.4, 'whipL'), // cruzan las puertas con bata
+        S(d('7716'), 0.5, 2.2, 'zoom'), // sala con camas
+        S(d('6356'), 0.5, 2.2, 'whipR'), // paciente simulado
+        S(d('6354'), 0.3, 1.8, 'zoom'), // monitor de signos
+        S(d('6362'), 0.5, 2.4, 'whipL'),
+        S(d('7719'), 16.5, 2.4, 'zoom'), // alumnos con bata junto al paciente
+      ],
+    },
+  ],
+  'dic-laboratorios': [
+    {
+      name: 'laboratorios',
+      shade: true,
+      overlay: <SectionLabel name="Laboratorios" sub="Westhill" />,
+      items: [
+        S(d('6331'), 0.0, 1.8, 'card'), // letrero BIOQUÍMICA y entran
+        S(d('6332'), 0.5, 1.8, 'whipL'), // pasillo con vitrinas
+        S(d('6334'), 0.0, 2.4, 'zoom'), // letrero MICROBIOLOGÍA y entran
+        S(d('6334'), 5.0, 2.4, 'whipR'),
+        S(d('6330'), 0.5, 2.4, 'zoom'), // laboratorio completo
+      ],
+    },
+  ],
+  'dic-alberca': [
+    {
+      name: 'alberca',
+      shade: true,
+      overlay: <SectionLabel name="Alberca y Gimnasio" sub="deporte en Westhill" />,
+      items: [
+        S(d('6374'), 0.3, 2.0, 'card'), // entran a la alberca
+        S(d('6375'), 0.5, 2.4, 'whipL'),
+        S(d('6376'), 0.3, 2.2, 'zoom'),
+        S(d('7739'), 1.5, 2.2, 'whipR'),
+        S(d('7734'), 1.0, 2.2, 'zoom'), // gimnasio / cancha
+        S(d('7735'), 3.5, 2.0, 'whipL'), // van a los costales
+        S(d('7735'), 6.0, 2.8, 'zoom'), // ¡patada al costal!
+      ],
+    },
+  ],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
   cierre: [
     {
