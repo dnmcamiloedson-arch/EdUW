@@ -109,8 +109,8 @@ export const HISTORIAS: Record<string, Section[]> = {
   ],
   // ---- DICIEMBRE 2026 ----
   'dic-inicio': [
-    // intro con motion graphics: termina con IMG_6315 a pantalla completa en 0.4 + 3.2 = 3.6 s
-    {name: 'intro', items: [{dur: INTRO_HIST_F, el: <IntroHistoria clip={d('6315')} desde={0.4} />}]},
+    // intro de franjas: la central (IMG_6315 desde 0.4 s) se abre a pantalla completa y sigue como primera toma
+    {name: 'intro', items: [{dur: INTRO_HIST_F, el: <IntroHistoria izq={{clip: d('6313'), desde: 0.5}} centro={{clip: d('6315'), desde: 0.4}} der={{clip: d('6316'), desde: 0.5}} />}]},
     {
       name: 'conferencia',
       shade: true,
