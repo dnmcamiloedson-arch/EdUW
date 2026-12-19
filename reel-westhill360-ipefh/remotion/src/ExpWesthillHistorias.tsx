@@ -13,6 +13,8 @@ import {Banner, SectionLabel, Sfx} from './shots';
 // Después, con los mismos clips (public/proxies/expw), se arma el video final.
 // ---------------------------------------------------------------------------
 const v = (n: string) => `expw/IMG_${n}`;
+// diciembre 2026: clips en public/proxies/expwdic (media/expwdic/proxies)
+const d = (n: string) => `expwdic/IMG_${n}`;
 
 export const HISTORIAS: Record<string, Section[]> = {
   conferencia: [
@@ -102,6 +104,16 @@ export const HISTORIAS: Record<string, Section[]> = {
         S(v('4976'), 2.0, 2.0, 'zoom'),
         S(v('4973'), 1.6, 3.0, 'whipR'),
       ],
+    },
+  ],
+  // ---- DICIEMBRE 2026 ----
+  'dic-inicio': [
+    {name: 'bienvenida', items: [{dur: 54, el: <TitleCard small="¡Empezó la" big="Experiencia Westhill!" bg="blue" />}]},
+    {
+      name: 'conferencia',
+      shade: true,
+      overlay: <SectionLabel name="Conferencia" sub="Experiencia Westhill" />,
+      items: [S(d('6315'), 0.4, 2.6, 'card'), S(d('6313'), 1.0, 2.4, 'whipL'), S(d('6316'), 1.5, 2.4, 'zoom'), S(d('6317'), 0.6, 2.8, 'whipR')],
     },
   ],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
