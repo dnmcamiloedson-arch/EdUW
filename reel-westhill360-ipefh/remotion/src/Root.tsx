@@ -23,6 +23,7 @@ import {DopamineLand, DOPAMINE_FRAMES} from './DopamineLand';
 import {HistoriaExpW, HISTORIAS, historiaFrames} from './ExpWesthillHistorias';
 import {ExpWesthillReel, EXPW_REEL_FRAMES} from './ExpWesthillReel';
 import {ExpWesthillRecap, EXPW_RECAP_FRAMES} from './ExpWesthillRecap';
+import {ExpWesthillReelDic, EXPW_DIC_FRAMES} from './ExpWesthillReelDic';
 import {NavidadCaracal, NAVIDAD_FRAMES} from './NavidadCaracal';
 import {RecapNoviembre, RECAP_NOV_FRAMES} from './RecapNoviembre';
 import {DIAPOSITIVAS, WrappedPreview, WRAPPED_PREVIEW_FRAMES, WRAPPED_W, WRAPPED_H} from './Wrapped';
@@ -138,6 +139,8 @@ export const Root: React.FC = () => (
     <Composition id="RecapNoviembre" component={RecapNoviembre} durationInFrames={RECAP_NOV_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="NavidadCaracal" component={NavidadCaracal} durationInFrames={NAVIDAD_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="ExpWesthillRecap" component={ExpWesthillRecap} durationInFrames={EXPW_RECAP_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="ExpWesthillReelDic" component={ExpWesthillReelDic} durationInFrames={EXPW_DIC_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="ExpWesthillReelDicSinMusica" component={ExpWesthillReelDic} durationInFrames={EXPW_DIC_FRAMES} fps={FPS} width={W} height={H} defaultProps={{music: false}} />
     <Composition id="ExpWesthillReel" component={ExpWesthillReel} durationInFrames={EXPW_REEL_FRAMES} fps={FPS} width={W} height={H} />
     {Object.keys(HISTORIAS).map((id) => (
       <Composition key={id} id={`ExpW-${id}`} component={HistoriaExpW} durationInFrames={historiaFrames(id)} fps={FPS} width={W} height={H} defaultProps={{id, music: true}} />

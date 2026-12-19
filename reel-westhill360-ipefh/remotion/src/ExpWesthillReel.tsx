@@ -48,7 +48,7 @@ const T_CTA = T_CAPS + SECCIONES.reduce((a, s) => a + sectionDur(s), 0);
 export const EXPW_REEL_FRAMES = T_CTA + CTA_F;
 
 /** Rótulo de capítulo: número grande con contorno, título y subtítulo; entra con una cortina y sale */
-function Rotulo({n, titulo, sub}: {n: number; titulo: string; sub: string}) {
+export function Rotulo({n, titulo, sub}: {n: number; titulo: string; sub: string}) {
   const f = useCurrentFrame();
   const a = tw(f, [4, 20], [0, 1], ease.out);
   const b = tw(f, [10, 26], [0, 1], ease.out);
@@ -102,9 +102,9 @@ const ECG: [number, number][] = [
 ];
 const ECG_PATH = ECG.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${ECG_Y + y}`).join(' ');
 const ECG_LEN = ECG.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - ECG[i - 1][0], p[1] - ECG[i - 1][1]) : 0), 0);
-const PICO = 22; // cuadro en que el trazo pasa por el pico
+export const PICO = 22; // cuadro en que el trazo pasa por el pico
 
-export const Intro: React.FC = () => {
+export const Intro: React.FC<{clip?: string}> = ({clip = 'expw/IMG_4921'}) => {
   const f = useCurrentFrame();
   const traza = interpolate(f, [0, 40], [0, 1], {...clamp, easing: ease.inOut});
   const ecgSale = tw(f, [50, 66], [0, 1], ease.in);
@@ -168,7 +168,7 @@ export const Intro: React.FC = () => {
         </defs>
       </svg>
       <AbsoluteFill style={{clipPath: 'url(#letrasWesthill)', opacity: west}}>
-        <OffthreadVideo src={staticFile('proxies/expw/IMG_4921.mp4')} startFrom={0} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
+        <OffthreadVideo src={staticFile(`proxies/${clip}.mp4`)} startFrom={0} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
         <AbsoluteFill style={{background: 'rgba(39,99,154,0.25)'}} />
       </AbsoluteFill>
       {/* contorno de las letras para que se lean */}
@@ -182,7 +182,7 @@ export const Intro: React.FC = () => {
       </div>
       {/* la primera toma llena la pantalla al final del zoom */}
       <AbsoluteFill style={{opacity: lleno}}>
-        <OffthreadVideo src={staticFile('proxies/expw/IMG_4921.mp4')} startFrom={0} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
+        <OffthreadVideo src={staticFile(`proxies/${clip}.mp4`)} startFrom={0} muted style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.1 - 0.06 * (f / INTRO_F)})`}} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -191,14 +191,14 @@ export const Intro: React.FC = () => {
 // ---------------------------------------------------------------------------
 // 3. CTA
 // ---------------------------------------------------------------------------
-const URL = 'uw.edu.mx';
+export const URL = 'uw.edu.mx';
 const Campana: React.FC<{s: number; giro: number}> = ({s, giro}) => (
   <svg width={s} height={s} viewBox="0 0 24 24" style={{transform: `rotate(${giro}deg)`, transformOrigin: '50% 10%'}}>
     <path d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 10.5V15l1.8 2.2a.8.8 0 0 1-.6 1.3H4.3a.8.8 0 0 1-.6-1.3L5.5 15v-4.5A6.5 6.5 0 0 1 10.5 4.1v-.6A1.5 1.5 0 0 1 12 2z" fill={AMARILLO} />
     <path d="M9.5 19.5h5a2.5 2.5 0 0 1-5 0z" fill={AMARILLO} />
   </svg>
 );
-export const Cta: React.FC = () => {
+export const Cta: React.FC<{bg?: string; bgDesde?: number}> = ({bg = "expw/IMG_4977", bgDesde = 1}) => {
   const f = useCurrentFrame();
   const fondo = tw(f, [0, 20], [0, 1]);
   const preg = ['¿Te', 'quedaste', 'con', 'ganas', 'de', 'más?'];
@@ -214,7 +214,7 @@ export const Cta: React.FC = () => {
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{opacity: fondo}}>
-        <OffthreadVideo src={staticFile('proxies/expw/IMG_4977.mp4')} startFrom={30} playbackRate={0.6} muted style={{width: W, height: H, objectFit: 'cover', filter: 'blur(14px) brightness(0.55)', transform: 'scale(1.15)'}} />
+        <OffthreadVideo src={staticFile(`proxies/${bg}.mp4`)} startFrom={Math.round(bgDesde * 30)} playbackRate={0.6} muted style={{width: W, height: H, objectFit: 'cover', filter: 'blur(14px) brightness(0.55)', transform: 'scale(1.15)'}} />
         <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(20,35,60,0.85) 0%, rgba(20,35,60,0.6) 50%, rgba(10,20,40,0.92) 100%)`}} />
       </AbsoluteFill>
       <Img src={LOGO} style={{position: 'absolute', left: W / 2 - 200, top: 170, width: 400, opacity: logo, transform: `translateY(${(1 - logo) * -24}px)`}} />
