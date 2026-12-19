@@ -135,6 +135,25 @@ export const HISTORIAS: Record<string, Section[]> = {
   ],
   // separador entre la Master Class y las paradas del recorrido
   'dic-recorrido': [{name: 'recorrido', items: [{dur: RECORRIDO_F, el: <InicioRecorrido />}]}],
+  'dic-suturas': [
+    {
+      name: 'suturas',
+      shade: true,
+      overlay: <SectionLabel name="Taller de suturas" sub="¡manos a la obra!" />,
+      items: [
+        S(d('7709'), 0.5, 2.2, 'card'), // entran al quirófano
+        S(d('6343'), 0.3, 1.4, 'zoom'), // lámpara quirúrgica
+        S(d('6341'), 0.3, 1.5, 'whipL'), // pad de sutura e instrumental
+        S(d('6350'), 0.4, 1.8, 'whipR'), // instructores
+        S(d('6349'), 3.0, 1.6, 'zoom'), // grupo con bata
+        S(d('6368'), 0.5, 1.8, 'whipL'),
+        S(d('6369'), 0.5, 1.8, 'zoom'),
+        S(d('6371'), 2.0, 1.8, 'whipR'),
+        S(d('6365'), 1.0, 1.8, 'zoom'),
+        S(d('6367'), 0.8, 2.2, 'whipL'), // close-up de las manos suturando
+      ],
+    },
+  ],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
   cierre: [
     {
