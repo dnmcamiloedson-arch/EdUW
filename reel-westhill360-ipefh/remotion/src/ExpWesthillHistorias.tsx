@@ -4,6 +4,7 @@ import {Grain} from './components';
 import {CTA_F, Cta} from './ExpWesthillReel';
 import {LlegadaText, S, Section, sectionDur, SectionsPlayer, TitleCard} from './Reel';
 import {Banner, SectionLabel, Sfx} from './shots';
+import {INTRO_HIST_F, IntroHistoria} from './IntroHistoria';
 
 // ---------------------------------------------------------------------------
 // Experiencia Westhill (visita sin actividades: conferencia + recorrido): historias "en tiempo real".
@@ -108,12 +109,13 @@ export const HISTORIAS: Record<string, Section[]> = {
   ],
   // ---- DICIEMBRE 2026 ----
   'dic-inicio': [
-    {name: 'bienvenida', items: [{dur: 54, el: <TitleCard small="¡Empezó la" big="Experiencia Westhill!" bg="blue" />}]},
+    // intro con motion graphics: termina con IMG_6315 a pantalla completa en 0.4 + 3.2 = 3.6 s
+    {name: 'intro', items: [{dur: INTRO_HIST_F, el: <IntroHistoria clip={d('6315')} desde={0.4} />}]},
     {
       name: 'conferencia',
       shade: true,
       overlay: <SectionLabel name="Conferencia" sub="Experiencia Westhill" />,
-      items: [S(d('6315'), 0.4, 2.6, 'card'), S(d('6313'), 1.0, 2.4, 'whipL'), S(d('6316'), 1.5, 2.4, 'zoom'), S(d('6317'), 0.6, 2.8, 'whipR')],
+      items: [S(d('6315'), 0.4 + INTRO_HIST_F / 30, 2.4, 'none'), S(d('6313'), 1.0, 2.4, 'whipL'), S(d('6316'), 1.5, 2.4, 'zoom'), S(d('6317'), 0.6, 2.8, 'whipR')],
     },
   ],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
