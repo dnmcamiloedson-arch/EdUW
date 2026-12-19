@@ -154,6 +154,20 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  'dic-anatomia': [
+    {
+      name: 'anatomia',
+      shade: true,
+      overlay: <SectionLabel name="Laboratorio de Anatomía" sub="aprender de cerca" />,
+      items: [
+        S(d('6339'), 0.3, 2.2, 'card'), // entran al anfiteatro
+        S(d('6338'), 1.5, 2.2, 'whipL'), // explicación junto a las mesas
+        S(d('6335'), 0.5, 2.2, 'zoom'),
+        S(d('6336'), 2.0, 2.4, 'whipR'), // mesa con el modelo anatómico
+        S(d('6337'), 0.3, 2.4, 'zoom'),
+      ],
+    },
+  ],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
   cierre: [
     {
