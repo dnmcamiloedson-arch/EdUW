@@ -214,6 +214,34 @@ export const HISTORIAS: Record<string, Section[]> = {
       ],
     },
   ],
+  // cierre de diciembre: el final de la visita (IMG_7742) con ráfaga de momentos, "¡Gracias!" y el CTA
+  'dic-cierre': [
+    {
+      name: 'gracias',
+      overlay: <LlegadaText title="¡Gracias!" script="por vivir la Experiencia" />,
+      items: [S(d('7742'), 0.0, 1.0, 'zoom'), S(d('6315'), 0.5, 0.6, 'whipL'), S(d('6367'), 0.8, 0.6, 'whipR'), S(d('6356'), 0.5, 0.6, 'zoom'), S(d('7735'), 6.0, 0.6, 'whipL'), S(d('7742'), 3.0, 1.8, 'zoom')],
+    },
+    {
+      name: 'cta',
+      items: [
+        {
+          dur: CTA_F,
+          el: (
+            <>
+              <Cta bg={d('6375')} bgDesde={1} />
+              <Sfx at={8} name="whoosh" volume={0.3} />
+              <Sfx at={64} name="pop" volume={0.35} />
+              {Array.from({length: 9}).map((_, i) => (
+                <Sfx key={i} at={82 + i * 3} name="click" volume={0.25} />
+              ))}
+              <Sfx at={118} name="click" volume={0.6} />
+              <Sfx at={150} name="ding" volume={0.35} />
+            </>
+          ),
+        },
+      ],
+    },
+  ],
   // historia de cierre: ráfaga de momentos con "¡Gracias!" y el mismo CTA del reel (uw.edu.mx y redes)
   cierre: [
     {
@@ -254,7 +282,7 @@ export const HistoriaExpW: React.FC<{id: string; music?: boolean}> = ({id, music
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <SectionsPlayer sections={HISTORIAS[id]} />
-      <Sequence durationInFrames={id === 'cierre' ? sectionDur(HISTORIAS[id][0]) : undefined}>
+      <Sequence durationInFrames={id === 'cierre' || id === 'dic-cierre' ? sectionDur(HISTORIAS[id][0]) : undefined}>
         <Banner />
       </Sequence>
       <Grain opacity={0.05} />

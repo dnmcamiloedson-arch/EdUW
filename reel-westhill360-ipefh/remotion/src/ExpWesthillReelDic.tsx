@@ -2,14 +2,14 @@ import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Grain} from './components';
 import {CTA_F, Cta, Intro, INTRO_F, PICO, Rotulo, URL} from './ExpWesthillReel';
-import {Item, S, Section, sectionDur, SectionsPlayer} from './Reel';
+import {Item, LlegadaText, S, Section, sectionDur, SectionsPlayer} from './Reel';
 import {Sfx} from './shots';
 import {SAFE_X, ease, tw} from './theme';
 
 // ---------------------------------------------------------------------------
 // Reel de la Experiencia Westhill de Medicina, DICIEMBRE 2026 (9:16, 63 s). Mismo formato que el de noviembre
-// (ExpWesthillReel.tsx): intro con motion graphics (6 s), 8 capítulos numerados de 6 s con barra de progreso
-// y CTA (9 s). Clips: public/proxies/expwdic (los mismos de las historias de diciembre).
+// (ExpWesthillReel.tsx): intro con motion graphics (6 s), 7 capítulos numerados de 6 s con barra de progreso,
+// cierre "¡Gracias! por vivir la Experiencia" (6 s) y CTA (9 s). Clips: public/proxies/expwdic (los mismos de las historias de diciembre).
 // Música original 120 BPM (1 compás = 60 cuadros), acorde final al empezar el CTA (compás 27):
 //   python3 sfx/generar_musica_emotiva.py remotion/public/expw/reel_dic.wav 1 3 23 27 9.5 2
 // ---------------------------------------------------------------------------
@@ -27,11 +27,13 @@ const CAPS: Cap[] = [
   {titulo: 'Hospital Westhill', sub: 'de simulación', tomas: [sh('6352', 0.2, 45, 'card'), sh('7719', 8.0, 45, 'whipL'), sh('6356', 0.5, 30, 'zoom'), sh('6354', 0.3, 30, 'whipR'), sh('7719', 16.5, 30, 'zoom')]},
   {titulo: 'Laboratorios', sub: 'ciencia de cerca', tomas: [sh('6331', 0.0, 45, 'card'), sh('6334', 0.0, 45, 'whipL'), sh('6334', 5.0, 45, 'zoom'), sh('6330', 0.5, 45, 'whipR')]},
   {titulo: 'Alberca y Gimnasio', sub: 'deporte en Westhill', tomas: [sh('6374', 0.3, 30, 'card'), sh('6375', 0.5, 45, 'whipL'), sh('7739', 1.5, 30, 'zoom'), sh('7734', 1.0, 30, 'whipR'), sh('7735', 6.0, 45, 'zoom')]},
-  {titulo: 'Biblioteca', sub: 'un momento para convivir', tomas: [sh('7742', 0.0, 60, 'card'), sh('7742', 3.0, 60, 'whipL'), sh('7742', 5.5, 60, 'zoom')]},
 ];
 const CAP_F = 180;
-const SECCIONES: Section[] = CAPS.map((c, i) => ({name: `cap${i + 1}`, shade: true, items: c.tomas, overlay: <Rotulo n={i + 1} titulo={c.titulo} sub={c.sub} />}));
+// cierre (6 s): el final de la visita (IMG_7742) con "¡Gracias! por vivir la Experiencia", sin rótulo ni barra
+const GRACIAS: Section = {name: 'gracias', items: [sh('7742', 0.0, 60, 'card'), sh('7742', 3.0, 60, 'whipL'), sh('7742', 5.5, 60, 'zoom')], overlay: <LlegadaText title="¡Gracias!" script="por vivir la Experiencia" />};
+const SECCIONES: Section[] = [...CAPS.map((c, i) => ({name: `cap${i + 1}`, shade: true, items: c.tomas, overlay: <Rotulo n={i + 1} titulo={c.titulo} sub={c.sub} />})), GRACIAS];
 const T_CAPS = INTRO_F;
+const T_GRACIAS = T_CAPS + CAPS.length * CAP_F;
 const T_CTA = T_CAPS + SECCIONES.reduce((a, s) => a + sectionDur(s), 0);
 export const EXPW_DIC_FRAMES = T_CTA + CTA_F;
 
@@ -39,7 +41,7 @@ export const EXPW_DIC_FRAMES = T_CTA + CTA_F;
 const Progreso: React.FC = () => {
   const f = useCurrentFrame();
   const entra = tw(f, [0, 15], [0, 1], ease.out);
-  const sale = tw(f, [T_CTA - T_CAPS - 10, T_CTA - T_CAPS], [0, 1]);
+  const sale = tw(f, [T_GRACIAS - T_CAPS - 10, T_GRACIAS - T_CAPS], [0, 1]);
   const gap = 10;
   const w = (W - 2 * SAFE_X - gap * (CAPS.length - 1)) / CAPS.length;
   return (
