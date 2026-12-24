@@ -288,6 +288,7 @@ export const FelicitacionUW: React.FC<{fondo?: Tema; music?: boolean}> = ({fondo
         {/* estrellas y luna */}
         <svg width={W} height={H} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
           <defs>
+            <filter id="orito" colorInterpolationFilters="sRGB"><feColorMatrix values="0 0 0 0 0.96  0 0 0 0 0.77  0 0 0 0 0.36  0 0 0 1 0" /></filter>
             <radialGradient id="halo"><stop offset="0" stopColor="#FFF6D8" stopOpacity="0.55" /><stop offset="0.45" stopColor="#FFF1C2" stopOpacity="0.18" /><stop offset="1" stopColor="#FFF1C2" stopOpacity="0" /></radialGradient>
             <radialGradient id="luna" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stopColor="#FFFDF3" /><stop offset="0.6" stopColor="#FBEFCB" /><stop offset="1" stopColor="#EBD49A" /></radialGradient>
             <linearGradient id="nieve1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.5" stopColor="#EFF6FA" /><stop offset="1" stopColor="#C9DDE8" /></linearGradient>
@@ -333,7 +334,7 @@ export const FelicitacionUW: React.FC<{fondo?: Tema; music?: boolean}> = ({fondo
 
         {/* logo UW Westhill */}
         <div style={{...cajaLogo, filter: 'drop-shadow(0 14px 22px rgba(3,30,16,0.35))'}}>{letras}</div>
-        {f >= T_BRILLO && f < T_BRILLO + 42 && <div style={{...cajaLogo, ...logoMask, filter: 'brightness(0.8) sepia(1) saturate(4.5) hue-rotate(-6deg)'}}>{letras}</div>}
+        {f >= T_BRILLO && f < T_BRILLO + 42 && <div style={{...cajaLogo, ...logoMask, filter: 'url(#orito)'}}>{letras}</div>}
         {f >= T_SUELTA && (
           <div style={{position: 'absolute', left: gx, top: gy + hop(T_BRILLO) * K + (lg >= 0 ? golpe * SUELO_UW * K : 0), transform: `rotate(${gRot}deg) scale(${gEsc * (1 + gSq * 0.6)}, ${gEsc * (1 - gSq)})`, transformOrigin: '0 0', filter: 'drop-shadow(0 8px 12px rgba(3,30,16,0.35))'}}>
             <Gorro mece={8 * Math.sin(f / 13)} />
