@@ -26,7 +26,7 @@ const hh = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
-const rebote = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t / 5) * Math.cos(t / 3.2));
+export const rebote = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t / 5) * Math.cos(t / 3.2));
 const capa = (n: string) => staticFile(`uwnavidad/${n}.png`);
 
 // tiempos
@@ -63,9 +63,9 @@ const Brillo: React.FC<{n: string; p: number}> = ({n, p}) => {
   return <Capa n={n} style={{filter: 'brightness(0.72) sepia(1) saturate(5) hue-rotate(-8deg) drop-shadow(0 0 10px rgba(242,201,76,0.8))', WebkitMaskImage: banda, maskImage: banda}} />;
 };
 
-type Brinco = {t0: number; dur: number; x0: number; x1: number; h: number};
+export type Brinco = {t0: number; dur: number; x0: number; x1: number; h: number};
 /** posición y squash & stretch de un personaje que salta (unidades del lienzo) */
-const saltar = (f: number, brincos: Brinco[], dir: number) => {
+export const saltar = (f: number, brincos: Brinco[], dir: number) => {
   const ini = brincos[0];
   if (f < ini.t0) return {x: ini.x0, y: 0, sx: 1, sy: 1, rot: 0};
   let ultimo = ini.t0;

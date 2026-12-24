@@ -392,22 +392,137 @@ export const CarruselNavidad: React.FC<{w?: number; h?: number}> = ({w = CARRUSE
 };
 
 // ---------------------------------------------------------------------------
-// Felicitación "Happy Holidays" (9:16, 7 s a 30 fps) para Westhill Institute o Universidad Westhill:
-// el mismo marco de guirnalda, fondo rojo con nieve, logo con brillo y "Happy Holidays".
+// Felicitación "Happy Holidays" (9:16, 7 s a 30 fps) de Westhill Institute: el mismo marco de guirnalda y fondo rojo,
+// con detalles: moño con cascabeles, esferas colgando, filo dorado, nieve en el pino y filete con copo.
+// La de Universidad es otro diseño: FelicitacionUW.tsx.
 // Música original: python3 sfx/generar_musica_navidad.py remotion/public/navidad/felicitacion.wav 7.5 0.4 1.5 5.8
 // ---------------------------------------------------------------------------
 export const FELICITACION_F = 210;
 const FW = 1080;
 const FH = 1920;
+const ORO_G = ['#FFF0BE', '#E8BE5C', '#A8761E'];
+
+/** moño dorado con cascabeles; (0,0) = nudo */
+const Mono: React.FC<{f: number}> = ({f}) => (
+  <g>
+    <defs>
+      <linearGradient id="monoOro" x1="0" y1="0" x2="0" y2="1">{ORO_G.map((c, i) => <stop key={i} offset={i / 2} stopColor={c} />)}</linearGradient>
+      <linearGradient id="monoDentro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8A5C14" /><stop offset="1" stopColor="#C6922F" /></linearGradient>
+    </defs>
+    {[-1, 1].map((d) => (
+      <g key={d} transform={`scale(${d},1) rotate(${1.6 * Math.sin(f / 20 + d)})`}>
+        <path d="M4,6 C26,54 44,92 86,142 L62,140 L52,164 C22,112 2,62 -4,10 Z" fill="url(#monoOro)" stroke="#8A5C14" strokeWidth={1.5} />
+        <path d="M0,0 C34,-62 108,-76 134,-44 C152,-18 138,40 108,46 C70,52 30,26 0,0 Z" fill="url(#monoOro)" stroke="#8A5C14" strokeWidth={1.5} />
+        <path d="M26,-4 C54,-36 96,-46 112,-28 C122,-12 112,22 94,24 C68,26 46,12 26,-4 Z" fill="url(#monoDentro)" />
+        <path d="M14,-14 C44,-54 96,-66 122,-46" fill="none" stroke="#FFF9E2" strokeWidth={4} strokeLinecap="round" opacity={0.75} />
+      </g>
+    ))}
+    <rect x={-20} y={-21} width={40} height={42} rx={13} fill="url(#monoOro)" stroke="#8A5C14" strokeWidth={1.5} />
+    {[-1, 1].map((d) => (
+      <g key={d} transform={`translate(${d * 24},40) rotate(${d * -9 + 7 * Math.sin(f / 9 + d)})`}>
+        <path d="M0,-22 L0,4" stroke="#A8761E" strokeWidth={4} />
+        <circle cy={22} r={21} fill="url(#monoOro)" stroke="#8A5C14" strokeWidth={1.5} />
+        <path d="M-14,24 L14,24 M0,24 L0,36" stroke="#6E470C" strokeWidth={4} strokeLinecap="round" />
+        <ellipse cx={-7} cy={13} rx={5} ry={3.4} fill="#fff" opacity={0.85} />
+      </g>
+    ))}
+  </g>
+);
+
+/** esfera grande colgada de un hilo dorado, con grabado y vaivén */
+const Colgante: React.FC<{x: number; largo: number; r: number; tipo: number; t0: number; f: number}> = ({x, largo, r, tipo, t0, f}) => {
+  const p = tw(f, [t0, t0 + 26], [0, 1], ease.back);
+  const col = [['#FFE9A8', '#D9A63C', '#7E5510'], ['#FFFFFF', '#CDD5DD', '#7F8A96'], ['#FF8A8A', '#C9142C', '#5E0412']][tipo];
+  const giro = 3 * Math.sin(f / 21 + x) + 9 * Math.exp(-Math.max(0, f - t0) / 24) * Math.sin((f - t0) / 6);
+  const id = `col${x}`;
+  return (
+    <g transform={`translate(${x},${30 - (1 - p) * (largo + 120)}) rotate(${giro})`}>
+      <defs><radialGradient id={id} cx="0.35" cy="0.3" r="0.8">{col.map((c, i) => <stop key={i} offset={i * 0.5} stopColor={c} />)}</radialGradient></defs>
+      <path d={`M0,0 L0,${largo}`} stroke="#E8BE5C" strokeWidth={2.5} />
+      <g transform={`translate(0,${largo + r})`}>
+        <circle cx={6} cy={10} r={r} fill="rgba(30,0,0,0.3)" style={{filter: 'blur(6px)'}} />
+        <rect x={-r * 0.2} y={-r - 11} width={r * 0.4} height={15} rx={3} fill="#D9A63C" stroke="#7E5510" />
+        <circle r={r} fill={`url(#${id})`} />
+        <g stroke={tipo === 1 ? '#A10C22' : '#FFF6DA'} strokeWidth={r * 0.055} strokeLinecap="round" opacity={0.85}>
+          {[0, 60, 120, 180, 240, 300].map((a) => <path key={a} transform={`rotate(${a})`} d={`M0,0 L0,${-r * 0.56} M0,${-r * 0.32} L${r * 0.15},${-r * 0.46} M0,${-r * 0.32} L${-r * 0.15},${-r * 0.46}`} fill="none" />)}
+        </g>
+        <ellipse cx={-r * 0.42} cy={-r * 0.46} rx={r * 0.2} ry={r * 0.11} transform={`rotate(-40 ${-r * 0.42} ${-r * 0.46})`} fill="#fff" opacity={0.85} />
+      </g>
+    </g>
+  );
+};
+
+/** nieve posada en la guirnalda */
+const NieveMarco: React.FC<{f: number}> = ({f}) => {
+  const a = tw(f, [18, 60], [0, 1]);
+  return (
+    <g opacity={a}>
+      {Array.from({length: 180}).map((_, i) => {
+        const lado = i % 6;
+        const u = hh(i * 3.3);
+        const o = (hh(i * 5.1) - 0.5) * 34;
+        const [x, y] = lado < 2 ? [26 + o, u * FH] : lado < 4 ? [FW - 26 + o, u * FH] : [u * FW, (lado === 4 ? 20 : FH - 28) + o * 0.7];
+        const w = 5 + hh(i * 7.7) * 9;
+        return <ellipse key={i} cx={x} cy={y} rx={w} ry={w * 0.45} fill="#fff" opacity={0.55 + 0.4 * hh(i * 2.9)} transform={`rotate(${(hh(i) - 0.5) * 40} ${x} ${y})`} />;
+      })}
+    </g>
+  );
+};
+
+/** adorno dorado: línea con copo al centro que se dibuja hacia los lados */
+const Filete: React.FC<{y: number; t0: number; f: number}> = ({y, t0, f}) => {
+  const p = tw(f, [t0, t0 + 24], [0, 1], ease.inOut);
+  return (
+    <g transform={`translate(${FW / 2},${y})`} stroke="#F3CF7E" fill="none" strokeLinecap="round" style={{filter: 'drop-shadow(0 0 8px rgba(255,205,120,0.6))'}}>
+      {[-1, 1].map((d) => (
+        <g key={d} transform={`scale(${d},1)`}>
+          <path d={`M44,0 L${44 + 250 * p},0`} strokeWidth={3} />
+          <path d="M60,0 C84,-26 118,-24 120,-6 C120,6 104,6 104,-4 M60,0 C84,26 118,24 120,6" strokeWidth={2.5} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
+          <circle cx={44 + 262 * p} r={4.5} fill="#F3CF7E" opacity={p} />
+        </g>
+      ))}
+      <g transform={`rotate(${f * 0.5}) scale(${p})`} strokeWidth={3.5}>
+        {[0, 60, 120, 180, 240, 300].map((a) => <path key={a} transform={`rotate(${a})`} d="M0,0 L0,-27 M0,-14 L7,-21 M0,-14 L-7,-21" />)}
+      </g>
+    </g>
+  );
+};
+
+const Destellos: React.FC<{f: number}> = ({f}) => (
+  <g>
+    {[[190, 640], [890, 610], [150, 980], [935, 1010], [250, 1370], [830, 1400], [540, 1500], [700, 560], [380, 1560], [660, 1650], [180, 1700], [900, 1660]].map(([x, y], i) => {
+      const v = Math.pow(Math.max(0, Math.sin(f / 13 + i * 2.1)), 3) * tw(f, [20, 40], [0, 1]);
+      const s = (14 + hh(i * 6.1) * 18) * v;
+      return <path key={i} transform={`translate(${x},${y}) scale(${s})`} d="M0,-1 C0.08,-0.15 0.15,-0.08 1,0 C0.15,0.08 0.08,0.15 0,1 C-0.08,0.15 -0.15,0.08 -1,0 C-0.15,-0.08 -0.08,-0.15 0,-1 Z" fill="#FFE9B0" style={{filter: 'drop-shadow(0 0 0.5px #FFD27A)'}} />;
+    })}
+  </g>
+);
 export const FelicitacionNavidad: React.FC<{logo: string; ar: number; ancho: number; music?: boolean}> = ({logo, ar, ancho, music = true}) => {
   const f = useCurrentFrame();
   const sale = tw(f, [FELICITACION_F - 14, FELICITACION_F - 1], [0, 1], ease.in);
+  const mono = tw(f, [18, 38], [0, 1], ease.back);
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <Fondo w={FW} h={FH} />
+      <svg width={FW} height={FH} style={{position: 'absolute', inset: 0}}>
+        {/* filo dorado por dentro de la guirnalda */}
+        <rect x={84} y={84} width={FW - 168} height={FH - 168} rx={26} fill="none" stroke="#E8BE5C" strokeWidth={3} opacity={0.75} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tw(f, [14, 60], [0, 1], ease.inOut)} />
+        <Destellos f={f} />
+        <Filete y={1078} t0={36} f={f} />
+        <Colgante x={176} largo={250} r={50} tipo={0} t0={10} f={f} />
+        <Colgante x={302} largo={130} r={38} tipo={1} t0={16} f={f} />
+        <Colgante x={778} largo={130} r={38} tipo={1} t0={18} f={f} />
+        <Colgante x={904} largo={250} r={50} tipo={0} t0={13} f={f} />
+        <Colgante x={404} largo={260} r={30} tipo={2} t0={22} f={f} />
+        <Colgante x={676} largo={260} r={30} tipo={2} t0={24} f={f} />
+      </svg>
       <Logo t0={14} cx={FW / 2} cy={830} ancho={ancho} src={logo} ar={ar} />
-      <Texto t0={44} top={1040} size={136} />
+      <Texto t0={44} top={1120} size={136} />
       <Marco w={FW} h={FH} />
+      <svg width={FW} height={FH} style={{position: 'absolute', inset: 0}}>
+        <NieveMarco f={f} />
+        <g transform={`translate(${FW / 2},72) scale(${1.15 * mono})`} style={{filter: 'drop-shadow(0 8px 10px rgba(40,0,0,0.45))'}}><Mono f={f} /></g>
+      </svg>
       <AbsoluteFill style={{background: '#000', opacity: sale}} />
       <Sfx at={12} name="cx_chime" volume={0.35} />
       {music && <Audio src={staticFile('navidad/felicitacion.wav')} volume={(fr) => interpolate(fr, [0, 6, FELICITACION_F - 14, FELICITACION_F], [0, 0.7, 0.7, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />}
