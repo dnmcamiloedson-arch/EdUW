@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef} from 'react';
-import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Sfx} from './shots';
 import {ease, F, tw} from './theme';
 
@@ -255,19 +255,19 @@ const Fondo: React.FC<{w?: number; h?: number}> = ({w: W = MARCO_W, h: H = MARCO
   );
 };
 
-const Logo: React.FC<{t0?: number; cy?: number; cx?: number; ancho?: number}> = ({t0 = T_LOGO, cy = CY, cx = CX, ancho = LOGO_W}) => {
+const Logo: React.FC<{t0?: number; cy?: number; cx?: number; ancho?: number; src?: string; ar?: number}> = ({t0 = T_LOGO, cy = CY, cx = CX, ancho = LOGO_W, src = LOGO, ar = LOGO_AR}) => {
   const f = useCurrentFrame();
   const p = tw(f, [t0, t0 + 22], [0, 1], ease.out);
   const brillo = interpolate(f, [t0 + 26, t0 + 56], [-0.3, 1.3], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const lh = ancho * LOGO_AR;
+  const lh = ancho * ar;
   return (
     <div style={{position: 'absolute', left: cx - ancho / 2, top: cy - lh / 2, width: ancho, height: lh, opacity: p, transform: `scale(${0.88 + 0.12 * p})`, filter: `blur(${(1 - p) * 16}px) drop-shadow(0 0 26px rgba(255,210,140,0.5))`}}>
-      <Img src={staticFile(LOGO)} style={{width: '100%'}} />
+      <Img src={staticFile(src)} style={{width: '100%'}} />
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          WebkitMaskImage: `url(${staticFile(LOGO)})`,
+          WebkitMaskImage: `url(${staticFile(src)})`,
           WebkitMaskSize: '100% 100%',
           background: `linear-gradient(110deg, transparent ${brillo * 100 - 18}%, rgba(255,226,160,0.95) ${brillo * 100}%, transparent ${brillo * 100 + 18}%)`,
         }}
@@ -387,6 +387,30 @@ export const CarruselNavidad: React.FC<{w?: number; h?: number}> = ({w = CARRUSE
       <Logo t0={-200} cx={w / 2} cy={cy} ancho={horizontal ? LOGO_W : 760} />
       <Texto t0={-200} top={horizontal ? 735 : cy + 230} size={horizontal ? 112 : 124} />
       <Marco listo w={w} h={h} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Felicitación "Happy Holidays" (9:16, 7 s a 30 fps) para Westhill Institute o Universidad Westhill:
+// el mismo marco de guirnalda, fondo rojo con nieve, logo con brillo y "Happy Holidays".
+// Música original: python3 sfx/generar_musica_navidad.py remotion/public/navidad/felicitacion.wav 7.5 0.4 1.5 5.8
+// ---------------------------------------------------------------------------
+export const FELICITACION_F = 210;
+const FW = 1080;
+const FH = 1920;
+export const FelicitacionNavidad: React.FC<{logo: string; ar: number; ancho: number; music?: boolean}> = ({logo, ar, ancho, music = true}) => {
+  const f = useCurrentFrame();
+  const sale = tw(f, [FELICITACION_F - 14, FELICITACION_F - 1], [0, 1], ease.in);
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <Fondo w={FW} h={FH} />
+      <Logo t0={14} cx={FW / 2} cy={830} ancho={ancho} src={logo} ar={ar} />
+      <Texto t0={44} top={1040} size={136} />
+      <Marco w={FW} h={FH} />
+      <AbsoluteFill style={{background: '#000', opacity: sale}} />
+      <Sfx at={12} name="cx_chime" volume={0.35} />
+      {music && <Audio src={staticFile('navidad/felicitacion.wav')} volume={(fr) => interpolate(fr, [0, 6, FELICITACION_F - 14, FELICITACION_F], [0, 0.7, 0.7, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />}
     </AbsoluteFill>
   );
 };

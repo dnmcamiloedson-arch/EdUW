@@ -38,7 +38,7 @@ import {CARRUSEL, CH, CW, WFSlide} from './WFCarrusel';
 import {POPREEL_FRAMES, PopReel} from './PopReel';
 import {CARRUSEL_CARTEL, PopSlideCartel} from './PopCarruselCartel';
 import {MEDICINA_FRAMES, MedicinaBeca} from './MedicinaBeca';
-import {CARRUSEL_H, CARRUSEL_W, CarruselNavidad, IntroMarco, MARCO_FRAMES, MARCO_H, MARCO_W, OUTRO_FRAMES, OutroMarco} from './IntroMarco';
+import {CARRUSEL_H, CARRUSEL_W, CarruselNavidad, FELICITACION_F, FelicitacionNavidad, IntroMarco, MARCO_FRAMES, MARCO_H, MARCO_W, OUTRO_FRAMES, OutroMarco} from './IntroMarco';
 import {INTRO_FRAMES as INTRONAV_FRAMES, INTRO_H as INTRONAV_H, INTRO_W as INTRONAV_W, IntroNavidad} from './IntroNavidad';
 import {BannerProps, BH, BW, PopBanner} from './PopBanner';
 import {CARRUSEL_POP, PH, PopSlide, PW} from './PopCarrusel';
@@ -111,6 +111,8 @@ export const Root: React.FC = () => (
       <Composition id="OutroMarco" component={OutroMarco} durationInFrames={OUTRO_FRAMES} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{video: 'navidad/mensaje_nieve_4k.mp4', videoDesde: 1175}} />
       <Composition id="OutroMarcoAlfa" component={OutroMarco} durationInFrames={OUTRO_FRAMES} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{alfa: true}} />
       <Composition id="IntroMarcoAlfa" component={IntroMarco} durationInFrames={MARCO_FRAMES} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{alfa: true}} />
+      <Composition id="HappyHolidaysInstitute" component={FelicitacionNavidad} durationInFrames={FELICITACION_F} fps={30} width={1080} height={1920} defaultProps={{logo: "logos/logo_westhill_institute_blanco.png", ar: 639 / 1591, ancho: 820}} />
+      <Composition id="HappyHolidaysUniversidad" component={FelicitacionNavidad} durationInFrames={FELICITACION_F} fps={30} width={1080} height={1920} defaultProps={{logo: "logos/logo_westhill_blanco_total.png", ar: 312 / 779, ancho: 760}} />
       <Composition id="CarruselNavidad" component={CarruselNavidad} durationInFrames={1} fps={24} width={CARRUSEL_W} height={CARRUSEL_H} />
       <Composition id="CarruselNavidadVertical" component={CarruselNavidad} durationInFrames={1} fps={24} width={1080} height={1920} defaultProps={{w: 1080, h: 1920}} />
       <Composition id="CarruselNavidadHorizontal" component={CarruselNavidad} durationInFrames={1} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{w: MARCO_W, h: MARCO_H}} />
