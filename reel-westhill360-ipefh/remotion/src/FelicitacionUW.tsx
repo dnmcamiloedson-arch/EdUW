@@ -6,10 +6,10 @@ import {Brinco, rebote, saltar} from './UWFotoPerfil';
 import CAPAS from './uwfeliz.json';
 
 // ---------------------------------------------------------------------------
-// "Happy Holidays" de Universidad Westhill (9:16, 9 s). Distinta a la de Institute (marco de guirnalda roja):
+// "¡Felices Fiestas!" de Universidad Westhill (9:16, 9 s). Distinta a la de Institute (marco de guirnalda roja):
 // noche nevada sobre el verde de la foto de perfil (o azul con fondo="azul"). La U y la W entran saltando y caen en
 // la nieve, a la W le salen astas, "Westhill" brota letra por letra, el trineo de Santa cruza frente a la luna y
-// deja caer el gorro sobre la U; en la nieve se escribe "Happy Holidays".
+// deja caer el gorro sobre la U; en la nieve se escribe "¡Felices Fiestas!" (Universidad va en español).
 // Letras: scripts/capas_uw.py (del banderín oficial). Gorro, astas, trineo y paisaje: dibujados aquí.
 // Música: python3 sfx/generar_musica_navidad.py remotion/public/navidad/felicitacion_uw.wav 9.5 0.4 3.4 7.4
 // ---------------------------------------------------------------------------
@@ -356,9 +356,9 @@ export const FelicitacionUW: React.FC<{fondo?: Tema; music?: boolean}> = ({fondo
           </g>
         </svg>
 
-        {/* Happy Holidays, se escribe de izquierda a derecha */}
-        <div style={{position: 'absolute', left: 0, right: 0, top: 1330, textAlign: 'center', clipPath: `inset(-60px ${100 - txt * 100}% -60px 0)`}}>
-          <span style={{display: 'inline-block', fontFamily: F.script, fontSize: 160, lineHeight: 1.2, color: '#C8142A', textShadow: '0 3px 0 #8E0A1A, 0 10px 18px rgba(20,60,80,0.28)', transform: 'rotate(-3deg)', whiteSpace: 'nowrap'}}>Happy Holidays</span>
+        {/* ¡Felices Fiestas!, se escribe de izquierda a derecha */}
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1342, textAlign: 'center', clipPath: `inset(-60px ${100 - txt * 100}% -60px 0)`}}>
+          <span style={{display: 'inline-block', fontFamily: F.script, fontSize: 142, lineHeight: 1.2, color: '#C8142A', textShadow: '0 3px 0 #8E0A1A, 0 10px 18px rgba(20,60,80,0.28)', transform: 'rotate(-3deg)', whiteSpace: 'nowrap'}}>¡Felices Fiestas!</span>
         </div>
 
         <svg width={W} height={H} style={{position: 'absolute', inset: 0, overflow: 'visible', transform: `translateY(${(1 - paisaje) * -260}px)`}}>
