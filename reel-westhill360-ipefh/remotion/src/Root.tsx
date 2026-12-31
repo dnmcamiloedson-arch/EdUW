@@ -29,6 +29,7 @@ import {RecapNoviembre, RECAP_NOV_FRAMES} from './RecapNoviembre';
 import {DIAPOSITIVAS, WrappedPreview, WRAPPED_PREVIEW_FRAMES, WRAPPED_W, WRAPPED_H} from './Wrapped';
 import {CortinillaInstitute, CORTINILLA_FRAMES} from './CortinillaInstitute';
 import {AjedrezInstitute, AJEDREZ_FRAMES} from './AjedrezInstitute';
+import {MURAL_F, MuralAnual} from './MuralAnual';
 import {FELIZ_UW_F, FelicitacionUW} from './FelicitacionUW';
 import {UW_PERFIL_FRAMES, UWFotoPerfil} from './UWFotoPerfil';
 import {WI_PERFIL_FRAMES, WIFotoPerfil} from './WIFotoPerfil';
@@ -113,6 +114,8 @@ export const Root: React.FC = () => (
       <Composition id="OutroMarcoAlfa" component={OutroMarco} durationInFrames={OUTRO_FRAMES} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{alfa: true}} />
       <Composition id="IntroMarcoAlfa" component={IntroMarco} durationInFrames={MARCO_FRAMES} fps={24} width={MARCO_W} height={MARCO_H} defaultProps={{alfa: true}} />
       <Composition id="HappyHolidaysInstitute" component={FelicitacionNavidad} durationInFrames={FELICITACION_F} fps={30} width={1080} height={1920} defaultProps={{logo: "logos/logo_westhill_institute_blanco.png", ar: 639 / 1591, ancho: 820}} />
+      <Composition id="MuralAnual" component={MuralAnual} durationInFrames={MURAL_F} fps={30} width={1920} height={1080} defaultProps={{}} />
+      <Composition id="MuralAnualVertical" component={MuralAnual} durationInFrames={MURAL_F} fps={30} width={1080} height={1920} defaultProps={{}} />
       <Composition id="HappyHolidaysUniversidad" component={FelicitacionUW} durationInFrames={FELIZ_UW_F} fps={30} width={1080} height={1920} defaultProps={{fondo: 'verde' as const}} />
       <Composition id="HappyHolidaysUniversidadAzul" component={FelicitacionUW} durationInFrames={FELIZ_UW_F} fps={30} width={1080} height={1920} defaultProps={{fondo: 'azul' as const}} />
       <Composition id="CarruselNavidad" component={CarruselNavidad} durationInFrames={1} fps={24} width={CARRUSEL_W} height={CARRUSEL_H} />
