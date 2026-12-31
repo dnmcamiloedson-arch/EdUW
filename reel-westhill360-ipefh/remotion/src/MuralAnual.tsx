@@ -49,7 +49,7 @@ const PUESTOS: Puesto[] = [];
 }
 
 export type MuralProps = {anio?: string; gracias?: string; fondo?: string; oscuro?: number; foco?: [number, number]; music?: boolean};
-export const MuralAnual: React.FC<MuralProps> = ({anio = '2026', gracias = 'GRACIAS', fondo = 'mural/fondo.jpg', oscuro = 0.36, foco = [0.5, 0.46], music = true}) => {
+export const MuralAnual: React.FC<MuralProps> = ({anio = '2026', gracias = 'THANK YOU', fondo = 'mural/fondo.jpg', oscuro = 0.36, foco = [0.5, 0.46], music = true}) => {
   const f = useCurrentFrame();
   const {fps, width: W, height: H} = useVideoConfig();
   const vertical = H > W;
