@@ -19,6 +19,6 @@ srcs = sorted(f for f in glob.glob(os.path.join(sys.argv[1], '*')) if f.lower().
 for i, f in enumerate(srcs):
     w, h = guarda(f, f'{D}/f{i:02d}.jpg', 1400)
     fotos.append({'f': f'f{i:02d}.jpg', 'ar': round(w / h, 4)})
-guarda(sys.argv[2], f'{D}/fondo.jpg', 5000)
-json.dump({'fotos': fotos}, open(f'{R}/src/mural.json', 'w'), indent=1)
+w, h = guarda(sys.argv[2], f'{D}/fondo.jpg', 5000)
+json.dump({'fondo': round(w / h, 4), 'fotos': fotos}, open(f'{R}/src/mural.json', 'w'), indent=1)
 print(len(fotos), 'fotos')

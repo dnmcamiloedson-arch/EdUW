@@ -49,7 +49,7 @@ const PUESTOS: Puesto[] = [];
 }
 
 export type MuralProps = {anio?: string; gracias?: string; fondo?: string; oscuro?: number; foco?: [number, number]; music?: boolean};
-export const MuralAnual: React.FC<MuralProps> = ({anio = '2026', gracias = 'THANK YOU', fondo = 'mural/fondo.jpg', oscuro = 0.36, foco = [0.5, 0.46], music = true}) => {
+export const MuralAnual: React.FC<MuralProps> = ({anio = '2026', gracias = 'THANK YOU', fondo = 'mural/fondo.jpg', oscuro = 0.36, foco = [0.505, 0.4], music = true}) => {
   const f = useCurrentFrame();
   const {fps, width: W, height: H} = useVideoConfig();
   const vertical = H > W;
@@ -60,7 +60,12 @@ export const MuralAnual: React.FC<MuralProps> = ({anio = '2026', gracias = 'THAN
   // fondo y título: misma profundidad, 8.31 s más allá de donde se detiene la cámara
   const lejos = 8.31 / (S_FIN + 8.31 - s); // 1 al final, ~0.45 al inicio
   const lejos0 = 8.31 / (S_FIN + 8.31);
-  const bgEsc = lejos / lejos0; // la imagen cubre el cuadro al inicio y crece desde ahí
+  const bgEsc = 1 + (lejos / lejos0 - 1) * (vertical ? 0.5 : 1); // cubre el cuadro al inicio y crece desde ahí (en vertical menos, para no perder las columnas)
+  // el punto «foco» de la imagen queda detrás del título (hasta donde deja sin descubrir orillas)
+  const bw = Math.max(W, H * MURAL.fondo);
+  const bh = bw / MURAL.fondo;
+  const bx = Math.min(0, Math.max(W - bw, cx - foco[0] * bw));
+  const by = Math.min(0, Math.max(H - bh, cy - foco[1] * bh));
   const anchoTitulo = (vertical ? 0.36 : 0.13) * W;
   // foto al nacer y radio del anillo
   const w0 = (vertical ? 0.19 : 0.083) * W;
@@ -82,7 +87,7 @@ export const MuralAnual: React.FC<MuralProps> = ({anio = '2026', gracias = 'THAN
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <AbsoluteFill style={{overflow: 'hidden', opacity: interpolate(f, [MURAL_F - 5, MURAL_F - 1], [1, 0], clamp)}}>
-        <Img src={staticFile(fondo)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', objectPosition: `${foco[0] * 100}% ${foco[1] * 100}%`, transformOrigin: `${cx}px ${cy}px`, transform: `scale(${bgEsc})`}} />
+<Img src={staticFile(fondo)} style={{position: 'absolute', left: bx, top: by, width: bw, height: bh, maxWidth: 'none', transformOrigin: `${cx - bx}px ${cy - by}px`, transform: `scale(${bgEsc})`}} />
         <AbsoluteFill style={{background: `rgba(10,12,20,${oscuro})`}} />
         {/* título, detrás de las fotos (igual que en la referencia) */}
         <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: `${cx}px ${cy}px`, transform: `scale(${lejos})`, color: '#fff', textAlign: 'center', filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.35))'}}>
