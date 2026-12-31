@@ -5,7 +5,7 @@ import {F} from './theme';
 // ---------------------------------------------------------------------------
 // Reel «2026 → 2027» de Universidad Westhill (24 fps, igual que los clips del campus).
 // Mecánica de la referencia: el 6 sube y el 7 llega a velocidad constante; al llegar, el 6 se apaga y cambian los textos.
-// Detrás, el campus cortado a ritmo: los interiores van a ritmo y los exteriores, sueltos, duran más. Al final todo desaparece y sale el logo.
+// Detrás, el campus cortado a ritmo: el inicio va a ritmo y lo demás suelto; las fachadas se intercalan con interiores y jardines. Al final todo desaparece y sale el logo.
 // Música: scripts/anio2027_musica.py (golpes en 4.75 s y 7.24 s).
 // ---------------------------------------------------------------------------
 export const ANIO_FPS = 24;
@@ -19,15 +19,15 @@ const out = {...clamp, easing: Easing.out(Easing.cubic)};
 type Clip = {n: string; de: number; a: number; z?: [number, number]; o?: string; luz?: number};
 const CLIPS: Clip[] = [
   {n: '6891', de: 0, a: 24, luz: 1.4},
-  {n: '6892', de: 24, a: 54, luz: 1.18},
-  {n: '6893', de: 54, a: 84, z: [1.3, 1.36], o: '100% 45%', luz: 1.38}, // recorte: fuera la cubeta roja
-  {n: '6894', de: 84, a: 114, luz: 1.38},
-  {n: '6896', de: 114, a: 138},
-  {n: '6895', de: 138, a: 162, luz: 1.18},
-  {n: '6900', de: 162, a: 186, luz: 1.08},
-  {n: '6897', de: 186, a: 202},
-  {n: '6898', de: 202, a: 218},
-  {n: '6899', de: 218, a: LOGO + 6, z: [1.02, 1.1]},
+  {n: '6897', de: 24, a: 54}, // fachada
+  {n: '6892', de: 54, a: 84, luz: 1.18},
+  {n: '6896', de: 84, a: 114},
+  {n: '6900', de: 114, a: 135, luz: 1.08},
+  {n: '6893', de: 135, a: 156, z: [1.3, 1.36], o: '100% 45%', luz: 1.38}, // recorte: fuera la cubeta roja
+  {n: '6898', de: 156, a: LLEGA}, // fachada
+  {n: '6894', de: LLEGA, a: 196, luz: 1.38},
+  {n: '6895', de: 196, a: 218, luz: 1.18},
+  {n: '6899', de: 218, a: LOGO + 6, z: [1.02, 1.1]}, // fachada con el letrero
 ];
 
 const Toma: React.FC<{c: Clip}> = ({c}) => {
@@ -47,8 +47,8 @@ const PASO = 0.93; // separación vertical entre el 6 y el 7
 export const Anio2027: React.FC<{music?: boolean}> = ({music = true}) => {
   const f = useCurrentFrame();
   const {width: W, height: H} = useVideoConfig();
-  const em = W * 0.375; // tamaño de letra
-  const chico = em * 0.138;
+  const em = W * 0.2; // tamaño de letra
+  const chico = em * 0.155;
   const cifra: React.CSSProperties = {fontFamily: F.display, fontSize: em, lineHeight: 1, whiteSpace: 'pre', display: 'block'};
   const texto: React.CSSProperties = {position: 'absolute', left: em * 0.02, whiteSpace: 'nowrap', fontFamily: F.recta, fontWeight: 800, fontSize: chico, lineHeight: 1, letterSpacing: '-0.015em', wordSpacing: '0.06em'};
   const rueda = interpolate(f, [5, LLEGA], [0, 1], clamp);
@@ -72,16 +72,16 @@ export const Anio2027: React.FC<{music?: boolean}> = ({music = true}) => {
         <AbsoluteFill style={{background: 'radial-gradient(75% 42% at 50% 50%, rgba(5,9,18,0.34) 0%, rgba(5,9,18,0) 100%)'}} />
       </AbsoluteFill>
       {fuera > 0 && (
-        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: fuera, transform: `scale(${golpe * (1 - 0.05 * (1 - fuera))})`, color: '#fff', filter: 'drop-shadow(0 6px 26px rgba(0,0,0,0.35))'}}>
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: fuera, transform: `scale(${golpe * (1 - 0.05 * (1 - fuera))})`, color: '#fff', filter: 'drop-shadow(0 3px 16px rgba(0,0,0,0.4))'}}>
           <div style={{position: 'relative', display: 'flex', height: em}}>
             <span style={cifra}>202</span>
             <span style={{...cifra, position: 'relative'}}>
               <span style={{display: 'block', opacity: 1 - cambio, transform: `translateY(${-rueda * PASO}em)`}}>6</span>
               <span style={{position: 'absolute', left: 0, top: 0, transform: `translateY(${(1 - rueda) * PASO}em)`}}>7</span>
             </span>
-            <div style={{...texto, bottom: em * (0.5 + ALTO / 2 + 0.05), opacity: viejo}}>365/365</div>
-            <div style={{...texto, bottom: em * (0.5 + ALTO / 2 + 0.05), opacity: nuevo}}>1/365 BIENVENIDO</div>
-            <div style={{...texto, top: em * (0.5 + ALTO / 2 + 0.05), opacity: nuevo}}>UN NUEVO COMIENZO</div>
+            <div style={{...texto, bottom: em * (0.5 + ALTO / 2 + 0.06), opacity: viejo}}>365/365</div>
+            <div style={{...texto, bottom: em * (0.5 + ALTO / 2 + 0.06), opacity: nuevo}}>1/365 BIENVENIDO</div>
+            <div style={{...texto, top: em * (0.5 + ALTO / 2 + 0.06), opacity: nuevo}}>UN NUEVO COMIENZO</div>
           </div>
         </AbsoluteFill>
       )}
