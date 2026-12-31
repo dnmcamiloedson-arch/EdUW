@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {ConfetiUW} from './ConfetiUW';
 import {F} from './theme';
 
 // ---------------------------------------------------------------------------
@@ -44,7 +45,7 @@ const Toma: React.FC<{c: Clip}> = ({c}) => {
 const ALTO = 0.861;
 const PASO = 0.93; // separación vertical entre el 6 y el 7
 
-export const Anio2027: React.FC<{music?: boolean}> = ({music = true}) => {
+export const Anio2027: React.FC<{music?: boolean; confeti?: boolean}> = ({music = true, confeti = false}) => {
   const f = useCurrentFrame();
   const {width: W, height: H} = useVideoConfig();
   const em = W * 0.2; // tamaño de letra
@@ -71,6 +72,7 @@ export const Anio2027: React.FC<{music?: boolean}> = ({music = true}) => {
         <AbsoluteFill style={{background: 'rgba(5,9,18,0.40)'}} />
         <AbsoluteFill style={{background: 'radial-gradient(75% 42% at 50% 50%, rgba(5,9,18,0.34) 0%, rgba(5,9,18,0) 100%)'}} />
       </AbsoluteFill>
+      {confeti && fuera > 0 && <AbsoluteFill style={{opacity: fuera}}><ConfetiUW f={f - LLEGA} capa="atras" /></AbsoluteFill>}
       {fuera > 0 && (
         <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: fuera, transform: `scale(${golpe * (1 - 0.05 * (1 - fuera))})`, color: '#fff', filter: 'drop-shadow(0 3px 16px rgba(0,0,0,0.4))'}}>
           <div style={{position: 'relative', display: 'flex', height: em}}>
@@ -85,6 +87,7 @@ export const Anio2027: React.FC<{music?: boolean}> = ({music = true}) => {
           </div>
         </AbsoluteFill>
       )}
+      {confeti && fuera > 0 && <AbsoluteFill style={{opacity: fuera}}><ConfetiUW f={f - LLEGA} capa="frente" /></AbsoluteFill>}
       {lg > 0 && (
         <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: lg * fin}}>
           <Img src={staticFile('logos/logo_westhill_blanco_total.png')} style={{width: anchoLogo, transform: `scale(${interpolate(f, [LOGO - 2, ANIO_F], [0.95, 1.02], out)})`}} />

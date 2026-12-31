@@ -118,6 +118,7 @@ export const Root: React.FC = () => (
       <Composition id="MuralAnual" component={MuralAnual} durationInFrames={MURAL_F} fps={30} width={1920} height={1080} defaultProps={{}} />
       <Composition id="MuralAnualVertical" component={MuralAnual} durationInFrames={MURAL_F} fps={30} width={1080} height={1920} defaultProps={{}} />
       <Composition id="Anio2027" component={Anio2027} durationInFrames={ANIO_F} fps={ANIO_FPS} width={1080} height={1920} defaultProps={{}} />
+      <Composition id="Anio2027Confeti" component={Anio2027} durationInFrames={ANIO_F} fps={ANIO_FPS} width={1080} height={1920} defaultProps={{confeti: true}} />
       <Composition id="HappyHolidaysUniversidad" component={FelicitacionUW} durationInFrames={FELIZ_UW_F} fps={30} width={1080} height={1920} defaultProps={{fondo: 'verde' as const}} />
       <Composition id="HappyHolidaysUniversidadAzul" component={FelicitacionUW} durationInFrames={FELIZ_UW_F} fps={30} width={1080} height={1920} defaultProps={{fondo: 'azul' as const}} />
       <Composition id="CarruselNavidad" component={CarruselNavidad} durationInFrames={1} fps={24} width={CARRUSEL_W} height={CARRUSEL_H} />
