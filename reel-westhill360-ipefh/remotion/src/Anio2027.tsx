@@ -5,13 +5,13 @@ import {F} from './theme';
 // ---------------------------------------------------------------------------
 // Reel «2026 → 2027» de Universidad Westhill (24 fps, igual que los clips del campus).
 // Mecánica de la referencia: el 6 sube y el 7 llega a velocidad constante; al llegar, el 6 se apaga y cambian los textos.
-// Detrás, el campus cortado a ritmo: 2 tiempos por clip y, desde el golpe de bajo, 1 tiempo. Al final todo desaparece y sale el logo.
-// Música: scripts/anio2027_musica.py (golpes en 4.75 s, 7.24 s y 9.735 s).
+// Detrás, el campus cortado a ritmo: los interiores van a ritmo y los exteriores, sueltos, duran más. Al final todo desaparece y sale el logo.
+// Música: scripts/anio2027_musica.py (golpes en 4.75 s y 7.24 s).
 // ---------------------------------------------------------------------------
 export const ANIO_FPS = 24;
 export const ANIO_F = 340;
 const LLEGA = 174; // el 7 queda en su lugar (entra la percusión)
-const LOGO = 234; // segundo golpe de bajo
+const LOGO = 262;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const io = {...clamp, easing: Easing.inOut(Easing.cubic)};
 const out = {...clamp, easing: Easing.out(Easing.cubic)};
@@ -22,12 +22,12 @@ const CLIPS: Clip[] = [
   {n: '6892', de: 24, a: 54, luz: 1.18},
   {n: '6893', de: 54, a: 84, z: [1.3, 1.36], o: '100% 45%', luz: 1.38}, // recorte: fuera la cubeta roja
   {n: '6894', de: 84, a: 114, luz: 1.38},
-  {n: '6896', de: 114, a: 129},
-  {n: '6895', de: 129, a: 144, luz: 1.18},
-  {n: '6900', de: 144, a: 159, luz: 1.08},
-  {n: '6897', de: 159, a: 166},
-  {n: '6898', de: 166, a: LLEGA},
-  {n: '6899', de: LLEGA, a: LOGO + 6, z: [1.02, 1.1]},
+  {n: '6896', de: 114, a: 138},
+  {n: '6895', de: 138, a: 162, luz: 1.18},
+  {n: '6900', de: 162, a: 186, luz: 1.08},
+  {n: '6897', de: 186, a: 202},
+  {n: '6898', de: 202, a: 218},
+  {n: '6899', de: 218, a: LOGO + 6, z: [1.02, 1.1]},
 ];
 
 const Toma: React.FC<{c: Clip}> = ({c}) => {
